@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Ярлыки навигационной панели": other apps and drawings for the side menu's buttons. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout style="@style/Column">
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/buttons_title" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/buttons_text" />
+
+            <LinearLayout
+                android:id="@+id/menu_buttons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/menu_factory"
+                style="@style/SmallButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/menu_reset"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

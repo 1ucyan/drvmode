@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/content"
+            style="@style/Column">
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/switch_visible"
+                    style="@style/Row"
+                    android:text="@string/switch_visible" />
+
+                <GridLayout
+                    android:id="@+id/modes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="3" />
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/packs_title"
+                    android:textSize="17sp" />
+
+                <LinearLayout
+                    android:id="@+id/packs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <include
+                    android:id="@+id/slider_position"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/slider_gap"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/slider_width"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/slider_icon"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/slider_height"
+                    layout="@layout/slider" />
+
+                <Button
+                    android:id="@+id/reset"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center_horizontal"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="@string/reset"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/switch_fullscreen"
+                    style="@style/Row"
+                    android:text="@string/switch_fullscreen" />
+
+                <Switch
+                    android:id="@+id/switch_camera"
+                    style="@style/Row"
+                    android:text="@string/switch_camera" />
+
+                <Switch
+                    android:id="@+id/switch_dark"
+                    style="@style/Row"
+                    android:text="@string/switch_dark" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,34 @@
+package com.haval.modebar;
+
+/** The six modes and the codes the car uses for them in car.drive_setting.drive_mode. */
+enum DriveMode {
+    NORMAL("0", R.string.mode_normal),
+    SPORT("1", R.string.mode_sport),
+    ECO("2", R.string.mode_eco),
+    SNOW("3", R.string.mode_snow),
+    SAND("4", R.string.mode_sand),
+    OFF_ROAD("6", R.string.mode_off_road);
+
+    final String code;
+    final int title;
+
+    DriveMode(String code, int title) {
+        this.code = code;
+        this.title = title;
+    }
+
+    /** Name of the setting that shows or hides this button. */
+    String shownKey() {
+        return "show_" + code;
+    }
+
+    /** Null for codes that have no button (the car also reports "404", "-1" and so on). */
+    static DriveMode fromCode(String code) {
+        for (DriveMode mode : values()) {
+            if (mode.code.equals(code)) {
+                return mode;
+            }
+        }
+        return null;
+    }
+}

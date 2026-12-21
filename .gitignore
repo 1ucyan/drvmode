@@ -1,0 +1,7 @@
+# The signing key stays on the build machine: whoever has it can sign updates.
+*.jks
+*.keystore
+# Built files.
+*.apk
+*.idsig
+build/

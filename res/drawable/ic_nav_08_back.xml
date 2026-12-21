@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Set 08 of DrvMode-F7-Nav-01-02-05-08-10.zip, back.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <group android:translateX="12.5" android:translateY="12.5" android:scaleX="0.9583333333333334" android:scaleY="0.9583333333333334">
+        <path android:pathData="M17 5 9 12l8 7M10 5 3 12l7 7" android:strokeColor="#FFF1F6FC" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

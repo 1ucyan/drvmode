@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Настройки навигационной панели": hiding the side menu. Both cards need the system permission. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Column"
+    android:layout_height="match_parent">
+
+    <!-- Relative, so that the lock takes the card's height and not all the room it could have. -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp">
+
+        <LinearLayout
+            android:id="@+id/card_menu_button"
+            style="@style/Card"
+            android:layout_marginTop="0dp"
+            android:paddingTop="14dp">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/about_title" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/about_text" />
+
+            <Switch
+                android:id="@+id/switch_menu"
+                style="@style/Row"
+                android:text="@string/switch_menu" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/lock_menu_button"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_alignTop="@id/card_menu_button"
+            android:layout_alignBottom="@id/card_menu_button"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="@string/lock_badge"
+            android:focusable="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/badge_menu_button"
+            style="@style/LockBadge"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/card_apps"
+            style="@style/Card"
+            android:layout_height="match_parent"
+            android:layout_marginTop="0dp"
+            android:paddingTop="14dp">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/apps_title" />
+
+            <TextView
+                android:id="@+id/apps_summary"
+                style="@style/Hint" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/apps_search"
+                    style="@style/Search"
+                    android:layout_width="0dp"
+                    android:layout_weight="1" />
+
+                <ToggleButton
+                    android:id="@+id/apps_system"
+                    style="@style/Chip"
+                    android:textOff="@string/apps_system"
+                    android:textOn="@string/apps_system" />
+
+                <ToggleButton
+                    android:id="@+id/apps_user"
+                    style="@style/Chip"
+                    android:textOff="@string/apps_user"
+                    android:textOn="@string/apps_user" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/apps_everywhere"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:textAllCaps="false"
+                android:textColor="@color/text"
+                android:textSize="16sp" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ListView
+                    android:id="@+id/apps_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/apps_loading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="@string/apps_loading"
+                    android:textColor="@color/text_dim"
+                    android:textSize="16sp" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <View
+            android:id="@+id/lock_apps"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="@string/lock_badge"
+            android:focusable="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/badge_apps"
+            style="@style/LockBadge" />
+    </FrameLayout>
+</LinearLayout>

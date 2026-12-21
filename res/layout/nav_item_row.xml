@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <CheckBox
+        android:id="@+id/nav_item_shown"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:drawablePadding="12dp"
+        android:paddingStart="12dp"
+        android:saveEnabled="false"
+        android:textColor="@color/text"
+        android:textSize="17sp" />
+
+    <Button
+        android:id="@+id/nav_item_up"
+        android:layout_width="56dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/move_up"
+        android:text="↑"
+        android:textColor="@color/text"
+        android:textSize="20sp" />
+
+    <Button
+        android:id="@+id/nav_item_down"
+        android:layout_width="56dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/move_down"
+        android:text="↓"
+        android:textColor="@color/text"
+        android:textSize="20sp" />
+</LinearLayout>

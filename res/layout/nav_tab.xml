@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Три кнопки / жесты": Android's back, home and recents, as buttons or as a swipe. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout style="@style/Column">
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="10dp"
+            android:paddingBottom="12dp">
+
+            <Switch
+                android:id="@+id/switch_nav_buttons"
+                style="@style/Row"
+                android:text="@string/switch_nav_buttons"
+                android:textSize="19sp" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/nav_buttons_text" />
+
+            <TextView
+                style="@style/SubTitle"
+                android:text="@string/nav_designs_title" />
+
+            <LinearLayout
+                android:id="@+id/nav_designs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal" />
+
+            <Switch
+                android:id="@+id/switch_nav_base"
+                style="@style/Row"
+                android:layout_marginTop="6dp"
+                android:text="@string/switch_nav_base" />
+
+            <TextView
+                style="@style/SubTitle"
+                android:text="@string/nav_items_title" />
+
+            <LinearLayout
+                android:id="@+id/nav_items"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/SubTitle"
+                android:layout_marginBottom="4dp"
+                android:text="@string/nav_place_title" />
+
+            <include
+                android:id="@+id/slider_nav_size"
+                layout="@layout/slider" />
+            <include
+                android:id="@+id/slider_nav_x"
+                layout="@layout/slider" />
+            <include
+                android:id="@+id/slider_nav_y"
+                layout="@layout/slider" />
+            <include
+                android:id="@+id/slider_nav_opacity"
+                layout="@layout/slider" />
+
+            <Button
+                android:id="@+id/nav_reset"
+                style="@style/SmallButton"
+                android:text="@string/reset" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="10dp"
+            android:paddingBottom="12dp">
+
+            <Switch
+                android:id="@+id/switch_gestures"
+                style="@style/Row"
+                android:text="@string/switch_gestures"
+                android:textSize="19sp" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/gestures_text" />
+
+            <Switch
+                android:id="@+id/switch_gesture_visible"
+                style="@style/Row"
+                android:text="@string/switch_gesture_visible" />
+
+            <include
+                android:id="@+id/slider_gesture_length"
+                layout="@layout/slider" />
+            <include
+                android:id="@+id/slider_gesture_thickness"
+                layout="@layout/slider" />
+            <include
+                android:id="@+id/slider_gesture_x"
+                layout="@layout/slider" />
+            <include
+                android:id="@+id/slider_gesture_bottom"
+                layout="@layout/slider" />
+            <include
+                android:id="@+id/slider_gesture_opacity"
+                layout="@layout/slider" />
+
+            <Button
+                android:id="@+id/gesture_reset"
+                style="@style/SmallButton"
+                android:text="@string/reset" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

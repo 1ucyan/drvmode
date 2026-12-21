@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DrvMode F7</string>
+    <string name="service_description">Показывает на верхней панели кнопки режимов вождения и кнопку, которая скрывает боковое меню, а по желанию – кнопки «Назад», «Домой», «Недавние» и полоску жестов. Следит, какое приложение открыто и где стоят кнопки бокового меню. Содержимое приложений не читает.</string>
+
+    <string name="mode_normal">Обычный</string>
+    <string name="mode_sport">Спорт</string>
+    <string name="mode_eco">Эко</string>
+    <string name="mode_snow">Снег</string>
+    <string name="mode_sand">Песок</string>
+    <string name="mode_off_road">Бездорожье</string>
+
+    <string name="toast_no_link">Нет связи с автомобилем</string>
+    <string name="toast_not_applied">Режим «%1$s» не включился</string>
+
+    <string name="toast_menu_denied">Меню не скрыть: нет системного права. Выдать его можно в настройках DrvMode F7.</string>
+    <string name="menu_hide">Скрыть боковое меню</string>
+    <string name="menu_show">Показать боковое меню</string>
+
+    <string name="toast_no_settings">Список служб не открылся. Включите DrvMode F7 в специальных возможностях ГУ.</string>
+
+    <string name="status_service_on">Включена</string>
+    <string name="status_service_off">Не запущена</string>
+    <string name="status_service_denied">Не запущена</string>
+    <string name="enable">Включить</string>
+    <string name="status_link_on">На связи. Сейчас: %1$s</string>
+    <string name="status_link_off">Нет связи</string>
+    <string name="status_mode_unknown">режим ещё не получен</string>
+    <string name="status_mode_other">другой режим (код %1$s)</string>
+
+    <string name="lock_badge">Нужно системное право</string>
+    <string name="permission_title">DrvMode F7 нужно системное право</string>
+    <string name="permission_why_title">Для чего</string>
+    <string name="permission_why">Боковое меню скрывает сама система, по записи в своих настройках. Право разрешает DrvMode F7 менять такие настройки (WRITE_SECURE_SETTINGS).</string>
+    <string name="permission_effect_title">На что влияет</string>
+    <string name="permission_effect">• С правом: меню скрывается кнопкой в углу и в выбранных приложениях, служба кнопок включается сама.\n• Без права: меню не скрывается, а службу нужно включить вручную. После этого режимы вождения и замена кнопок меню работают.</string>
+    <string name="permission_steps_title">Как это происходит</string>
+    <string name="permission_steps">1. Нажмите «Дать право». Приложение подключится к отладке этого ГУ (adb) и выполнит одну команду, которая выдаёт право только ему.\n2. Если ГУ спросит, разрешить ли отладку, согласитесь. Отмечать «Всегда» не нужно.\n3. Соединение сразу закроется. Право сохранится до удаления приложения.\nОтладка по сети на ГУ должна быть включена.</string>
+    <string name="permission_grant">Дать право</string>
+    <string name="permission_cancel">Отменить</string>
+    <string name="permission_retry">Повторить</string>
+    <string name="permission_connecting">Подключаюсь к отладке ГУ…</string>
+    <string name="permission_question">ГУ спрашивает, разрешить ли отладку. Согласитесь, чтобы продолжить.</string>
+    <string name="permission_not_allowed">ГУ не разрешило отладку: запрос отклонён или остался без ответа.</string>
+    <string name="permission_no_adb">Не удалось подключиться к отладке ГУ. Возможно, отладка по сети выключена.</string>
+    <string name="permission_refused">ГУ выполнило команду, но право не выдало. %1$s</string>
+    <string name="permission_by_hand">Право можно выдать и с телефона, например через AcAdbManager:\n%1$s</string>
+    <string name="permission_done">Право выдано</string>
+
+    <string name="switch_visible">Показывать кнопки на верхней панели</string>
+    <string name="switch_menu">Кнопка скрытия меню на верхней панели</string>
+
+
+    <string name="tab_modes">Режим вождения</string>
+    <string name="tab_shortcuts">Ярлыки навигационной панели</string>
+    <string name="tab_dock">Настройки навигационной панели</string>
+    <string name="tab_nav">Три кнопки / жесты</string>
+    <string name="header_service">Служба кнопок</string>
+    <string name="header_car">Автомобиль</string>
+    <string name="header_car_unknown">Нет данных</string>
+
+    <string name="about_title">Скрытие бокового меню</string>
+    <string name="about_text">Меню можно скрыть двумя способами: кнопкой слева вверху, рядом с меню, или автоматически – в приложениях, отмеченных ниже. В отмеченном приложении кнопка вернёт меню до выхода из него.\nСкрытое меню ненадолго появляется, если провести пальцем от края экрана.</string>
+
+    <string name="buttons_title">Ярлыки бокового меню</string>
+    <string name="buttons_text">Нажмите на строку, чтобы назначить кнопке другое приложение. На меню будет значок приложения, а можно оставить заводской значок кнопки или выбрать любой значок бокового меню («Значок…»). Область климата не меняется.</string>
+    <string name="menu_apps">Приложения</string>
+    <string name="menu_car">Автомобиль</string>
+    <string name="menu_phone">Телефон</string>
+    <string name="menu_navigation">Навигация</string>
+    <string name="menu_music">Музыка</string>
+    <string name="menu_home">Домой</string>
+    <string name="menu_factory">Заводское действие</string>
+    <string name="menu_reset">Вернуть к заводским настройкам</string>
+    <string name="menu_factory_icon">Заводской значок</string>
+    <string name="menu_pick_icon">Значок…</string>
+    <string name="icon_picker_title">Значок кнопки «%1$s»</string>
+    <string name="icon_app">Значок приложения</string>
+    <string name="icon_none">Значки бокового меню не найдены: SystemUI их не отдал.</string>
+    <string name="sys_icon_task">Приложения</string>
+    <string name="sys_icon_carsetting">Автомобиль</string>
+    <string name="sys_icon_unlink">Телефон</string>
+    <string name="sys_icon_link_android">Android Auto</string>
+    <string name="sys_icon_link_carplay">CarPlay</string>
+    <string name="sys_icon_navigation">Навигация</string>
+    <string name="sys_icon_media">Музыка</string>
+    <string name="sys_icon_home">Домой</string>
+    <string name="sys_icon_360">Камеры 360</string>
+    <string name="sys_icon_setting">Настройки</string>
+    <string name="menu_change">Изменить</string>
+    <string name="picker_title">Кнопка «%1$s» открывает</string>
+    <string name="toast_not_started">Не удалось открыть «%1$s»</string>
+
+    <string name="apps_title">В каких приложениях скрывать меню</string>
+    <string name="apps_summary">Отмечено приложений: %1$d</string>
+    <string name="apps_summary_all">Меню скрыто во всех приложениях. Отметки сохранены.</string>
+    <string name="apps_everywhere">Сделать для всех приложений</string>
+    <string name="apps_only_chosen">Вернуть: только в отмеченных</string>
+    <string name="apps_system">Системные</string>
+    <string name="apps_user">Пользовательские</string>
+    <string name="apps_loading">Загружаю список…</string>
+    <string name="search">Поиск по названию или пакету</string>
+
+    <string name="switch_fullscreen">Скрывать, когда панель скрыта (видео, полный экран)</string>
+    <string name="switch_camera">Скрывать при включённой камере</string>
+    <string name="switch_dark">Тёмные значки (для светлой темы)</string>
+
+    <string name="packs_title">Вид значков</string>
+    <string name="pack_outline">Контур</string>
+    <string name="pack_silhouette">Силуэты</string>
+    <string name="pack_letters">Буквы N S E</string>
+    <string name="pack_hexagons">Шестигранники</string>
+    <string name="pack_strokes">Крупные штрихи</string>
+
+    <string name="slider_position">Положение</string>
+    <string name="slider_gap">Расстояние между кнопками</string>
+    <string name="slider_width">Ширина кнопки</string>
+    <string name="slider_icon">Размер значка</string>
+    <string name="slider_height">Высота панели</string>
+    <string name="reset">Вернуть исходные размеры</string>
+    <string name="version">версия %1$s</string>
+    <string name="switch_nav_buttons">Кнопки «Назад», «Домой», «Недавние» на экране</string>
+    <string name="nav_buttons_text">Кнопки лежат поверх всех приложений, их можно поставить в любое место экрана. Если ГУ не откроет список недавних приложений, кнопку «Недавние» можно убрать.</string>
+    <string name="nav_designs_title">Вид</string>
+    <string name="nav_design_01">Фигуры</string>
+    <string name="nav_design_02">Строгий</string>
+    <string name="nav_design_05">Акцент</string>
+    <string name="nav_design_08">Наклонный</string>
+    <string name="nav_design_10">Тонкий</string>
+    <string name="switch_nav_base">Подложка под кнопками</string>
+    <string name="nav_items_title">Кнопки и их порядок</string>
+    <string name="nav_place_title">Размер и место</string>
+    <string name="nav_back">Назад</string>
+    <string name="nav_home">Домой</string>
+    <string name="nav_recents">Недавние</string>
+    <string name="move_up">Выше</string>
+    <string name="move_down">Ниже</string>
+    <string name="slider_nav_size">Размер</string>
+    <string name="slider_nav_x">По горизонтали</string>
+    <string name="slider_nav_y">По вертикали</string>
+    <string name="slider_opacity">Непрозрачность</string>
+    <string name="switch_gestures">Жесты внизу экрана</string>
+    <string name="gestures_text">Проведите пальцем вверх от полоски – откроется главный экран. Если провести и задержать палец, откроются недавние приложения (если ГУ их поддерживает). Касания по самой полоске до приложения под ней не доходят.</string>
+    <string name="switch_gesture_visible">Показывать полоску</string>
+    <string name="slider_gesture_length">Длина</string>
+    <string name="slider_gesture_thickness">Толщина</string>
+    <string name="slider_gesture_x">Положение</string>
+    <string name="slider_gesture_bottom">Отступ от края</string>
+    <string name="less">Меньше</string>
+    <string name="more">Больше</string>
+</resources>

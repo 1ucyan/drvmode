@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Row"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/slider_title"
+        android:layout_width="244dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text"
+        android:textSize="17sp" />
+
+    <Button
+        android:id="@+id/slider_less"
+        android:layout_width="56dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/less"
+        android:text="−"
+        android:textColor="@color/text"
+        android:textSize="20sp" />
+
+    <SeekBar
+        android:id="@+id/slider_bar"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_weight="1" />
+
+    <Button
+        android:id="@+id/slider_more"
+        android:layout_width="56dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/more"
+        android:text="+"
+        android:textColor="@color/text"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/slider_value"
+        android:layout_width="72dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textColor="@color/text"
+        android:textSize="17sp" />
+</LinearLayout>
