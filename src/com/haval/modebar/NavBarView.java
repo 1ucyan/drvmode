@@ -7,14 +7,16 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Back, home and recents drawn in one of the user's sets; on screen and as a sample in the settings. */
+/** Back and home drawn in one of the user's sets; on screen and as a sample in the settings. */
 final class NavBarView extends View {
     private static final int BASE = 0x99081526;
     private static final int DIVIDER = 0x36B8D5EF;
@@ -30,11 +32,28 @@ final class NavBarView extends View {
     private boolean withBase = true;
     private int pressed = -1;
     private Consumer<NavItem> onClick;
+    private Drag onDrag;
+    private final Runnable startDrag = this::startDrag;
+    private final int slop;
+    private float downX;
+    private float downY;
+    /** The finger held still long enough: it now moves the whole bar instead of pressing a button. */
+    private boolean dragging;
+
+    /** Moving the bar's window, by the finger's offset from where it went down, in screen px. */
+    interface Drag {
+        void start();
+
+        void move(float dx, float dy);
+
+        void end();
+    }
 
     NavBarView(Context context) {
         super(context);
         density = context.getResources().getDisplayMetrics().density;
         pressedPaint.setColor(PRESSED);
+        slop = ViewConfiguration.get(context).getScaledTouchSlop();
     }
 
     void set(NavDesign design, List<NavItem> items, int sizePercent, boolean withBase) {
@@ -55,6 +74,15 @@ final class NavBarView extends View {
     void setOnItemClick(Consumer<NavItem> onClick) {
         this.onClick = onClick;
         setClickable(onClick != null);
+    }
+
+    /** With a listener, a long press picks the bar up and the finger carries it. */
+    void setOnDrag(Drag onDrag) {
+        this.onDrag = onDrag;
+    }
+
+    boolean isDragging() {
+        return dragging;
     }
 
     int wantedWidth() {
@@ -85,6 +113,10 @@ final class NavBarView extends View {
         canvas.scale(scale, scale);
         if (withBase) {
             drawBase(canvas);
+        }
+        if (dragging) {
+            int width = design.width(items.size());
+            canvas.drawRoundRect(0, 0, width, design.height, design.radius, design.radius, pressedPaint);
         }
         for (int i = 0; i < items.size(); i++) {
             int left = design.padding + i * design.pitch;
@@ -138,20 +170,35 @@ final class NavBarView extends View {
         if (onClick == null || items.isEmpty()) {
             return false;
         }
-        int at = itemAt(event.getX());
+        // Raw coordinates: while dragging, the window moves under the finger.
+        float dx = event.getRawX() - downX;
+        float dy = event.getRawY() - downY;
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                pressed = at;
+                downX = event.getRawX();
+                downY = event.getRawY();
+                dragging = false;
+                pressed = itemAt(event.getX());
+                if (onDrag != null) {
+                    postDelayed(startDrag, ViewConfiguration.getLongPressTimeout());
+                }
                 invalidate();
                 return true;
             case MotionEvent.ACTION_MOVE:
-                if (at != pressed && pressed != -1) {
+                if (dragging) {
+                    onDrag.move(dx, dy);
+                } else if (pressed != -1 && (Math.hypot(dx, dy) > slop || itemAt(event.getX()) != pressed)) {
+                    removeCallbacks(startDrag);
                     pressed = -1;
                     invalidate();
                 }
                 return true;
             case MotionEvent.ACTION_UP:
-                if (pressed != -1 && at == pressed) {
+                removeCallbacks(startDrag);
+                if (dragging) {
+                    dragging = false;
+                    onDrag.end();
+                } else if (pressed != -1 && itemAt(event.getX()) == pressed) {
                     onClick.accept(items.get(pressed));
                     performClick();
                 }
@@ -159,12 +206,34 @@ final class NavBarView extends View {
                 invalidate();
                 return true;
             case MotionEvent.ACTION_CANCEL:
+                removeCallbacks(startDrag);
+                if (dragging) {
+                    dragging = false;
+                    onDrag.end();
+                }
                 pressed = -1;
                 invalidate();
                 return true;
             default:
                 return true;
         }
+    }
+
+    private void startDrag() {
+        if (pressed == -1 || onDrag == null) {
+            return;
+        }
+        pressed = -1;
+        dragging = true;
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        invalidate();
+        onDrag.start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(startDrag);
+        super.onDetachedFromWindow();
     }
 
     @Override

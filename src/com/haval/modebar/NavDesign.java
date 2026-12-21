@@ -6,15 +6,15 @@ package com.haval.modebar;
  */
 enum NavDesign {
     D01("01", R.string.nav_design_01, 58, 12, 61, 5, 29, Base.ROUND,
-            R.drawable.ic_nav_01_back, R.drawable.ic_nav_01_home, R.drawable.ic_nav_01_recents),
+            R.drawable.ic_nav_01_back, R.drawable.ic_nav_01_home),
     D02("02", R.string.nav_design_02, 58, 12, 61, 5, 9, Base.DIVIDED,
-            R.drawable.ic_nav_02_back, R.drawable.ic_nav_02_home, R.drawable.ic_nav_02_recents),
+            R.drawable.ic_nav_02_back, R.drawable.ic_nav_02_home),
     D05("05", R.string.nav_design_05, 58, 17, 61, 5, 29, Base.ROUND,
-            R.drawable.ic_nav_05_back, R.drawable.ic_nav_05_home, R.drawable.ic_nav_05_recents),
+            R.drawable.ic_nav_05_back, R.drawable.ic_nav_05_home),
     D08("08", R.string.nav_design_08, 48, 9, 68, 0, 8, Base.SLANTED,
-            R.drawable.ic_nav_08_back, R.drawable.ic_nav_08_home, R.drawable.ic_nav_08_recents),
+            R.drawable.ic_nav_08_back, R.drawable.ic_nav_08_home),
     D10("10", R.string.nav_design_10, 54, 21, 60, 3, 12, Base.FADING,
-            R.drawable.ic_nav_10_back, R.drawable.ic_nav_10_home, R.drawable.ic_nav_10_recents);
+            R.drawable.ic_nav_10_back, R.drawable.ic_nav_10_home);
 
     enum Base { ROUND, DIVIDED, SLANTED, FADING }
 
@@ -35,10 +35,9 @@ enum NavDesign {
     final Base base;
     private final int back;
     private final int home;
-    private final int recents;
 
     NavDesign(String number, int title, int height, int padding, int pitch, int iconTop, int radius,
-            Base base, int back, int home, int recents) {
+            Base base, int back, int home) {
         this.number = number;
         this.title = title;
         this.height = height;
@@ -49,7 +48,6 @@ enum NavDesign {
         this.base = base;
         this.back = back;
         this.home = home;
-        this.recents = recents;
     }
 
     int width(int icons) {
@@ -57,14 +55,7 @@ enum NavDesign {
     }
 
     int icon(NavItem item) {
-        switch (item) {
-            case BACK:
-                return back;
-            case HOME:
-                return home;
-            default:
-                return recents;
-        }
+        return item == NavItem.BACK ? back : home;
     }
 
     /** Set 10 unless another one was chosen. */

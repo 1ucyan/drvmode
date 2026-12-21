@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DrvMode F7</string>
-    <string name="service_description">Показывает на верхней панели кнопки режимов вождения и кнопку, которая скрывает боковое меню, а по желанию – кнопки «Назад», «Домой», «Недавние» и полоску жестов. Следит, какое приложение открыто и где стоят кнопки бокового меню. Содержимое приложений не читает.</string>
+    <string name="service_description">Показывает на верхней панели кнопки режимов вождения и кнопку, которая скрывает боковое меню, а по желанию – кнопки «Назад», «Домой» и полоску жестов. Следит, какое приложение открыто и где стоят кнопки бокового меню. Содержимое приложений не читает.</string>
 
     <string name="mode_normal">Обычный</string>
     <string name="mode_sport">Спорт</string>
@@ -54,7 +54,7 @@
     <string name="tab_modes">Режим вождения</string>
     <string name="tab_shortcuts">Ярлыки навигационной панели</string>
     <string name="tab_dock">Настройки навигационной панели</string>
-    <string name="tab_nav">Три кнопки / жесты</string>
+    <string name="tab_nav">Кнопки / жесты</string>
     <string name="header_service">Служба кнопок</string>
     <string name="header_car">Автомобиль</string>
     <string name="header_car_unknown">Нет данных</string>
@@ -119,8 +119,8 @@
     <string name="slider_height">Высота панели</string>
     <string name="reset">Вернуть исходные размеры</string>
     <string name="version">версия %1$s</string>
-    <string name="switch_nav_buttons">Кнопки «Назад», «Домой», «Недавние» на экране</string>
-    <string name="nav_buttons_text">Кнопки лежат поверх всех приложений, их можно поставить в любое место экрана. Если ГУ не откроет список недавних приложений, кнопку «Недавние» можно убрать.</string>
+    <string name="switch_nav_buttons">Кнопки «Назад» и «Домой» на экране</string>
+    <string name="nav_buttons_text">Кнопки лежат поверх всех приложений. Место выбирается ползунками ниже или прямо на экране: подержите палец на кнопках и перетащите их.</string>
     <string name="nav_designs_title">Вид</string>
     <string name="nav_design_01">Фигуры</string>
     <string name="nav_design_02">Строгий</string>
@@ -132,7 +132,6 @@
     <string name="nav_place_title">Размер и место</string>
     <string name="nav_back">Назад</string>
     <string name="nav_home">Домой</string>
-    <string name="nav_recents">Недавние</string>
     <string name="move_up">Выше</string>
     <string name="move_down">Ниже</string>
     <string name="slider_nav_size">Размер</string>
@@ -140,7 +139,7 @@
     <string name="slider_nav_y">По вертикали</string>
     <string name="slider_opacity">Непрозрачность</string>
     <string name="switch_gestures">Жесты внизу экрана</string>
-    <string name="gestures_text">Проведите пальцем вверх от полоски – откроется главный экран. Если провести и задержать палец, откроются недавние приложения (если ГУ их поддерживает). Касания по самой полоске до приложения под ней не доходят.</string>
+    <string name="gestures_text">Проведите пальцем вверх от полоски – откроется главный экран. Касания по самой полоске до приложения под ней не доходят.</string>
     <string name="switch_gesture_visible">Показывать полоску</string>
     <string name="slider_gesture_length">Длина</string>
     <string name="slider_gesture_thickness">Толщина</string>

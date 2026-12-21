@@ -21,6 +21,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.IntFunction;
 
 /** Status, switches and sizes. Changes show on the panel at once. */
@@ -36,11 +38,21 @@ public class MainActivity extends Activity {
     private TextView statusLink;
     private View enable;
     private MenuTab menuTab;
+    /** Sliders by their setting, so that one changed elsewhere, as by dragging the buttons, shows here too. */
+    private final Map<String, SeekBar> sliders = new HashMap<>();
+    // Kept in a field: the preferences hold their listeners weakly.
+    private final SharedPreferences.OnSharedPreferenceChangeListener follow = (changed, key) -> {
+        SeekBar bar = sliders.get(key);
+        if (bar != null && changed.contains(key) && bar.getProgress() != Prefs.number(changed, key)) {
+            bar.setProgress(Prefs.number(changed, key));
+        }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = Prefs.of(this);
+        prefs.registerOnSharedPreferenceChangeListener(follow);
         setContentView(R.layout.main);
         statusService = findViewById(R.id.status_service);
         statusLink = findViewById(R.id.status_link);
@@ -96,6 +108,12 @@ public class MainActivity extends Activity {
             ServiceSwitch.start(this);
         }
         refreshStatus();
+    }
+
+    @Override
+    protected void onDestroy() {
+        prefs.unregisterOnSharedPreferenceChangeListener(follow);
+        super.onDestroy();
     }
 
     @Override
@@ -221,6 +239,7 @@ public class MainActivity extends Activity {
         if (Prefs.POSITION.equals(key) && !prefs.contains(key)) {
             current = defaultPosition();
         }
+        sliders.put(key, bar);
         bar.setSaveEnabled(false);
         bar.setMin(min);
         bar.setMax(max);

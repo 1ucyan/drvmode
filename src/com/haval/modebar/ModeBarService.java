@@ -39,6 +39,13 @@ public class ModeBarService extends AccessibilityService
     /** The side menu's width; the corner button stands right of it, off the engineering menu's corner. */
     private static final int DOCK_WIDTH = 128;
 
+    /**
+     * Gravity of the windows that must not move when the side menu hides or comes back. The system counts
+     * x from the edge of the room the side menu leaves: the left edge moves with the menu, the right one
+     * stays. Counting from the left moved them for a moment each time (seen on the car with 2.0).
+     */
+    static final int FROM_RIGHT = Gravity.TOP | Gravity.RIGHT;
+
     /** SystemUI sets this to 0 when the quick settings shade opens and hides the panel icons. */
     private static final String PANEL_ICONS_SHOWN = "quicksettings_statusbar_open";
 
@@ -70,6 +77,8 @@ public class ModeBarService extends AccessibilityService
     private NavControls navControls;
     /** Where the system starts counting x for our windows: it may be the right edge of the side menu. */
     private int frameLeft;
+    /** Where the system's right edge for our windows is; the screen's right edge until measured. */
+    private int frameRight;
 
     private boolean linked;
     private boolean cameraOn;
@@ -103,6 +112,11 @@ public class ModeBarService extends AccessibilityService
     /** The corner button is shown only where it can do its work. */
     static boolean hasCornerButton(Context context, SharedPreferences prefs) {
         return Prefs.flag(prefs, Prefs.MENU_BUTTON) && ServiceSwitch.isAllowed(context);
+    }
+
+    /** x for a FROM_RIGHT window that is to stand at this distance from the screen's left edge. */
+    static int fromRight(int left, int width, int frameRight) {
+        return frameRight - left - width;
     }
 
     NavControls navControls() {
@@ -140,13 +154,18 @@ public class ModeBarService extends AccessibilityService
         windows = (WindowManager) getSystemService(WINDOW_SERVICE);
 
         bar = new ModeBarView(this, this::onModeClick);
+        Point screen = new Point();
+        windows.getDefaultDisplay().getRealSize(screen);
+        frameRight = screen.x;
         barParams = overlay(0, 0);
+        barParams.gravity = FROM_RIGHT;
         barParams.setTitle("ModeBar");
         windows.addView(bar, barParams);
 
         menuButton = new ImageView(this);
         menuButton.setOnClickListener(view -> onMenuClick());
         menuButtonParams = overlay(MENU_BUTTON_WIDTH, 0);
+        menuButtonParams.gravity = FROM_RIGHT;
         menuButtonParams.setTitle("SideMenuButton");
         windows.addView(menuButton, menuButtonParams);
 
@@ -286,7 +305,7 @@ public class ModeBarService extends AccessibilityService
         int left = prefs.contains(Prefs.POSITION)
                 ? Math.max(0, screen.x - barParams.width) * Prefs.number(prefs, Prefs.POSITION) / 1000
                 : defaultLeft(buttonWidth, hasCornerButton(this, prefs));
-        barParams.x = left - frameLeft;
+        barParams.x = fromRight(left, barParams.width, frameRight);
 
         boolean hidden = shown == 0
                 || shadeOpen
@@ -296,7 +315,7 @@ public class ModeBarService extends AccessibilityService
         bar.setVisibility(hidden ? View.GONE : View.VISIBLE);
         windows.updateViewLayout(bar, barParams);
         updateMenuButton(height, iconSize);
-        navControls.update(shadeOpen || (cameraOn && Prefs.flag(prefs, Prefs.HIDE_CAMERA)), frameLeft);
+        navControls.update(shadeOpen || (cameraOn && Prefs.flag(prefs, Prefs.HIDE_CAMERA)), frameRight);
     }
 
     private void updateMenuButton(int height, int iconSize) {
@@ -311,7 +330,7 @@ public class ModeBarService extends AccessibilityService
         menuButton.setImageTintList(ColorStateList.valueOf(color));
         menuButton.setPadding(padX, padY, padX, padY);
         menuButton.setBackground(ModeBarView.ripple(color, height));
-        menuButtonParams.x = DOCK_WIDTH - frameLeft;
+        menuButtonParams.x = fromRight(DOCK_WIDTH, MENU_BUTTON_WIDTH, frameRight);
         menuButtonParams.height = height;
 
         // In a full-screen app the button stays while the menu is there to be hidden, then it goes too.
@@ -346,10 +365,17 @@ public class ModeBarService extends AccessibilityService
         }
     }
 
+    /** The side menu's covers count from the left: they are only there while the menu is. */
     private void onFrameLeft(int left) {
         if (bar != null && left != frameLeft) {
             frameLeft = left;
             menuButtons.setFrameLeft(left);
+        }
+    }
+
+    private void onFrameRight(int right) {
+        if (bar != null && right > 0 && right != frameRight) {
+            frameRight = right;
             updateBar();
         }
     }
@@ -456,6 +482,7 @@ public class ModeBarService extends AccessibilityService
                 int[] location = new int[2];
                 getLocationOnScreen(location);
                 onFrameLeft(location[0]);
+                onFrameRight(location[0] + getWidth());
             });
         }
     }

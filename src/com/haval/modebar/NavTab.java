@@ -14,7 +14,7 @@ import android.widget.TextView;
 import java.util.Collections;
 import java.util.List;
 
-/** The choice of the button set and of which buttons stand in which order, in "Три кнопки / жесты". */
+/** The choice of the button set and of which buttons stand in which order, in "Кнопки / жесты". */
 final class NavTab {
     private final Activity activity;
     private final SharedPreferences prefs;

@@ -21,6 +21,8 @@ public class ModeBarTest {
     void settle() { HandlerThread t = (HandlerThread) get(get(s, "vehicle"), "thread"); for (int i = 0; i < 4; i++) { if (t.getLooper() != null) shadowOf(t.getLooper()).idle(); shadowOf(Looper.getMainLooper()).idle(); } }
     void pass(long ms) { HandlerThread t = (HandlerThread) get(get(s, "vehicle"), "thread"); shadowOf(t.getLooper()).idleFor(Duration.ofMillis(ms)); settle(); }
     LinearLayout bar() { return (LinearLayout) get(s, "bar"); }
+    /** A window's left edge on the 1920 px screen, whichever edge it counts from. */
+    static int x(WindowManager.LayoutParams p) { return (p.gravity & Gravity.RIGHT) == Gravity.RIGHT ? 1920 - p.x - p.width : p.x; }
     WindowManager.LayoutParams lp() { return (WindowManager.LayoutParams) get(s, "barParams"); }
     String active() { StringBuilder b = new StringBuilder(); for (int i = 0; i < 6; i++) { ImageView v = (ImageView) bar().getChildAt(i); assertEquals(v.isSelected(), v.getImageAlpha() == 255); if (v.isSelected()) b.append(M[i]); } return b.toString(); }
     void inset(int top) throws Exception { Method m = ModeBarService.class.getDeclaredMethod("onPanelInset", int.class); m.setAccessible(true); m.invoke(s, top); }
@@ -35,7 +37,7 @@ public class ModeBarTest {
         assertEquals(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, lp().type);
         assertEquals(0, lp().flags & WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
         assertTrue((lp().flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) != 0);
-        assertEquals(128 + lp().width / 6, lp().x);
+        assertEquals(128 + lp().width / 6, x(lp()));
     }
     @Test public void everyButtonSendsItsOwnCodeExactlyLikeDriveMod() {
         start(); String[] codes = {"0", "1", "2", "3", "4", "6"}; car.cache.put(DM, "x");
@@ -71,22 +73,22 @@ public class ModeBarTest {
     @Test public void hidesWithCameraPanelAndSwitch() throws Exception {
         start(); SharedPreferences p = Prefs.of(s);
         car.push(CAM, "1"); settle(); assertEquals(View.GONE, bar().getVisibility()); p.edit().putBoolean(Prefs.HIDE_CAMERA, false).apply(); settle(); assertEquals(View.VISIBLE, bar().getVisibility()); p.edit().remove(Prefs.HIDE_CAMERA).apply(); settle(); assertEquals(View.GONE, bar().getVisibility()); car.push(CAM, "0"); settle(); assertEquals(View.VISIBLE, bar().getVisibility());
-        inset(0); assertEquals(View.VISIBLE, bar().getVisibility()); inset(60); assertEquals(60, lp().height); assertEquals(52 * 6, lp().width); assertEquals(180, lp().x); ImageView f = (ImageView) bar().getChildAt(0); assertEquals(30, 60 - f.getPaddingTop() - f.getPaddingBottom()); assertEquals(30, 52 - f.getPaddingLeft() - f.getPaddingRight());
+        inset(0); assertEquals(View.VISIBLE, bar().getVisibility()); inset(60); assertEquals(60, lp().height); assertEquals(52 * 6, lp().width); assertEquals(180, x(lp())); ImageView f = (ImageView) bar().getChildAt(0); assertEquals(30, 60 - f.getPaddingTop() - f.getPaddingBottom()); assertEquals(30, 52 - f.getPaddingLeft() - f.getPaddingRight());
         inset(0); assertEquals(View.GONE, bar().getVisibility()); p.edit().putBoolean(Prefs.HIDE_FULLSCREEN, false).apply(); settle(); assertEquals(View.VISIBLE, bar().getVisibility()); inset(60);
         p.edit().putBoolean(Prefs.VISIBLE, false).apply(); settle(); assertEquals(View.GONE, bar().getVisibility()); p.edit().putBoolean(Prefs.VISIBLE, true).putInt(Prefs.HEIGHT, 40).putInt(Prefs.BUTTON_WIDTH, 200).putInt(Prefs.POSITION, 1000).apply(); settle();
-        assertEquals(40, lp().height); assertEquals(480, lp().width); assertEquals(1440, lp().x);
+        assertEquals(40, lp().height); assertEquals(480, lp().width); assertEquals(1440, x(lp()));
     }
     @Test public void checkboxesChooseTheButtons() throws Exception {
         start(); int one = lp().width / 6; MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); GridLayout g = a.findViewById(R.id.modes); assertEquals(6, g.getChildCount());
         String[] names = {"Обычный", "Спорт", "Эко", "Снег", "Песок", "Бездорожье"}; for (int i = 0; i < 6; i++) { CheckBox c = (CheckBox) g.getChildAt(i); assertEquals(names[i], c.getText().toString()); assertTrue(c.isChecked()); }
         for (int i : new int[] {2, 4}) g.getChildAt(i).performClick(); settle();
         for (int i = 0; i < 6; i++) assertEquals(i == 2 || i == 4 ? View.GONE : View.VISIBLE, bar().getChildAt(i).getVisibility());
-        assertEquals(one * 4, lp().width); assertEquals(128 + one, lp().x); tap(5); settle(); assertEquals(DM + "=6", car.sets.get(0)); assertEquals("OFF_ROAD", active());
+        assertEquals(one * 4, lp().width); assertEquals(128 + one, x(lp())); tap(5); settle(); assertEquals(DM + "=6", car.sets.get(0)); assertEquals("OFF_ROAD", active());
         car.push(DM, "2"); settle(); tap(1); settle(); assertEquals("SPORT", active());
         for (int i : new int[] {0, 1, 3, 5}) g.getChildAt(i).performClick(); settle(); assertEquals(View.GONE, bar().getVisibility());
         g.getChildAt(3).performClick(); settle(); assertEquals(View.VISIBLE, bar().getVisibility()); assertEquals(one, lp().width); a.finish();
         MainActivity again = Robolectric.buildActivity(MainActivity.class).setup().get(); GridLayout g2 = again.findViewById(R.id.modes); for (int i = 0; i < 6; i++) assertEquals(i == 3, ((CheckBox) g2.getChildAt(i)).isChecked());
-        assertEquals("версия 2.0", ((TextView) again.findViewById(R.id.version)).getText().toString()); assertEquals("DrvMode F7", again.getPackageManager().getApplicationLabel(again.getApplicationInfo()));
+        assertEquals("версия 2.1", ((TextView) again.findViewById(R.id.version)).getText().toString()); assertEquals("DrvMode F7", again.getPackageManager().getApplicationLabel(again.getApplicationInfo()));
     }
     static void lay(View v, int w, int h) { v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); v.layout(0, 0, w, h); }
     @Test public void gapStandsOnlyBetweenShownButtons() throws Exception {
@@ -101,15 +103,15 @@ public class ModeBarTest {
     }
     @Test public void settingsAreCentredAndFitTheWindow() throws Exception {
         for (boolean on : new boolean[] {false, true}) { if (on) { allow(); start(); } MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0); lay(root, 1792, 1020);
-            View c = a.findViewById(R.id.content); assertEquals(1592, c.getLeft() + c.getRight(), 1); System.out.println("modes scroll " + a.findViewById(R.id.page_modes).canScrollVertically(1)); tab(a, 2); lay(root, 1792, 1020); View page = a.findViewById(R.id.page_dock); assertEquals(1592, page.getLeft() + page.getRight(), 1); assertEquals(860, page.getWidth());
+            View tabs = a.findViewById(R.id.tabs), column = ((ViewGroup) root).getChildAt(1); assertEquals("tabs next to the sections", tabs.getRight() + 20, column.getLeft()); assertEquals("both in the middle", 1792, tabs.getLeft() + column.getRight(), 1); assertEquals(860, column.getWidth()); System.out.println("modes scroll " + a.findViewById(R.id.page_modes).canScrollVertically(1)); tab(a, 2); lay(root, 1792, 1020); View page = a.findViewById(R.id.page_dock); assertEquals(860, page.getLeft() + page.getRight(), 1); assertEquals(860, page.getWidth());
             for (int p = 0; p < 4; p++) { tab(a, p); lay(root, 1792, 1020); int[] ids = {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav}; for (int q = 0; q < 4; q++) assertEquals(p == q ? View.VISIBLE : View.GONE, a.findViewById(ids[q]).getVisibility()); } System.out.println("list " + a.findViewById(R.id.apps_list).getWidth() + "x" + a.findViewById(R.id.apps_list).getHeight()); a.finish(); }
     }
     ImageView mb() { return (ImageView) get(s, "menuButton"); }
     WindowManager.LayoutParams mlp() { return (WindowManager.LayoutParams) get(s, "menuButtonParams"); }
     static String policy() { return Settings.Global.getString(RuntimeEnvironment.getApplication().getContentResolver(), "policy_control"); }
     @Test public void menuButtonHidesAndShowsTheSideMenu() throws Exception {
-        allow(); start(); inset(60); assertEquals(128, mlp().x); assertEquals(256 + lp().width / 6, lp().x); assertEquals(0, mlp().y); assertEquals(128, mlp().width); assertEquals(60, mlp().height); assertEquals(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, mlp().type);
-        assertEquals(Gravity.TOP | Gravity.LEFT, mlp().gravity); assertEquals("Скрыть боковое меню", mb().getContentDescription()); assertNull(policy());
+        allow(); start(); inset(60); assertEquals(128, x(mlp())); assertEquals(256 + lp().width / 6, x(lp())); assertEquals(0, mlp().y); assertEquals(128, mlp().width); assertEquals(60, mlp().height); assertEquals(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, mlp().type);
+        assertEquals(Gravity.TOP | Gravity.RIGHT, mlp().gravity); assertEquals("Скрыть боковое меню", mb().getContentDescription()); assertNull(policy());
         inset(0); assertEquals(View.VISIBLE, mb().getVisibility()); mb().performClick(); settle(); assertEquals("immersive.navigation=apps", policy()); assertEquals(View.GONE, mb().getVisibility());
         inset(60); assertEquals(View.VISIBLE, mb().getVisibility()); assertEquals("Показать боковое меню", mb().getContentDescription()); mb().performClick(); settle(); assertEquals("", policy());
         mb().performClick(); settle(); car.push(CAM, "1"); settle(); assertEquals(View.GONE, mb().getVisibility()); car.push(CAM, "0"); settle(); assertEquals(View.VISIBLE, mb().getVisibility()); shade(true); assertEquals(View.GONE, mb().getVisibility()); shade(false); assertEquals("immersive.navigation=apps", policy());
@@ -169,7 +171,8 @@ public class ModeBarTest {
     @Test public void replacedButtonsCoverTheFactoryOnes() throws Exception {
         apps(); start(); smb().show(dock()); assertTrue(covers().isEmpty()); Prefs.of(s).edit().putString(MenuButton.NAVIGATION.appKey(), "ru.maps").apply(); settle(); smb().show(dock()); assertEquals(Collections.singleton(MenuButton.NAVIGATION), covers().keySet());
         View c = covers().get(MenuButton.NAVIGATION); WindowManager.LayoutParams p = (WindowManager.LayoutParams) c.getLayoutParams(); assertEquals("0 700 120 160", p.x + " " + p.y + " " + p.width + " " + p.height); assertEquals("Карты", c.getContentDescription()); while (started() != null); c.performClick(); assertEquals("ru.maps", started());
-        Method m = ModeBarService.class.getDeclaredMethod("onFrameLeft", int.class); m.setAccessible(true); m.invoke(s, 128); assertEquals(-128, p.x); assertEquals(0, mlp().x); assertEquals(128 + lp().width / 6 - 128, lp().x); m.invoke(s, 0); assertEquals(0, p.x);
+        Method m = ModeBarService.class.getDeclaredMethod("onFrameLeft", int.class); m.setAccessible(true); int mx = x(mlp()), bx = x(lp()); m.invoke(s, 128); assertEquals(-128, p.x); assertEquals("the corner button stays when the menu comes and goes", mx, x(mlp())); assertEquals(bx, x(lp())); m.invoke(s, 0); assertEquals(0, p.x); assertEquals(mx, x(mlp()));
+        Method r = ModeBarService.class.getDeclaredMethod("onFrameRight", int.class); r.setAccessible(true); r.invoke(s, 1800); assertEquals(1800 - 128 - 128, mlp().x); r.invoke(s, 1920); assertEquals(mx, x(mlp()));
         car.push(CAM, "1"); settle(); assertTrue(covers().isEmpty()); car.push(CAM, "0"); settle(); smb().show(dock()); assertEquals(1, covers().size()); smb().show(new SideMenuButtons.MenuLayout()); assertTrue(covers().isEmpty());
         s.sendBroadcast(new Intent("com.android.systemui.intent.action.DOCK_CLICK").putExtra("button", "navi")); s.sendBroadcast(new Intent("com.android.systemui.intent.action.DOCK_CLICK").putExtra("button", "hvac")); s.sendBroadcast(new Intent("com.android.systemui.intent.action.DOCK_CLICK").putExtra("button", "home")); s.sendBroadcast(new Intent("com.android.systemui.intent.action.DOCK_CLICK")); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400)); assertEquals("ru.maps", started()); assertNull(started());
         Prefs.of(s).edit().putString(MenuButton.NAVIGATION.appKey(), "gone.app").apply(); settle(); smb().show(dock()); assertTrue(covers().isEmpty());
@@ -197,7 +200,7 @@ public class ModeBarTest {
         ((ShadowAccessibilityService) Shadow(s)).setWindows(Collections.emptyList()); s.onAccessibilityEvent(android.view.accessibility.AccessibilityEvent.obtain(android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED)); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)); assertTrue(covers().isEmpty());
     }
     @Test public void menuButtonWithoutThePermission() {
-        start(); assertEquals(View.GONE, mb().getVisibility()); assertEquals(128 + lp().width / 6, lp().x); mb().performClick(); settle(); assertNull(policy()); assertEquals("Меню не скрыть: нет системного права. Выдать его можно в настройках DrvMode F7.", ShadowToast.getTextOfLatestToast());
+        start(); assertEquals(View.GONE, mb().getVisibility()); assertEquals(128 + lp().width / 6, x(lp())); mb().performClick(); settle(); assertNull(policy()); assertEquals("Меню не скрыть: нет системного права. Выдать его можно в настройках DrvMode F7.", ShadowToast.getTextOfLatestToast());
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); assertEquals("Включена", text(a, R.id.status_service)); assertEquals("На связи. Сейчас: Обычный", text(a, R.id.status_link)); assertEquals(View.GONE, a.findViewById(R.id.enable).getVisibility());
         for (int id : new int[] {R.id.lock_menu_button, R.id.lock_apps, R.id.badge_apps}) assertEquals(View.VISIBLE, a.findViewById(id).getVisibility()); assertEquals(0.35f, a.findViewById(R.id.card_apps).getAlpha(), 0.01); assertEquals(1f, a.findViewById(R.id.menu_buttons).getAlpha(), 0.01);
         a.findViewById(R.id.lock_menu_button).performClick(); assertTrue(ShadowAlertDialog.getLatestDialog().isShowing());
@@ -230,8 +233,8 @@ public class ModeBarTest {
         car.cache.remove(DM); start(); MainActivity n = Robolectric.buildActivity(MainActivity.class).setup().get(); assertTrue(text(n, R.id.status_link).contains("режим ещё не получен")); n.finish();
         car.push(DM, "1"); settle();
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); assertEquals(View.GONE, a.findViewById(R.id.enable).getVisibility()); assertEquals("На связи. Сейчас: Спорт", text(a, R.id.status_link));
-        View row = a.findViewById(R.id.slider_position); int x = lp().x; row.findViewById(R.id.slider_more).performClick(); settle(); assertTrue(lp().x > x); assertEquals(87, Prefs.number(Prefs.of(a), Prefs.POSITION), 2);
+        View row = a.findViewById(R.id.slider_position); int x = x(lp()); row.findViewById(R.id.slider_more).performClick(); settle(); assertTrue(x(lp()) > x); assertEquals(87, Prefs.number(Prefs.of(a), Prefs.POSITION), 2);
         ((Switch) a.findViewById(R.id.switch_visible)).performClick(); settle(); assertEquals(View.GONE, bar().getVisibility()); ((Switch) a.findViewById(R.id.switch_visible)).performClick(); settle(); assertEquals(View.VISIBLE, bar().getVisibility());
-        a.findViewById(R.id.reset).performClick(); settle(); assertEquals(x, lp().x);
+        a.findViewById(R.id.reset).performClick(); settle(); assertEquals(x, x(lp()));
     }
 }

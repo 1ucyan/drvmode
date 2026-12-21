@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Три кнопки / жесты": Android's back, home and recents, as buttons or as a swipe. -->
+<!-- "Кнопки / жесты": Android's back and home as buttons, and home as a swipe. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">

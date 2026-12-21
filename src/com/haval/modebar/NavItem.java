@@ -6,11 +6,13 @@ import android.content.SharedPreferences;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The buttons of the standard Android navigation bar, done through the accessibility service. */
+/**
+ * Back and home of the standard Android navigation bar, done through the accessibility service.
+ * Recents is left out: GWM's head unit does nothing on it (seen on the car with 2.0).
+ */
 enum NavItem {
     BACK(AccessibilityService.GLOBAL_ACTION_BACK, R.string.nav_back),
-    HOME(AccessibilityService.GLOBAL_ACTION_HOME, R.string.nav_home),
-    RECENTS(AccessibilityService.GLOBAL_ACTION_RECENTS, R.string.nav_recents);
+    HOME(AccessibilityService.GLOBAL_ACTION_HOME, R.string.nav_home);
 
     final int action;
     final int title;
@@ -24,7 +26,7 @@ enum NavItem {
         return "nav_show_" + name();
     }
 
-    /** All three, in the order the user put them. */
+    /** All of them, in the order the user put them; names saved by older versions are skipped. */
     static List<NavItem> order(SharedPreferences prefs) {
         List<NavItem> order = new ArrayList<>();
         String saved = prefs.getString(Prefs.NAV_ORDER, "");
