@@ -28,6 +28,18 @@
         android:textColor="@color/text_dim"
         android:textSize="16sp" />
 
+    <Button
+        android:id="@+id/button_long"
+        style="@style/Chip"
+        android:layout_height="38dp"
+        android:maxWidth="230dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:textColor="@color/text"
+        android:textSize="14sp" />
+
     <ToggleButton
         android:id="@+id/button_factory_icon"
         style="@style/Chip"

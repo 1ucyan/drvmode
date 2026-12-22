@@ -126,6 +126,11 @@
                 android:id="@+id/page_nav"
                 layout="@layout/nav_tab"
                 android:visibility="gone" />
+
+            <include
+                android:id="@+id/page_app"
+                layout="@layout/app_tab"
+                android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
 </LinearLayout>

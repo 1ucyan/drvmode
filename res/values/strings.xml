@@ -11,6 +11,7 @@
     <string name="mode_off_road">Бездорожье</string>
 
     <string name="toast_no_link">Нет связи с автомобилем</string>
+    <string name="toast_refused">Автомобиль не принял команду «%1$s»</string>
     <string name="toast_not_applied">Режим «%1$s» не включился</string>
 
     <string name="toast_menu_denied">Меню не скрыть: нет системного права. Выдать его можно в настройках DrvMode F7.</string>
@@ -52,9 +53,57 @@
 
 
     <string name="tab_modes">Режим вождения</string>
-    <string name="tab_shortcuts">Ярлыки навигационной панели</string>
-    <string name="tab_dock">Настройки навигационной панели</string>
+    <string name="tab_shortcuts">Ярлыки бокового меню</string>
+    <string name="tab_dock">Настройки бокового меню</string>
     <string name="tab_nav">Кнопки / жесты</string>
+    <string name="tab_app">Приложение</string>
+
+    <string name="switch_memory">Сохранять режим вождения</string>
+    <string name="memory_text">После запуска двигателя включается режим, выбранный в прошлой поездке. Если у машины есть своя такая настройка, переключатель включает её. Если нет, режим возвращает приложение через несколько секунд после включения зажигания.</string>
+    <string name="memory_off">Выключено</string>
+    <string name="memory_by_car">Режим сохраняет сама машина</string>
+    <string name="memory_by_app">Режим возвращает приложение. Запомнен: %1$s</string>
+    <string name="memory_no_link">Нет связи с машиной</string>
+    <string name="memory_none">ещё ничего</string>
+
+    <string name="switch_nav_fullscreen">Скрывать кнопки в полноэкранных приложениях</string>
+    <string name="slider_gesture_zone">Зона касания над полоской</string>
+    <string name="gesture_apps">Где не показывать полоску: %1$d прилож.</string>
+    <string name="gesture_apps_none">Где не показывать полоску: везде показывать</string>
+    <string name="gesture_apps_title">Без полоски жестов</string>
+
+    <string name="menu_long_none">Удержание: —</string>
+    <string name="menu_long">Удержание: %1$s</string>
+    <string name="long_picker_title">Удержание кнопки «%1$s» открывает</string>
+    <string name="menu_long_clear">Ничего</string>
+
+    <string name="apps_show_everywhere">Вернуть меню везде</string>
+    <string name="apps_uninstall_warning">Перед удалением DrvMode F7 нажмите «Вернуть меню везде»: системная настройка скрытия остаётся после удаления приложения.</string>
+    <string name="apps_show_everywhere_done">Боковое меню возвращено во всех приложениях</string>
+
+    <string name="file_title">Файл настроек</string>
+    <string name="file_text">Все настройки сохраняются в файл DrvMode-F7-settings.json в папке «Загрузки» и загружаются из него. Так их можно перенести после переустановки.</string>
+    <string name="settings_export">Сохранить в файл</string>
+    <string name="settings_import">Загрузить из файла</string>
+    <string name="settings_saved">Сохранено: %1$s</string>
+    <string name="settings_loaded">Настройки загружены: %1$d</string>
+    <string name="settings_no_file">Нет файла %1$s</string>
+    <string name="settings_bad_file">Файл не прочитан: %1$s</string>
+    <string name="storage_denied">Нет доступа к папке «Загрузки»</string>
+    <string name="reset_all_title">Сброс</string>
+    <string name="reset_all_text">Возвращает всё как после установки: кнопки режимов, ярлыки и скрытие бокового меню, кнопки и жесты.</string>
+    <string name="reset_all">Сбросить все настройки</string>
+    <string name="reset_all_ask">Сбросить все настройки DrvMode F7?</string>
+    <string name="reset_all_yes">Сбросить</string>
+    <string name="diag_title">Диагностика</string>
+    <string name="diag_text">Что приложение видит сейчас и последние события. Журнал можно сохранить в «Загрузки» и прислать. Открывается и долгим нажатием на номер версии.</string>
+    <string name="diag_open">Открыть диагностику</string>
+    <string name="diag_service_off">Служба не запущена.</string>
+    <string name="diag_log">Последние события</string>
+    <string name="diag_save">Сохранить в файл</string>
+    <string name="diag_clear">Очистить журнал</string>
+    <string name="diag_close">Закрыть</string>
+    <string name="diag_empty">Событий пока нет.</string>
     <string name="header_service">Служба кнопок</string>
     <string name="header_car">Автомобиль</string>
     <string name="header_car_unknown">Нет данных</string>
@@ -63,7 +112,7 @@
     <string name="about_text">Меню можно скрыть двумя способами: кнопкой слева вверху, рядом с меню, или автоматически – в приложениях, отмеченных ниже. В отмеченном приложении кнопка вернёт меню до выхода из него.\nСкрытое меню ненадолго появляется, если провести пальцем от края экрана.</string>
 
     <string name="buttons_title">Ярлыки бокового меню</string>
-    <string name="buttons_text">Нажмите на строку, чтобы назначить кнопке другое приложение. На меню будет значок приложения, а можно оставить заводской значок кнопки или выбрать любой значок бокового меню («Значок…»). Область климата не меняется.</string>
+    <string name="buttons_text">Нажмите на строку, чтобы назначить кнопке другое приложение. На меню будет значок приложения, а можно оставить заводской значок кнопки или выбрать любой значок бокового меню («Значок…»). «Удержание» – приложение, которое открывается, если подержать палец на кнопке; короткое нажатие при этом делает то же, что раньше. Область климата не меняется.</string>
     <string name="menu_apps">Приложения</string>
     <string name="menu_car">Автомобиль</string>
     <string name="menu_phone">Телефон</string>

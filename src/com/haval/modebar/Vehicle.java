@@ -19,6 +19,14 @@ final class Vehicle {
     static final String KEY_DRIVE_MODE = "car.drive_setting.drive_mode";
     /** "1" while the reversing or surround-view camera is on screen. */
     static final String KEY_CAMERA = "sys.avm.preview_status";
+    /** Ignition: "0" off, "1" accessories, "2" on, "3" starting, as the adapter's own code reads it. */
+    static final String KEY_POWER = "car.basic.power_mode";
+    /**
+     * The car's own "Сохранять режим вождения". The adapter of this head unit knows it; the name is
+     * built like the drive mode's own, the second spelling is the one other GWM head units use.
+     */
+    static final String KEY_MODE_MEMORY = "car.drive_setting.drive_mode_memory";
+    static final String KEY_MODE_MEMORY_OTHER = "car.drive.setting.drive_mode_memory";
 
     interface Listener {
         void onLinkChanged(boolean linked);
@@ -26,8 +34,17 @@ final class Vehicle {
         void onValue(String key, String value);
     }
 
+    /** How a request to the car ended. */
+    enum Result {
+        /** The adapter is not there or failed to answer. */
+        NO_LINK,
+        /** The adapter answered and turned the value down. */
+        REFUSED,
+        ACCEPTED
+    }
+
     interface SetCallback {
-        void onResult(boolean accepted);
+        void onResult(Result result);
     }
 
     private static final String TAG = "ModeBar";
@@ -47,6 +64,11 @@ final class Vehicle {
     private static final String WRITER_PACKAGE = "com.gwm.app.vehicle.center";
 
     private static final String[] KEYS = {KEY_DRIVE_MODE, KEY_CAMERA};
+    /**
+     * Asked for one by one: if this head unit does not know one of them, a refusal must not cost the
+     * drive mode, the camera or the others.
+     */
+    private static final String[] EXTRA_KEYS = {KEY_POWER, KEY_MODE_MEMORY, KEY_MODE_MEMORY_OTHER};
     private static final long RETRY_MS = 3000;
 
     private final String packageName;
@@ -58,7 +80,10 @@ final class Vehicle {
     private Handler worker;
     private IBinder adapter;
 
-    private final Binder changes = new Binder() {
+    private final Binder changes = new Changes();
+    private final Binder[] extraChanges = new Binder[EXTRA_KEYS.length];
+
+    private final class Changes extends Binder {
         @Override
         protected boolean onTransact(int code, Parcel data, Parcel reply, int flags)
                 throws RemoteException {
@@ -72,7 +97,7 @@ final class Vehicle {
             worker.post(() -> publish(key, value));
             return true;
         }
-    };
+    }
 
     Vehicle(String packageName, Listener listener) {
         this.packageName = packageName;
@@ -91,7 +116,12 @@ final class Vehicle {
             if (adapter != null) {
                 adapter.unlinkToDeath(death, 0);
                 try {
-                    unsubscribe();
+                    unsubscribe(changes);
+                    for (Binder extra : extraChanges) {
+                        if (extra != null) {
+                            unsubscribe(extra);
+                        }
+                    }
                 } catch (RemoteException | RuntimeException e) {
                     Log.w(TAG, "unsubscribe failed", e);
                 }
@@ -103,18 +133,24 @@ final class Vehicle {
     }
 
     void setMode(DriveMode mode, SetCallback callback) {
+        set(KEY_DRIVE_MODE, mode.code, callback);
+    }
+
+    void set(String key, String value, SetCallback callback) {
         worker.post(() -> {
-            boolean accepted = false;
+            Result result = Result.NO_LINK;
             if (adapter != null) {
                 try {
-                    accepted = write(KEY_DRIVE_MODE, mode.code);
+                    result = write(key, value) ? Result.ACCEPTED : Result.REFUSED;
                 } catch (RemoteException | RuntimeException e) {
                     Log.e(TAG, "set failed", e);
+                    DiagLog.add("Запись " + key + " не удалась: " + e);
                 }
             }
-            Log.i(TAG, "set " + mode + " accepted=" + accepted);
-            boolean result = accepted;
-            main.post(() -> callback.onResult(result));
+            Log.i(TAG, "set " + key + "=" + value + " " + result);
+            DiagLog.add("Запись " + key + "=" + value + ": " + result);
+            Result done = result;
+            main.post(() -> callback.onResult(done));
         });
     }
 
@@ -126,19 +162,32 @@ final class Vehicle {
             if (found != null) {
                 found.linkToDeath(death, 0);
                 adapter = found;
-                if (!subscribe()) {
+                if (!subscribe(KEYS, changes)) {
                     Log.w(TAG, "subscription refused");
+                    DiagLog.add("Адаптер отказал в подписке на режим и камеру");
                 }
                 main.post(() -> listener.onLinkChanged(true));
-                String[] values = read(KEYS);
-                for (int i = 0; values != null && i < values.length; i++) {
-                    publish(KEYS[i], values[i]);
+                publishAll(KEYS);
+                for (int i = 0; i < EXTRA_KEYS.length; i++) {
+                    String[] one = {EXTRA_KEYS[i]};
+                    try {
+                        if (extraChanges[i] == null) {
+                            extraChanges[i] = new Changes();
+                        }
+                        if (!subscribe(one, extraChanges[i])) {
+                            DiagLog.add("Адаптер отказал в подписке на " + one[0]);
+                        }
+                        publishAll(one);
+                    } catch (RemoteException | RuntimeException e) {
+                        DiagLog.add(one[0] + " недоступен: " + e);
+                    }
                 }
                 return;
             }
             Log.w(TAG, SERVICE + " is not running yet");
         } catch (ReflectiveOperationException | RemoteException | RuntimeException e) {
             Log.e(TAG, "connect failed", e);
+            DiagLog.add("Связь с адаптером не установлена: " + e);
             if (adapter != null) {
                 adapter.unlinkToDeath(death, 0);
                 adapter = null;
@@ -151,11 +200,19 @@ final class Vehicle {
     private void onAdapterDied() {
         worker.post(() -> {
             Log.w(TAG, SERVICE + " died");
+            DiagLog.add("Адаптер машины перезапустился");
             adapter = null;
             main.post(() -> listener.onLinkChanged(false));
             worker.removeCallbacks(connect);
             worker.postDelayed(connect, RETRY_MS);
         });
+    }
+
+    private void publishAll(String[] keys) throws RemoteException {
+        String[] values = read(keys);
+        for (int i = 0; values != null && i < values.length && i < keys.length; i++) {
+            publish(keys[i], values[i]);
+        }
     }
 
     private void publish(String key, String value) {
@@ -202,14 +259,14 @@ final class Vehicle {
         data.writeInt(sync);
     }
 
-    private boolean subscribe() throws RemoteException {
+    private boolean subscribe(String[] keys, Binder listener) throws RemoteException {
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
         try {
             data.writeInterfaceToken(DESCRIPTOR);
             data.writeString(packageName);
-            data.writeStringArray(KEYS);
-            data.writeStrongBinder(changes);
+            data.writeStringArray(keys);
+            data.writeStrongBinder(listener);
             adapter.transact(TX_REGISTER, data, reply, 0);
             reply.readException();
             return reply.readInt() != 0;
@@ -219,13 +276,13 @@ final class Vehicle {
         }
     }
 
-    private void unsubscribe() throws RemoteException {
+    private void unsubscribe(Binder listener) throws RemoteException {
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
         try {
             data.writeInterfaceToken(DESCRIPTOR);
             data.writeString(packageName);
-            data.writeStrongBinder(changes);
+            data.writeStrongBinder(listener);
             adapter.transact(TX_UNREGISTER, data, reply, 0);
             reply.readException();
         } finally {

@@ -16,7 +16,6 @@ import java.util.function.Consumer;
 final class GestureStrip extends View {
     /** Room around the line that still catches a finger, in px. */
     static final int SIDE = 30;
-    static final int ABOVE = 26;
     /** A finger that has moved up this far is swiping, not tapping. */
     private static final int SWIPE = 30;
 
@@ -25,6 +24,8 @@ final class GestureStrip extends View {
     private int length;
     private int thickness;
     private int bottom;
+    /** Room above the line that still catches a finger, in px. */
+    private int above;
     private boolean visible;
     private float startY;
     private boolean swiping;
@@ -35,10 +36,11 @@ final class GestureStrip extends View {
         paint.setColor(Color.WHITE);
     }
 
-    void set(int length, int thickness, int bottom, boolean visible, int opacityPercent) {
+    void set(int length, int thickness, int bottom, int above, boolean visible, int opacityPercent) {
         this.length = length;
         this.thickness = thickness;
         this.bottom = bottom;
+        this.above = above;
         this.visible = visible;
         paint.setAlpha(255 * opacityPercent / 100);
         invalidate();
@@ -49,7 +51,7 @@ final class GestureStrip extends View {
     }
 
     int wantedHeight() {
-        return bottom + thickness + ABOVE;
+        return bottom + thickness + above;
     }
 
     @Override

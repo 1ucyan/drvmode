@@ -39,6 +39,11 @@
                 android:layout_marginTop="6dp"
                 android:text="@string/switch_nav_base" />
 
+            <Switch
+                android:id="@+id/switch_nav_fullscreen"
+                style="@style/Row"
+                android:text="@string/switch_nav_fullscreen" />
+
             <TextView
                 style="@style/SubTitle"
                 android:text="@string/nav_items_title" />
@@ -108,6 +113,17 @@
             <include
                 android:id="@+id/slider_gesture_opacity"
                 layout="@layout/slider" />
+
+            <include
+                android:id="@+id/slider_gesture_zone"
+                layout="@layout/slider" />
+
+            <Button
+                android:id="@+id/gesture_apps"
+                style="@style/SmallButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:textSize="16sp" />
 
             <Button
                 android:id="@+id/gesture_reset"

@@ -94,6 +94,24 @@
                     style="@style/Row"
                     android:text="@string/switch_dark" />
             </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/switch_memory"
+                    style="@style/Row"
+                    android:text="@string/switch_memory" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/memory_text" />
+
+                <TextView
+                    android:id="@+id/memory_state"
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:textColor="@color/accent" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

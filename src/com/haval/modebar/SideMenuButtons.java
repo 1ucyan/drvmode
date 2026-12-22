@@ -29,6 +29,9 @@ import java.util.Map;
  *
  * SystemUI has the apps written into its code, so its buttons cannot be changed, only covered. Where
  * a button is not covered, a tap still reaches SystemUI, which reports it, and the app is started too.
+ *
+ * A long press can start a second app. A button that keeps its factory app gets a clear cover then,
+ * and a short tap on it is passed on to SystemUI's own button.
  */
 final class SideMenuButtons {
     static final String SYSTEM_UI = "com.android.systemui";
@@ -86,6 +89,11 @@ final class SideMenuButtons {
         show(new MenuLayout());
     }
 
+    /** Buttons and their places as last seen on screen; empty if never seen. */
+    Map<MenuButton, Rect> seen() {
+        return seen == null ? new EnumMap<>(MenuButton.class) : seen.buttons;
+    }
+
     /** False only when the menu has been seen without this button. */
     boolean mayExist(MenuButton button) {
         return seen == null || seen.buttons.containsKey(button);
@@ -118,10 +126,14 @@ final class SideMenuButtons {
         }
         for (MenuButton button : MenuButton.values()) {
             String app = Prefs.menuApp(prefs, button);
-            Rect place = cameraOn || app == null ? null : found.buttons.get(button);
-            Drawable icon = place == null ? null : Apps.icon(service, app);
+            String longApp = Prefs.menuLongApp(prefs, button);
+            if (longApp != null && Apps.icon(service, longApp) == null) {
+                longApp = null;
+            }
+            Rect place = cameraOn || (app == null && longApp == null) ? null : found.buttons.get(button);
+            Drawable icon = place == null || app == null ? null : Apps.icon(service, app);
             Cover cover = covers.get(button);
-            if (icon == null) {
+            if (place == null || (app != null && icon == null)) {
                 if (cover != null) {
                     windows.removeViewImmediate(cover);
                     covers.remove(button);
@@ -144,6 +156,24 @@ final class SideMenuButtons {
             }
             String system = Prefs.menuIcon(prefs, button);
             Drawable drawing = system == null ? null : SystemIcons.get(service, system);
+            String held = longApp;
+            if (held == null) {
+                cover.setOnLongClickListener(null);
+                cover.setLongClickable(false);
+            } else {
+                cover.setOnLongClickListener(view -> {
+                    DiagLog.add("Удержание на " + button + ": " + held);
+                    Apps.launch(service, held);
+                    return true;
+                });
+            }
+            if (app == null) {
+                // The factory button shows through and gets the short tap.
+                cover.set(null, place, found.menu, false);
+                cover.setContentDescription(service.getString(button.title));
+                cover.setOnClickListener(view -> clickFactory(button));
+                continue;
+            }
             if (Prefs.hasFactoryIcon(prefs, button)) {
                 cover.set(null, place, found.menu, false);
             } else if (drawing != null) {
@@ -158,45 +188,103 @@ final class SideMenuButtons {
 
     private boolean isUsed() {
         for (MenuButton button : MenuButton.values()) {
-            if (Prefs.menuApp(prefs, button) != null) {
+            if (Prefs.menuApp(prefs, button) != null || Prefs.menuLongApp(prefs, button) != null) {
                 return true;
             }
         }
         return false;
     }
 
-    /** Reads only the window of SystemUI that holds the menu. */
+    /** Taps SystemUI's own button under a clear cover. */
+    private void clickFactory(MenuButton button) {
+        boolean done = false;
+        for (AccessibilityNodeInfo root : systemUiRoots()) {
+            List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(button.viewId);
+            if (nodes != null) {
+                for (AccessibilityNodeInfo node : nodes) {
+                    if (!done) {
+                        AccessibilityNodeInfo target = node;
+                        // The id may sit on a picture inside the button: the nearest clickable parent takes it.
+                        while (target != null && !target.isClickable()) {
+                            AccessibilityNodeInfo parent = target.getParent();
+                            if (target != node) {
+                                target.recycle();
+                            }
+                            target = parent;
+                        }
+                        if (target != null) {
+                            done = target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                            if (target != node) {
+                                target.recycle();
+                            }
+                        }
+                    }
+                    node.recycle();
+                }
+            }
+            root.recycle();
+        }
+        DiagLog.add("Заводская кнопка " + button + (done ? " нажата" : ": нажать не удалось"));
+    }
+
+    private List<AccessibilityNodeInfo> systemUiRoots() {
+        List<AccessibilityNodeInfo> roots = new java.util.ArrayList<>();
+        for (AccessibilityWindowInfo window : service.getWindows()) {
+            if (window.getType() == AccessibilityWindowInfo.TYPE_SYSTEM) {
+                AccessibilityNodeInfo root = window.getRoot();
+                if (root != null && SYSTEM_UI.contentEquals(String.valueOf(root.getPackageName()))) {
+                    roots.add(root);
+                } else if (root != null) {
+                    root.recycle();
+                }
+            }
+            window.recycle();
+        }
+        return roots;
+    }
+
+    /**
+     * Reads only the window of SystemUI that holds the menu. Every node and window read is recycled:
+     * this runs on each change of windows, and the system keeps a pool of them.
+     */
     private MenuLayout find() {
         MenuLayout found = new MenuLayout();
         for (AccessibilityWindowInfo window : service.getWindows()) {
-            if (window.getType() != AccessibilityWindowInfo.TYPE_SYSTEM) {
-                continue;
-            }
-            AccessibilityNodeInfo root = window.getRoot();
-            if (root == null || !SYSTEM_UI.contentEquals(String.valueOf(root.getPackageName()))) {
-                continue;
-            }
-            for (MenuButton button : MenuButton.values()) {
-                Rect place = new Rect();
-                if (bounds(root, button.viewId, place)) {
-                    found.buttons.put(button, place);
+            if (found.buttons.isEmpty() && window.getType() == AccessibilityWindowInfo.TYPE_SYSTEM) {
+                AccessibilityNodeInfo root = window.getRoot();
+                if (root != null) {
+                    if (SYSTEM_UI.contentEquals(String.valueOf(root.getPackageName()))) {
+                        for (MenuButton button : MenuButton.values()) {
+                            Rect place = new Rect();
+                            if (bounds(root, button.viewId, place)) {
+                                found.buttons.put(button, place);
+                            }
+                        }
+                        if (!found.buttons.isEmpty()) {
+                            window.getBoundsInScreen(found.menu);
+                        }
+                    }
+                    root.recycle();
                 }
             }
-            if (!found.buttons.isEmpty()) {
-                window.getBoundsInScreen(found.menu);
-                break;
-            }
+            window.recycle();
         }
         return found;
     }
 
     private static boolean bounds(AccessibilityNodeInfo root, String viewId, Rect out) {
         List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(viewId);
-        if (nodes == null || nodes.isEmpty() || !nodes.get(0).isVisibleToUser()) {
+        if (nodes == null || nodes.isEmpty()) {
             return false;
         }
-        nodes.get(0).getBoundsInScreen(out);
-        return !out.isEmpty();
+        boolean visible = nodes.get(0).isVisibleToUser();
+        if (visible) {
+            nodes.get(0).getBoundsInScreen(out);
+        }
+        for (AccessibilityNodeInfo node : nodes) {
+            node.recycle();
+        }
+        return visible && !out.isEmpty();
     }
 
     /** SystemUI's own picture, so that the covers do not stand out. */

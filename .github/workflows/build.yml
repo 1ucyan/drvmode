@@ -1,0 +1,81 @@
+# Builds DrvMode-F7.apk and runs the tests on every push; a tag v* also makes a release with the APK.
+# Signing: secrets MODEBAR_JKS (modebar.jks in base64) and MODEBAR_KS_PASS. Without them the APK is signed
+# with a new key, cannot update an installed DrvMode F7 and no release is made.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TOOLS_VERSION: 34.0.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android platform 28 and build tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+              "platforms;android-28" "build-tools;$BUILD_TOOLS_VERSION" > /dev/null
+          echo "BUILD_TOOLS=$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION" >> "$GITHUB_ENV"
+          echo "FRAMEWORK=$ANDROID_HOME/platforms/android-28/android.jar" >> "$GITHUB_ENV"
+
+      - name: Signing key
+        env:
+          MODEBAR_JKS: ${{ secrets.MODEBAR_JKS }}
+        run: |
+          if [ -n "$MODEBAR_JKS" ]; then
+            echo "$MODEBAR_JKS" | base64 -d > modebar.jks
+            echo "HAS_KEY=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No MODEBAR_JKS secret: the APK gets a new key and will not update an installed one"
+          fi
+
+      - name: Build
+        env:
+          KS_PASS: ${{ secrets.MODEBAR_KS_PASS || 'modebar' }}
+          OUT: ${{ runner.temp }}/build
+        run: ./build.sh
+
+      - name: Test libraries
+        env:
+          RT: ${{ runner.temp }}/rt
+        run: test/fetch.sh
+
+      - name: Tests
+        env:
+          RT: ${{ runner.temp }}/rt
+          OUT: ${{ runner.temp }}/build
+          JAVA: ${{ env.JAVA_HOME }}/bin
+          HEAP: 1g
+        run: test/run.sh
+
+      - name: Remove the key
+        if: always()
+        run: rm -f modebar.jks
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DrvMode-F7
+          path: DrvMode-F7.apk
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v') && env.HAS_KEY == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk -v v="## ${GITHUB_REF_NAME#v}" '$0 ~ "^## " {p = index($0, v) == 1} p' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" DrvMode-F7.apk --title "DrvMode F7 ${GITHUB_REF_NAME#v}" --notes "$notes"

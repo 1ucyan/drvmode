@@ -3,6 +3,8 @@ package com.haval.modebar;
 import android.accessibilityservice.AccessibilityService;
 import android.content.SharedPreferences;
 import android.graphics.Point;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
@@ -23,8 +25,12 @@ final class NavControls {
     private LayoutParams barParams;
     private GestureStrip strip;
     private LayoutParams stripParams;
+    private final Handler main = new Handler(Looper.getMainLooper());
     private Point screen = new Point();
     private int frameRight;
+    private boolean hidden;
+    private boolean fullscreen;
+    private String foreground;
     /** Where the bar was when the finger picked it up, from the screen's left and top edges. */
     private int dragLeft;
     private int dragTop;
@@ -35,18 +41,30 @@ final class NavControls {
         this.prefs = prefs;
     }
 
-    /** Lays both out again; hidden ones lose their windows, so they cannot take touches. */
-    void update(boolean hidden, int frameRight) {
+    /**
+     * Lays both out again; hidden ones lose their windows, so they cannot take touches.
+     *
+     * @param hidden the camera or the shade is on screen
+     * @param fullscreen the app on screen has hidden the status bar
+     * @param foreground package of the app on screen, or null
+     */
+    void update(boolean hidden, boolean fullscreen, String foreground, int frameRight) {
+        this.hidden = hidden;
+        this.fullscreen = fullscreen;
+        this.foreground = foreground;
         windows.getDefaultDisplay().getRealSize(screen);
         this.frameRight = frameRight;
-        // A bar being carried keeps its place until the finger lets go.
+        // A bar being carried keeps its place until the finger lets go; then end() lays it out.
         if (bar == null || !bar.isDragging()) {
-            updateBar(!hidden && Prefs.flag(prefs, Prefs.NAV_BUTTONS));
+            updateBar(!hidden && Prefs.flag(prefs, Prefs.NAV_BUTTONS)
+                    && !(fullscreen && Prefs.flag(prefs, Prefs.NAV_HIDE_FULLSCREEN)));
         }
-        updateStrip(!hidden && Prefs.flag(prefs, Prefs.GESTURES));
+        updateStrip(!hidden && Prefs.flag(prefs, Prefs.GESTURES)
+                && (foreground == null || !Prefs.gesturesHiddenIn(prefs).contains(foreground)));
     }
 
     void close() {
+        main.removeCallbacksAndMessages(null);
         updateBar(false);
         updateStrip(false);
     }
@@ -98,8 +116,8 @@ final class NavControls {
                 stripParams.setTitle("NavGestures");
             }
             strip.set(Prefs.number(prefs, Prefs.GESTURE_LENGTH), Prefs.number(prefs, Prefs.GESTURE_THICKNESS),
-                    Prefs.number(prefs, Prefs.GESTURE_BOTTOM), Prefs.flag(prefs, Prefs.GESTURE_VISIBLE),
-                    Prefs.number(prefs, Prefs.GESTURE_OPACITY));
+                    Prefs.number(prefs, Prefs.GESTURE_BOTTOM), Prefs.number(prefs, Prefs.GESTURE_ZONE),
+                    Prefs.flag(prefs, Prefs.GESTURE_VISIBLE), Prefs.number(prefs, Prefs.GESTURE_OPACITY));
             stripParams.width = strip.wantedWidth();
             stripParams.height = strip.wantedHeight();
             stripParams.x = ModeBarService.fromRight(
@@ -148,12 +166,18 @@ final class NavControls {
         @Override
         public void end() {
             int left = frameRight - barParams.x - barParams.width;
+            NavBarView carried = bar;
             // Saving lays the bar out again through the service, from the numbers the sliders show.
             prefs.edit()
                     .putInt(Prefs.NAV_X, perMille(screen.x, barParams.width, left))
                     .putInt(Prefs.NAV_Y, perMille(screen.y, barParams.height, barParams.y))
                     .apply();
-            bar.invalidate();
+            // The place may not have changed, and then nothing is saved and nothing laid out; the camera
+            // may have come on meanwhile, so the bar is laid out here in any case.
+            main.post(() -> update(hidden, fullscreen, foreground, frameRight));
+            if (carried != null) {
+                carried.invalidate();
+            }
         }
 
         private int clamp(int value, int max) {

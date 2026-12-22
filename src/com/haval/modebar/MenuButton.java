@@ -43,6 +43,11 @@ enum MenuButton {
         return "menu_app_" + name();
     }
 
+    /** Preference that holds the package a long press starts; absent means nothing. */
+    String longAppKey() {
+        return "menu_long_app_" + name();
+    }
+
     /** Preference that keeps the factory drawing on a button with another app. */
     String factoryIconKey() {
         return "menu_factory_icon_" + name();

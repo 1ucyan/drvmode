@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 
-/** The "Navigation Menu" tab: where the side menu is hidden and what its buttons start. */
+/** The side menu tabs: where the menu is hidden and what its buttons start on a tap and a long press. */
 final class MenuTab {
     private final Activity activity;
     private final SharedPreferences prefs;
@@ -60,8 +60,15 @@ final class MenuTab {
                     .apply();
             showSummary();
         });
+        activity.findViewById(R.id.apps_show_everywhere).setOnClickListener(view -> {
+            SideMenu.showEverywhere(activity, prefs);
+            hiddenIn.clear();
+            apps.notifyDataSetChanged();
+            showSummary();
+            Toast.makeText(activity, R.string.apps_show_everywhere_done, Toast.LENGTH_LONG).show();
+        });
         showSummary();
-        load(false, loaded -> {
+        load(activity, false, loaded -> {
             apps.setApps(loaded);
             activity.findViewById(R.id.apps_loading).setVisibility(View.GONE);
         });
@@ -69,6 +76,7 @@ final class MenuTab {
         factory = activity.findViewById(R.id.menu_factory);
         factory.setOnClickListener(view -> {
             for (MenuButton button : MenuButton.values()) {
+                prefs.edit().remove(button.longAppKey()).apply();
                 assign(button, null);
                 ((ToggleButton) buttonRows.get(button).findViewById(R.id.button_factory_icon))
                         .setChecked(false);
@@ -79,7 +87,7 @@ final class MenuTab {
         ViewGroup rows = activity.findViewById(R.id.menu_buttons);
         for (MenuButton button : MenuButton.values()) {
             View row = activity.getLayoutInflater().inflate(R.layout.menu_button_row, rows, false);
-            row.setOnClickListener(view -> pickApp(button));
+            row.setOnClickListener(view -> pickApp(button, false));
             ToggleButton factoryIcon = row.findViewById(R.id.button_factory_icon);
             factoryIcon.setChecked(Prefs.hasFactoryIcon(prefs, button));
             factoryIcon.setOnCheckedChangeListener((view, on) -> {
@@ -91,6 +99,7 @@ final class MenuTab {
                 showApp(button);
             });
             row.findViewById(R.id.button_pick_icon).setOnClickListener(view -> pickIcon(button));
+            row.findViewById(R.id.button_long).setOnClickListener(view -> pickApp(button, true));
             ((TextView) row.findViewById(R.id.button_name)).setText(button.title);
             rows.addView(row);
             buttonRows.put(button, row);
@@ -133,7 +142,7 @@ final class MenuTab {
     private void updateFactory() {
         boolean replaced = false;
         for (MenuButton button : MenuButton.values()) {
-            replaced |= Prefs.menuApp(prefs, button) != null;
+            replaced |= Prefs.menuApp(prefs, button) != null || Prefs.menuLongApp(prefs, button) != null;
         }
         factory.setEnabled(replaced);
         factory.setAlpha(replaced ? 1f : 0.4f);
@@ -174,6 +183,10 @@ final class MenuTab {
                 app == null ? null : shownIcon(button, app));
         row.findViewById(R.id.button_factory_icon).setVisibility(app == null ? View.GONE : View.VISIBLE);
         row.findViewById(R.id.button_pick_icon).setVisibility(app == null ? View.GONE : View.VISIBLE);
+        String held = Prefs.menuLongApp(prefs, button);
+        ((TextView) row.findViewById(R.id.button_long)).setText(held == null
+                ? activity.getString(R.string.menu_long_none)
+                : activity.getString(R.string.menu_long, Apps.label(activity, held)));
     }
 
     /** What the menu shows on the button: the factory drawing, a chosen one of the menu, or the app's. */
@@ -269,34 +282,76 @@ final class MenuTab {
         showApp(button);
     }
 
-    private void pickApp(MenuButton button) {
+    /** The app for a tap or, with held, for a long press. */
+    private void pickApp(MenuButton button, boolean held) {
         View view = activity.getLayoutInflater().inflate(R.layout.app_picker, null);
         AppListAdapter choice = new AppListAdapter(activity, null);
         ListView list = view.findViewById(R.id.picker_list);
         list.setAdapter(choice);
         onText(view.findViewById(R.id.picker_search), choice::setQuery);
-        load(true, choice::setApps);
+        load(activity, true, choice::setApps);
 
+        String name = activity.getString(button.title);
         AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(activity.getString(R.string.picker_title, activity.getString(button.title)))
+                .setTitle(activity.getString(held ? R.string.long_picker_title : R.string.picker_title, name))
                 .setView(view)
-                .setNeutralButton(R.string.menu_factory, (d, which) -> assign(button, null))
+                .setNeutralButton(held ? R.string.menu_long_clear : R.string.menu_factory,
+                        (d, which) -> assign(button, null, held))
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         list.setOnItemClickListener((parent, row, position, id) -> {
-            assign(button, choice.getItem(position).packageName);
+            assign(button, choice.getItem(position).packageName, held);
             dialog.dismiss();
         });
         dialog.show();
     }
 
     private void assign(MenuButton button, String packageName) {
-        prefs.edit().putString(button.appKey(), packageName).apply();
+        assign(button, packageName, false);
+    }
+
+    private void assign(MenuButton button, String packageName, boolean held) {
+        prefs.edit().putString(held ? button.longAppKey() : button.appKey(), packageName).apply();
         showApp(button);
         updateFactory();
     }
 
-    private void load(boolean onlyWithScreen, Consumer<List<Apps.App>> then) {
+    /**
+     * A list of apps with check boxes, for a set of packages kept under key. The button gets the count.
+     */
+    static void bindAppSet(Activity activity, SharedPreferences prefs, Button button, String key,
+            int title, int countText, int noneText) {
+        Runnable show = () -> {
+            int count = prefs.getStringSet(key, java.util.Collections.emptySet()).size();
+            button.setText(count == 0 ? activity.getString(noneText) : activity.getString(countText, count));
+        };
+        show.run();
+        button.setOnClickListener(click -> {
+            Set<String> chosen = new TreeSet<>(prefs.getStringSet(key, java.util.Collections.emptySet()));
+            View view = activity.getLayoutInflater().inflate(R.layout.app_picker, null);
+            AppListAdapter choice = new AppListAdapter(activity, chosen);
+            ListView list = view.findViewById(R.id.picker_list);
+            list.setAdapter(choice);
+            onText(view.findViewById(R.id.picker_search), choice::setQuery);
+            load(activity, true, choice::setApps);
+            list.setOnItemClickListener((parent, row, position, id) -> {
+                String app = choice.getItem(position).packageName;
+                if (!chosen.remove(app)) {
+                    chosen.add(app);
+                }
+                prefs.edit().putStringSet(key, new TreeSet<>(chosen)).apply();
+                choice.notifyDataSetChanged();
+                show.run();
+            });
+            new AlertDialog.Builder(activity)
+                    .setTitle(title)
+                    .setView(view)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        });
+    }
+
+    private static void load(Activity activity, boolean onlyWithScreen, Consumer<List<Apps.App>> then) {
         new Thread(() -> {
             List<Apps.App> loaded = Apps.load(activity.getApplicationContext(), onlyWithScreen);
             activity.runOnUiThread(() -> {

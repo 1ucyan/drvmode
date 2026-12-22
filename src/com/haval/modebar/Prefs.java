@@ -54,6 +54,17 @@ final class Prefs {
     static final String GESTURE_X = "gesture_x";
     static final String GESTURE_OPACITY = "gesture_opacity";
 
+    /** "Сохранять режим вождения"; off by default. */
+    static final String MODE_MEMORY = "mode_memory";
+    /** Code of the mode the car last reported while driving, for the mode memory. */
+    static final String LAST_MODE = "last_mode";
+    /** The back/home buttons go away where the status bar does; off by default. */
+    static final String NAV_HIDE_FULLSCREEN = "nav_hide_fullscreen";
+    /** Pixels of the gesture handle's touch area above the line. */
+    static final String GESTURE_ZONE = "gesture_zone";
+    /** Packages in which the gesture handle is not there. */
+    static final String GESTURES_HIDDEN_IN = "gestures_hidden_in";
+
     private Prefs() {}
 
     static SharedPreferences of(Context context) {
@@ -62,7 +73,8 @@ final class Prefs {
 
     static boolean flag(SharedPreferences prefs, String key) {
         boolean off = DARK_ICONS.equals(key) || MENU_BUTTON.equals(key)
-                || NAV_BUTTONS.equals(key) || GESTURES.equals(key);
+                || NAV_BUTTONS.equals(key) || GESTURES.equals(key)
+                || MODE_MEMORY.equals(key) || NAV_HIDE_FULLSCREEN.equals(key);
         return prefs.getBoolean(key, !off);
     }
 
@@ -76,6 +88,15 @@ final class Prefs {
 
     static boolean isMenuHiddenEverywhere(SharedPreferences prefs) {
         return prefs.getBoolean(MENU_HIDDEN_EVERYWHERE, false);
+    }
+
+    static Set<String> gesturesHiddenIn(SharedPreferences prefs) {
+        return prefs.getStringSet(GESTURES_HIDDEN_IN, Collections.emptySet());
+    }
+
+    /** Package a long press on the button starts, or null. */
+    static String menuLongApp(SharedPreferences prefs, MenuButton button) {
+        return prefs.getString(button.longAppKey(), null);
     }
 
     /** Package the button starts instead of the factory app, or null. */
@@ -124,6 +145,8 @@ final class Prefs {
                 return 8;
             case GESTURE_OPACITY:
                 return 90;
+            case GESTURE_ZONE:
+                return 26;
             default:
                 return 0;
         }

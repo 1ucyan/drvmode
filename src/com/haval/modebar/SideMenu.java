@@ -43,6 +43,33 @@ final class SideMenu {
         }
     }
 
+    /**
+     * "Вернуть меню везде": empties both lists and takes the rule out of the system setting, so that
+     * nothing is left behind if the app is removed next. Works without the service too.
+     */
+    static void showEverywhere(Context context, SharedPreferences prefs) {
+        prefs.edit()
+                .putStringSet(Prefs.MENU_HIDDEN_IN, new TreeSet<>())
+                .putBoolean(Prefs.MENU_HIDDEN_EVERYWHERE, false)
+                .apply();
+        ModeBarService service = ModeBarService.running();
+        if (service != null) {
+            service.showMenuEverywhere();
+        } else {
+            new SideMenu(context, prefs).write(new TreeSet<>());
+        }
+        DiagLog.add("Боковое меню возвращено во всех приложениях");
+    }
+
+    /** The system setting as it is now, for the diagnostics screen. */
+    static String setting(Context context) {
+        return Settings.Global.getString(context.getContentResolver(), SETTING);
+    }
+
+    String foreground() {
+        return foreground;
+    }
+
     boolean isHidden() {
         return manual == Manual.NONE ? isHiddenBySettings() : manual == Manual.HIDE;
     }
@@ -70,6 +97,11 @@ final class SideMenu {
 
     void forgetButton() {
         manual = Manual.NONE;
+    }
+
+    void showEverywhere() {
+        manual = Manual.NONE;
+        write(new TreeSet<>());
     }
 
     void apply() {

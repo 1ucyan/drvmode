@@ -32,12 +32,15 @@ public class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = this::refreshStatus;
     private SharedPreferences prefs;
-    private static final int[] PAGES = {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav};
+    private static final int[] PAGES =
+            {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_app};
 
     private TextView statusService;
     private TextView statusLink;
     private View enable;
     private MenuTab menuTab;
+    private AppTab appTab;
+    private TextView memoryState;
     /** Sliders by their setting, so that one changed elsewhere, as by dragging the buttons, shows here too. */
     private final Map<String, SeekBar> sliders = new HashMap<>();
     // Kept in a field: the preferences hold their listeners weakly.
@@ -51,6 +54,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        DiagLog.init(this);
         prefs = Prefs.of(this);
         prefs.registerOnSharedPreferenceChangeListener(follow);
         setContentView(R.layout.main);
@@ -65,6 +69,8 @@ public class MainActivity extends Activity {
         bindSwitch(R.id.switch_fullscreen, Prefs.HIDE_FULLSCREEN);
         bindSwitch(R.id.switch_camera, Prefs.HIDE_CAMERA);
         bindSwitch(R.id.switch_dark, Prefs.DARK_ICONS);
+        bindSwitch(R.id.switch_memory, Prefs.MODE_MEMORY);
+        memoryState = findViewById(R.id.memory_state);
 
         bindSlider(R.id.slider_position, R.string.slider_position, Prefs.POSITION,
                 0, 1000, 5, value -> value / 10 + "%");
@@ -92,11 +98,13 @@ public class MainActivity extends Activity {
         fillPacks(findViewById(R.id.packs));
 
         menuTab = new MenuTab(this, prefs);
+        appTab = new AppTab(this, prefs);
         SideTabs tabs = findViewById(R.id.tabs);
         tabs.add(R.drawable.ic_tab_modes, R.string.tab_modes);
         tabs.add(R.drawable.ic_tab_shortcuts, R.string.tab_shortcuts);
         tabs.add(R.drawable.ic_tab_dock, R.string.tab_dock);
         tabs.add(R.drawable.ic_tab_nav, R.string.tab_nav);
+        tabs.add(R.drawable.ic_tab_app, R.string.tab_app);
         tabs.setOnSelect(this::showTab);
         tabs.select(0);
     }
@@ -108,6 +116,11 @@ public class MainActivity extends Activity {
             ServiceSwitch.start(this);
         }
         refreshStatus();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        appTab.onPermissionResult(requestCode, results);
     }
 
     @Override
@@ -136,6 +149,7 @@ public class MainActivity extends Activity {
         bindSwitch(R.id.switch_nav_base, Prefs.NAV_BASE);
         bindSwitch(R.id.switch_gestures, Prefs.GESTURES);
         bindSwitch(R.id.switch_gesture_visible, Prefs.GESTURE_VISIBLE);
+        bindSwitch(R.id.switch_nav_fullscreen, Prefs.NAV_HIDE_FULLSCREEN);
         IntFunction<String> percent = value -> value + "%";
         IntFunction<String> share = value -> value / 10 + "%";
         IntFunction<String> pixels = value -> value + " px";
@@ -152,15 +166,19 @@ public class MainActivity extends Activity {
                 0, 60, 1, pixels);
         bindSlider(R.id.slider_gesture_opacity, R.string.slider_opacity, Prefs.GESTURE_OPACITY,
                 10, 100, 5, percent);
+        bindSlider(R.id.slider_gesture_zone, R.string.slider_gesture_zone, Prefs.GESTURE_ZONE,
+                0, 80, 2, pixels);
         findViewById(R.id.nav_reset).setOnClickListener(view -> resetSliders(
                 new int[] {R.id.slider_nav_size, R.id.slider_nav_x, R.id.slider_nav_y, R.id.slider_nav_opacity},
                 Prefs.NAV_SIZE, Prefs.NAV_X, Prefs.NAV_Y, Prefs.NAV_OPACITY));
         findViewById(R.id.gesture_reset).setOnClickListener(view -> resetSliders(
                 new int[] {R.id.slider_gesture_length, R.id.slider_gesture_thickness, R.id.slider_gesture_x,
-                        R.id.slider_gesture_bottom, R.id.slider_gesture_opacity},
+                        R.id.slider_gesture_bottom, R.id.slider_gesture_opacity, R.id.slider_gesture_zone},
                 Prefs.GESTURE_LENGTH, Prefs.GESTURE_THICKNESS, Prefs.GESTURE_X, Prefs.GESTURE_BOTTOM,
-                Prefs.GESTURE_OPACITY));
+                Prefs.GESTURE_OPACITY, Prefs.GESTURE_ZONE));
         new NavTab(this, prefs);
+        MenuTab.bindAppSet(this, prefs, findViewById(R.id.gesture_apps), Prefs.GESTURES_HIDDEN_IN,
+                R.string.gesture_apps_title, R.string.gesture_apps, R.string.gesture_apps_none);
     }
 
     private void resetSliders(int[] ids, String... keys) {
@@ -188,7 +206,16 @@ public class MainActivity extends Activity {
                     ? getString(R.string.status_link_on, modeName(service.currentCode()))
                     : getString(R.string.status_link_off));
         }
+        showMemory(service);
         handler.postDelayed(refresh, REFRESH_MS);
+    }
+
+    private void showMemory(ModeBarService service) {
+        ModeMemory.Keeper keeper = !Prefs.flag(prefs, Prefs.MODE_MEMORY) ? ModeMemory.Keeper.OFF
+                : service == null ? ModeMemory.Keeper.NO_LINK : service.memory().keeper();
+        String last = prefs.getString(Prefs.LAST_MODE, null);
+        String lastName = last == null ? getString(R.string.memory_none) : modeName(last);
+        memoryState.setText(getString(ModeBarService.keeperText(keeper), lastName));
     }
 
     /** The stock screen first: several settings apps on the head unit could answer the same action. */
