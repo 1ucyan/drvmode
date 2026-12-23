@@ -18,9 +18,16 @@ enum BarPrefs {
             return keys;
         }
 
+        /** One button right of the seat buttons, if they are shown and stand at their own default place. */
         @Override
         int defaultLeft(Context context, SharedPreferences prefs, int screenWidth, int buttonWidth) {
-            return ModeBarService.defaultLeft(buttonWidth, ModeBarService.hasCornerButton(context, prefs));
+            if (Prefs.flag(prefs, SEATS.visible) && !prefs.contains(SEATS.position)) {
+                Layout seats = SEATS.measure(context, prefs, screenWidth);
+                if (seats.shown > 0) {
+                    return seats.left + seats.width + buttonWidth;
+                }
+            }
+            return firstLeft(context, prefs, buttonWidth);
         }
     },
     SEATS(Prefs.SEAT_PREFIX) {
@@ -33,11 +40,18 @@ enum BarPrefs {
             return keys;
         }
 
-        /** One button right of the drive modes. */
+        /** First on the bar; right of the drive modes if the user has put those in the way. */
         @Override
         int defaultLeft(Context context, SharedPreferences prefs, int screenWidth, int buttonWidth) {
-            Layout modes = MODES.measure(context, prefs, screenWidth);
-            return modes.left + modes.width + buttonWidth;
+            int left = firstLeft(context, prefs, buttonWidth);
+            if (prefs.contains(MODES.position)) {
+                Layout modes = MODES.measure(context, prefs, screenWidth);
+                int width = (buttonWidth + Prefs.number(prefs, gap)) * SeatSlot.values().length;
+                if (modes.left < left + width && left < modes.left + modes.width) {
+                    return modes.left + modes.width + buttonWidth;
+                }
+            }
+            return left;
         }
     };
 
@@ -79,6 +93,11 @@ enum BarPrefs {
     abstract List<String> shownKeys();
 
     abstract int defaultLeft(Context context, SharedPreferences prefs, int screenWidth, int buttonWidth);
+
+    /** The first free place on the bar: one button after the corner button or the side menu. */
+    private static int firstLeft(Context context, SharedPreferences prefs, int buttonWidth) {
+        return ModeBarService.defaultLeft(buttonWidth, ModeBarService.hasCornerButton(context, prefs));
+    }
 
     IconPack pack(SharedPreferences prefs) {
         return IconPack.byNumber(prefs.getString(iconPack, null));

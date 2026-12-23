@@ -38,7 +38,7 @@ final class Updater {
 
     static final String SITE = "https://vnlab.ru/drvmode/";
     static final String LATEST = "latest.json";
-    static final long CHECK_MS = 24 * 60 * 60 * 1000L;
+    static final long CHECK_MS = 3 * 60 * 60 * 1000L;
     /** The first look after the service starts, when the head unit may be online already, and the later ones. */
     static final long FIRST_MS = 60 * 1000L;
     static final long RETRY_MS = 30 * 60 * 1000L;
@@ -159,7 +159,7 @@ final class Updater {
         return release != null;
     }
 
-    /** The daily look, called by the service every half an hour while it runs. */
+    /** The look every three hours: the service asks every half an hour whether it is due. */
     void schedule(Handler handler, SharedPreferences prefs) {
         handler.postDelayed(new Runnable() {
             @Override

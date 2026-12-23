@@ -69,7 +69,7 @@ public class ModeBarTest {
         Services.adapter = car; pass(3000); assertTrue(s.isLinked()); assertEquals("NORMAL", active());
         FakeAdapter next = new FakeAdapter(); next.cache.put(DM, "2"); IBinder.DeathRecipient d = car.death; Services.adapter = null; d.binderDied(); settle(); assertFalse(s.isLinked()); assertEquals("", active());
         pass(3000); Services.adapter = next; pass(3000); assertTrue(s.isLinked()); assertEquals("ECO", active()); next.push(DM, "4"); settle(); assertEquals("SAND", active());
-        assertEquals("mode and camera, then power, both memory names, the wheel, the gear, the seat and the sound one by one", 8, next.listeners.size()); s.onDestroy(); HandlerThread t = (HandlerThread) get(get(s, "vehicle"), "thread"); t.join(3000); assertEquals(0, next.listeners.size()); ctl = null;
+        assertEquals("mode and camera, then power, both memory names, the wheel, the gear and the sound one by one", 7, next.listeners.size()); s.onDestroy(); HandlerThread t = (HandlerThread) get(get(s, "vehicle"), "thread"); t.join(3000); assertEquals(0, next.listeners.size()); ctl = null;
     }
     @Test public void hidesWithCameraPanelAndSwitch() throws Exception {
         start(); SharedPreferences p = Prefs.of(s);
@@ -89,7 +89,7 @@ public class ModeBarTest {
         for (int i : new int[] {0, 1, 3, 5}) g.getChildAt(i).performClick(); settle(); assertEquals(View.GONE, bar().getVisibility());
         g.getChildAt(3).performClick(); settle(); assertEquals(View.VISIBLE, bar().getVisibility()); assertEquals(one, lp().width); a.finish();
         MainActivity again = Robolectric.buildActivity(MainActivity.class).setup().get(); GridLayout g2 = again.findViewById(R.id.modes); for (int i = 0; i < 6; i++) assertEquals(i == 3, ((CheckBox) g2.getChildAt(i)).isChecked());
-        assertEquals("версия 2.7", ((TextView) again.findViewById(R.id.version)).getText().toString()); assertEquals("DrvMode F7", again.getPackageManager().getApplicationLabel(again.getApplicationInfo()));
+        assertEquals("версия 2.8", ((TextView) again.findViewById(R.id.version)).getText().toString()); assertEquals("DrvMode F7", again.getPackageManager().getApplicationLabel(again.getApplicationInfo()));
     }
     static void lay(View v, int w, int h) { v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); v.layout(0, 0, w, h); }
     @Test public void gapStandsOnlyBetweenShownButtons() throws Exception {

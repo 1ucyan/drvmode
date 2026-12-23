@@ -100,9 +100,7 @@
     <string name="seat_three">Положение 3</string>
     <string name="seat_as_modes">Как режимы вождения</string>
     <string name="seat_as_modes_done">Вид кнопок взят из «Режимов вождения», положение осталось прежним</string>
-    <string name="seat_toast">Кресло: %1$s</string>
     <string name="seat_not_parked">Кресло двигается только в P на стоящей машине</string>
-    <string name="seat_no_answer">Кресло не ответило. Проверьте в настройках машины, сохранено ли «%1$s».</string>
     <string name="seat_state_ready">Сейчас включена P, кнопки работают</string>
     <string name="seat_state_gear">Сейчас не P, кнопки не работают</string>
     <string name="seat_state_unknown">Передача не известна, кнопки не работают</string>
@@ -142,7 +140,7 @@
     <string name="update_get">Скачать и установить</string>
     <string name="update_install">Установить</string>
     <string name="update_retry">Попробовать ещё раз</string>
-    <string name="switch_update">Проверять раз в день</string>
+    <string name="switch_update">Проверять каждые 3 часа</string>
     <string name="update_right_title">Нужно разрешение на установку</string>
     <string name="update_right_text">Разрешите DrvMode F7 устанавливать приложения, вернитесь сюда и нажмите «Установить». Это нужно один раз.</string>
     <string name="update_right_open">Открыть настройки</string>

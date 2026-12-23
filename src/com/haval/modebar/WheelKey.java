@@ -15,7 +15,7 @@ final class WheelKey {
     static final long DOUBLE_MS = 400;
 
     // The adapter's InputService: 0 down, 1 up, 2 long press, 3 up after a long press, 4 cancelled.
-    // Its long press is not used: how long it takes is up to the car.
+    // Its long press is used for the star only: how long it takes is up to the car.
     static final int DOWN = 0;
     static final int UP = 1;
     private static final int LONG_PRESS = 2;
@@ -76,7 +76,13 @@ final class WheelKey {
                 handler.postDelayed(hold, HOLD_MS);
                 listener.onDown(button);
             }
-        } else if (action != LONG_PRESS) {
+        } else if (action == LONG_PRESS) {
+            // The car opens its window for the star at this moment, so the star does not wait any longer.
+            if (button == WheelButton.STAR && down && !held) {
+                handler.removeCallbacks(hold);
+                onHoldTime();
+            }
+        } else {
             boolean isShort = down && !held && (action == UP || action == LONG_UP);
             boolean isDouble = isShort && second;
             reset();

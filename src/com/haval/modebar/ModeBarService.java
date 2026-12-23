@@ -263,7 +263,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         frameRight = screen.x;
 
         modes = new ModeButtons(this, windows, prefs, this, handler);
-        seats = new SeatButtons(this, windows, prefs, this, handler);
+        seats = new SeatButtons(this, windows, prefs, this);
         corner = new CornerButton(this, windows, prefs, this::onMenuClick);
         probes = new ScreenProbes(this, windows, this);
 
@@ -298,6 +298,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             getContentResolver().unregisterContentObserver(shadeObserver);
             handler.removeCallbacksAndMessages(null);
             muteKey.close();
+            starWindow.close();
             vehicle.stop();
             memory.close();
             menu.release();
@@ -600,10 +601,6 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         if (Vehicle.KEY_GEAR.equals(key)) {
             gear = value;
             seats.onGear(value);
-            return;
-        }
-        if (Vehicle.KEY_SEAT_ANSWER.equals(key)) {
-            seats.onAnswer(value);
             return;
         }
         if (Vehicle.KEY_MUTE.equals(key)) {

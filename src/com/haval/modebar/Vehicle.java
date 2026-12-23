@@ -39,7 +39,6 @@ final class Vehicle {
     static final String KEY_SPEED = "car.basic.vehicle_speed";
     /** The driver's seat memory. Only the codes of SeatSlot may be written: 1, 2 and 3 save the place. */
     private static final String KEY_SEAT = "car.comfort.setting.chair_mem_posn_set_swt";
-    static final String KEY_SEAT_ANSWER = "car.comfort.setting.chair_mem_posn_set_swt_fb";
     /** "1" while the media sound is muted; writing it mutes or unmutes. */
     static final String KEY_MUTE = "sys.settings.audio.media_mute_state";
 
@@ -86,7 +85,7 @@ final class Vehicle {
      * drive mode, the camera or the others.
      */
     private static final String[] EXTRA_KEYS = {KEY_POWER, KEY_MODE_MEMORY, KEY_MODE_MEMORY_OTHER, KEY_WHEEL,
-            KEY_GEAR, KEY_SEAT_ANSWER, KEY_MUTE};
+            KEY_GEAR, KEY_MUTE};
     private static final long RETRY_MS = 3000;
 
     private final String packageName;

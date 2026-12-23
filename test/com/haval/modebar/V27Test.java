@@ -1,6 +1,6 @@
 package com.haval.modebar;
 import static org.junit.Assert.*;
-import android.content.*; import android.content.pm.*; import android.media.AudioManager; import android.os.*; import android.view.*; import android.widget.*;
+import android.content.*; import android.content.pm.*; import android.media.AudioManager; import android.os.*; import android.provider.Settings; import android.view.*; import android.widget.*;
 import java.time.Duration; import java.util.*;
 import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.annotation.*; import org.robolectric.shadows.*;
 
@@ -42,20 +42,21 @@ public class V27Test {
     List<String> sets() { List<String> r = new ArrayList<>(t.car.sets); t.car.sets.clear(); return r; }
 
     @Test public void seatButtonsAreOffAtFirst() { t.start(); assertEquals(View.GONE, seats(t).getVisibility()); p().edit().putBoolean("seat_visible", true).apply(); t.settle(); assertEquals(View.VISIBLE, seats(t).getVisibility());
-        assertEquals("right of the modes, one button away", ModeBarTest.x(t.lp()) + t.lp().width + t.lp().width / 6, ModeBarTest.x(seatParams(t))); assertEquals(t.lp().width / 2, seatParams(t).width);
+        int one = t.lp().width / 6; assertEquals("first on the bar", 128 + one, ModeBarTest.x(seatParams(t))); assertEquals(3 * one, seatParams(t).width); assertEquals("the modes after them, one button away", 128 + 5 * one, ModeBarTest.x(t.lp()));
+        p().edit().putInt("position", 50).apply(); t.settle(); assertEquals("modes the user has put in the way", ModeBarTest.x(t.lp()) + 7 * one, ModeBarTest.x(seatParams(t))); p().edit().putInt("position", 900).apply(); t.settle(); assertEquals(128 + one, ModeBarTest.x(seatParams(t))); p().edit().remove("position").putInt("seat_position", 900).apply(); t.settle(); assertEquals("without the seat the modes are first", 128 + one, ModeBarTest.x(t.lp())); p().edit().remove("seat_position").apply(); t.settle();
         p().edit().putBoolean("seat_show_2", false).apply(); t.settle(); assertEquals(View.GONE, seats(t).getChildAt(1).getVisibility()); assertEquals(t.lp().width / 3, seatParams(t).width); assertEquals("the modes stay", View.VISIBLE, t.bar().getVisibility()); }
 
     @Test public void onlyRecallCodesAndOnlyParked() throws Exception {
         t.start(); LinearLayout b = seats(t); for (int i = 0; i < 3; i++) { assertEquals(255, ((ImageView) b.getChildAt(i)).getImageAlpha()); b.getChildAt(i).performClick(); settle(); t.car.push(FB, String.valueOf(4 + i)); settle(); t.car.push(FB, "0"); settle(); }
-        assertEquals(Arrays.asList(SEAT + "=4", SEAT + "=5", SEAT + "=6"), sets()); assertEquals("Кресло: Положение 3", toast()); main(6000); assertEquals("Кресло: Положение 3", toast());
+        assertEquals(Arrays.asList(SEAT + "=4", SEAT + "=5", SEAT + "=6"), sets()); main(6000); assertNull("no messages", ShadowToast.getLatestToast());
         t.car.push(GEAR, "4"); settle(); assertEquals(115, ((ImageView) b.getChildAt(0)).getImageAlpha()); b.getChildAt(0).performClick(); settle(); assertEquals("Кресло двигается только в P на стоящей машине", toast()); assertTrue(sets().isEmpty());
         String[][] no = {{"0", "0.0"}, {"1", "0.0"}, {"3", "0.4"}, {"3", "12.5"}, {"3", "-1"}, {"3", ""}, {"3", "x"}, {"3", "NaN"}, {"", "0.0"}, {"404", "0"}};
         for (String[] v : no) { t.car.cache.put(GEAR, v[0]); t.car.cache.put(SPEED, v[1]); b.getChildAt(1).performClick(); settle(); assertTrue(v[0] + " " + v[1], sets().isEmpty()); }
         t.car.cache.remove(SPEED); t.car.cache.put(GEAR, "3"); b.getChildAt(1).performClick(); settle(); assertTrue("no speed", sets().isEmpty()); t.car.cache.put(SPEED, "0"); t.car.cache.remove(GEAR); b.getChildAt(1).performClick(); settle(); assertTrue("no gear", sets().isEmpty());
         for (SeatSlot s : SeatSlot.values()) assertTrue("never a saving code", Arrays.asList("4", "5", "6").contains(s.recallCode)); assertEquals(3, SeatSlot.values().length);
     }
-    @Test public void seatThatDoesNotAnswer() throws Exception {
-        t.start(); seats(t).getChildAt(1).performClick(); settle(); seats(t).getChildAt(1).performClick(); settle(); assertEquals("one request", 1, sets().size()); main(5100); assertEquals("Кресло не ответило. Проверьте в настройках машины, сохранено ли «Положение 2».", toast());
+    @Test public void nothingIsWaitedFor() throws Exception {
+        t.start(); for (List<String> k : t.car.listeners.values()) assertFalse(k.contains(FB)); seats(t).getChildAt(1).performClick(); settle(); seats(t).getChildAt(1).performClick(); settle(); assertEquals("every tap is a request", 2, sets().size()); main(10000); assertNull(ShadowToast.getLatestToast());
         t.car.denyWrite = true; seats(t).getChildAt(0).performClick(); settle(); assertEquals("Автомобиль не принял команду «Положение 1»", toast()); t.car.death.binderDied(); settle(); assertEquals(115, ((ImageView) seats(t).getChildAt(0)).getImageAlpha()); seats(t).getChildAt(0).performClick(); settle(); assertEquals("Нет связи с автомобилем", toast());
     }
     @Test public void seatSettings() throws Exception {
@@ -101,15 +102,24 @@ public class V27Test {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 5); View star = a.findViewById(R.id.wheel_star); assertEquals("Звёздочка", ModeBarTest.text(star, R.id.wheel_row_name)); assertNotNull(((ImageView) star.findViewById(R.id.wheel_key_image)).getDrawable()); assertEquals("Камера 360", ModeBarTest.text(a.findViewById(R.id.wheel_lim), R.id.wheel_row_action)); assertEquals(View.VISIBLE, a.findViewById(R.id.wheel_modes_card).getVisibility());
         WheelTest.pick(star, WheelAction.HOME); assertEquals("HOME", p().getString("wheel_star_hold", null)); assertTrue(ModeBarTest.text(a.findViewById(R.id.page_wheel), R.id.wheel_last).startsWith("Последнее нажатие: LIM, "));
     }
+    static String scale() { return Settings.Global.getString(RuntimeEnvironment.getApplication().getContentResolver(), "transition_animation_scale"); }
     /** The car opens its settings on a long press of the star. */
     @Test public void starWindowIsClosedFirst() {
-        List<String> log = new ArrayList<>(); String[] top = {"maps"}; Context app = RuntimeEnvironment.getApplication(); ResolveInfo r = new ResolveInfo(); r.activityInfo = new ActivityInfo(); r.activityInfo.packageName = "gwm.settings"; r.activityInfo.name = "S"; ((ShadowPackageManager) ModeBarTest.Shadow(app.getPackageManager())).addResolveInfoForIntent(new Intent("com.gwm.settings.SETTINGS"), r);
-        ShadowLooper l = ModeBarTest.shadowOf(Looper.getMainLooper()); StarWindow w = new StarWindow(app, new Handler(Looper.getMainLooper()), new StarWindow.Screen() { public String activePackage() { return top[0]; } public void back() { log.add("back"); top[0] = "maps"; } }); Runnable act = () -> log.add("act");
-        w.onDown(); top[0] = "gwm.settings"; w.onWindow("gwm.settings"); w.onHold(act); l.idleFor(Duration.ofMillis(500)); assertEquals("before our long press", Arrays.asList("back", "act"), log); log.clear();
-        w.onDown(); w.onHold(act); l.idleFor(Duration.ofMillis(300)); top[0] = "gwm.settings"; w.onWindow("other"); w.onWindow("gwm.settings"); w.onWindow("gwm.settings"); l.idleFor(Duration.ofMillis(5000)); assertEquals("after it", Arrays.asList("back", "act"), log); log.clear();
-        w.onDown(); w.onHold(act); l.idleFor(Duration.ofMillis(5000)); assertEquals("no window", Arrays.asList("act"), log); log.clear(); top[0] = "gwm.settings"; w.onWindow("gwm.settings"); l.idleFor(Duration.ofMillis(1000)); assertTrue("later the settings are the user's", log.isEmpty());
-        w.onDown(); w.onHold(act); l.idleFor(Duration.ofMillis(100)); assertEquals("open already: left alone", Arrays.asList("act"), log); log.clear(); top[0] = "maps";
-        w.onDown(); w.onWindow("gwm.settings"); w.onHold(act); l.idleFor(Duration.ofMillis(1000)); assertEquals("not in front: no back into the user's app", Arrays.asList("act"), log); log.clear();
-        w.onDown(); w.onShort(); top[0] = "gwm.settings"; w.onWindow("gwm.settings"); l.idleFor(Duration.ofMillis(5000)); assertTrue(log.isEmpty());
+        ModeBarTest.allow(); Context app = RuntimeEnvironment.getApplication(); Settings.Global.putString(app.getContentResolver(), "transition_animation_scale", "0.5");
+        List<String> log = new ArrayList<>(); String[] top = {"maps"}; ResolveInfo r = new ResolveInfo(); r.activityInfo = new ActivityInfo(); r.activityInfo.packageName = "gwm.settings"; r.activityInfo.name = "S"; ((ShadowPackageManager) ModeBarTest.Shadow(app.getPackageManager())).addResolveInfoForIntent(new Intent("com.gwm.settings.SETTINGS"), r);
+        ShadowLooper l = ModeBarTest.shadowOf(Looper.getMainLooper()); StarWindow w = new StarWindow(app, new Handler(Looper.getMainLooper()), new StarWindow.Screen() { public String activePackage() { return top[0]; } public void back() { log.add("back " + scale()); top[0] = "maps"; } }); Runnable act = () -> log.add("act " + scale()); List<String> both = Arrays.asList("back 0", "act 0.5");
+        w.onDown(); l.idleFor(Duration.ofMillis(200)); assertEquals("0.5", scale()); l.idleFor(Duration.ofMillis(200)); assertEquals("10", scale()); w.onHold(act); l.idleFor(Duration.ofMillis(100)); top[0] = "gwm.settings"; w.onWindow("other"); assertTrue(log.isEmpty()); w.onWindow("gwm.settings"); assertEquals("at once", 1, log.size()); w.onWindow("gwm.settings"); l.idleFor(Duration.ofMillis(5000)); assertEquals(both, log); log.clear();
+        w.onDown(); l.idleFor(Duration.ofMillis(400)); w.onHold(act); w.onWindow("gwm.settings"); assertTrue("not active yet", log.isEmpty()); l.idleFor(Duration.ofMillis(100)); top[0] = "gwm.settings"; l.idleFor(Duration.ofMillis(300)); assertEquals(both, log); log.clear();
+        w.onDown(); l.idleFor(Duration.ofMillis(400)); w.onHold(act); l.idleFor(Duration.ofMillis(5000)); assertEquals("no window", Arrays.asList("act 0.5"), log); log.clear(); top[0] = "gwm.settings"; w.onWindow("gwm.settings"); l.idleFor(Duration.ofMillis(1000)); assertTrue("later the settings are the user's", log.isEmpty());
+        w.onDown(); w.onHold(act); assertEquals("open already: left alone", Arrays.asList("act 0.5"), log); log.clear(); top[0] = "maps";
+        w.onDown(); l.idleFor(Duration.ofMillis(400)); w.onHold(act); w.onWindow("gwm.settings"); l.idleFor(Duration.ofMillis(1000)); assertEquals("not in front: no back into the user's app", Arrays.asList("act 0.5"), log); log.clear();
+        w.onDown(); l.idleFor(Duration.ofMillis(400)); assertEquals("10", scale()); w.onShort(); assertEquals("0.5", scale()); top[0] = "gwm.settings"; w.onWindow("gwm.settings"); l.idleFor(Duration.ofMillis(5000)); assertTrue(log.isEmpty()); top[0] = "maps";
+        w.onDown(); l.idleFor(Duration.ofMillis(400)); assertEquals("10", scale()); new Transitions(app); assertEquals("put back after a crash", "0.5", scale()); w.close();
+        Settings.Global.putString(app.getContentResolver(), "transition_animation_scale", null); w.onDown(); l.idleFor(Duration.ofMillis(400)); assertEquals("10", scale()); l.idleFor(Duration.ofMillis(5000)); assertNull("never left slow", scale());
+    }
+    @Test public void starActsWithTheCarsLongPress() throws Exception {
+        p().edit().putString(WheelButton.STAR.hold, "CAMERA").putString(WheelButton.LIM.hold, "CAMERA").apply(); t.start(); settle();
+        key(1007, 0); main(600); assertTrue(sets().isEmpty()); key(1007, 2); assertEquals(Arrays.asList(CAM), sets()); key(1007, 2); main(1500); key(1007, 3); assertTrue("once a press", sets().isEmpty());
+        key(4002, 0); main(600); key(4002, 2); assertTrue("the others wait for their second", sets().isEmpty()); main(500); assertEquals(1, sets().size()); key(4002, 3);
     }
 }
