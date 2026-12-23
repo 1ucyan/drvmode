@@ -55,6 +55,8 @@ final class AppTab {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .create(), Dialogs.MEDIUM));
+        activity.findViewById(R.id.android_settings_open)
+                .setOnClickListener(view -> Apps.openAndroidSettings(activity));
         activity.findViewById(R.id.diag_open).setOnClickListener(view -> showDiagnostics());
         activity.findViewById(R.id.version).setOnLongClickListener(view -> {
             showDiagnostics();
@@ -212,6 +214,12 @@ final class AppTab {
         text.append("DrvMode F7 ").append(BuildInfo.version(activity)).append('\n');
         ModeBarService service = ModeBarService.running();
         text.append(service == null ? activity.getString(R.string.diag_service_off) + "\n" : service.diagnostics());
+        text.append("Отладка (adb): ")
+                .append(Settings.Global.getInt(activity.getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1
+                        ? "включена" : "выключена")
+                .append(", порт сейчас ").append(PermissionDialog.systemNumber("service.adb.tcp.port"))
+                .append(", постоянный ").append(PermissionDialog.systemNumber("persist.adb.tcp.port")).append('\n');
+        text.append("Инженерное меню: ").append(EngineerMenu.describe(activity)).append('\n');
         text.append('\n').append(activity.getString(R.string.diag_log)).append(":\n");
         List<String> lines = DiagLog.lines();
         if (lines.isEmpty()) {

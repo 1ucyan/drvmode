@@ -40,6 +40,7 @@ final class PermissionDialog {
                 .setView(view)
                 .setPositiveButton(R.string.permission_grant, null)
                 .setNegativeButton(R.string.permission_cancel, null)
+                .setNeutralButton(R.string.permission_engineer, null)
                 .create();
         dialog.setCanceledOnTouchOutside(false);
         dialog.setOnDismissListener(d -> {
@@ -50,6 +51,11 @@ final class PermissionDialog {
         // Set here and not in the builder, so that a tap does not close the window.
         grant = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         grant.setOnClickListener(button -> start());
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> {
+            if (!EngineerMenu.open(activity)) {
+                say(activity.getString(R.string.permission_no_engineer));
+            }
+        });
     }
 
     private void start() {
@@ -96,7 +102,7 @@ final class PermissionDialog {
     }
 
     /** Zero when the property is not set or not open to apps. */
-    private static int systemNumber(String name) {
+    static int systemNumber(String name) {
         try {
             return (int) Class.forName("android.os.SystemProperties")
                     .getMethod("getInt", String.class, int.class).invoke(null, name, 0);

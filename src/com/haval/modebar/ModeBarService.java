@@ -73,6 +73,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private Vehicle vehicle;
     private ModeButtons modes;
     private SeatButtons seats;
+    private UpdateButton updateButton;
     private CornerButton corner;
     private ScreenProbes probes;
     private SideMenu menu;
@@ -264,6 +265,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
 
         modes = new ModeButtons(this, windows, prefs, this, handler);
         seats = new SeatButtons(this, windows, prefs, this);
+        updateButton = new UpdateButton(this, windows, prefs);
         corner = new CornerButton(this, windows, prefs, this::onMenuClick);
         probes = new ScreenProbes(this, windows, this);
 
@@ -287,6 +289,11 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
                 Settings.System.getUriFor(PANEL_ICONS_SHOWN), false, shadeObserver);
         vehicle = new Vehicle(getPackageName(), this);
         vehicle.start();
+        Updater.of(this).setListener(() -> handler.post(() -> {
+            if (modes != null) {
+                updateBar();
+            }
+        }));
         Updater.of(this).schedule(handler, prefs);
     }
 
@@ -306,6 +313,8 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             navControls.close();
             modes.close();
             seats.close();
+            Updater.of(this).setListener(null);
+            updateButton.close();
             corner.close();
             probes.close();
             modes = null;
@@ -401,6 +410,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
                 frameRight);
         seats.update(BarPrefs.SEATS.measure(this, prefs, screen.x),
                 shadeOpen || BarWindow.shouldHide(prefs, BarPrefs.SEATS, panelHidden, cameraOn), frameRight);
+        updateButton.update(screen.x, frameRight, shadeOpen, panelHidden, cameraOn);
 
         boolean camera = cameraOn && Prefs.flag(prefs, Prefs.HIDE_CAMERA);
         boolean fullscreen = panelHidden && Prefs.flag(prefs, Prefs.HIDE_FULLSCREEN);
@@ -470,6 +480,9 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         switch (action) {
             case CLIMATE:
                 toggleClimate();
+                break;
+            case ANDROID_SETTINGS:
+                Apps.openAndroidSettings(this);
                 break;
             case NEXT_MODE:
                 modes.next();

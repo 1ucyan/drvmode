@@ -4,7 +4,7 @@ import android.app.AlertDialog; import android.view.*; import android.widget.*; 
 @RunWith(RobolectricTestRunner.class) @Config(sdk = 34, qualifiers = "ru-w1920dp-h1080dp-land-mdpi", shadows = ModeBarTest.Services.class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PermissionTest {
     static final String GRANT = "pm grant com.haval.modebar android.permission.WRITE_SECURE_SETTINGS";
-    @Before public void up() { ModeBarTest.Services.adapter = new FakeAdapter(); }
+    @Before public void up() { RuntimeEnvironment.getApplication().getSharedPreferences("first", 0).edit().putBoolean("service_asked", true).commit(); ModeBarTest.Services.adapter = new FakeAdapter(); }
     MainActivity open() { return Robolectric.buildActivity(MainActivity.class).setup().visible().get(); }
     static String said(AlertDialog d) { TextView v = d.findViewById(R.id.permission_progress); return v.getVisibility() == View.VISIBLE ? v.getText().toString() : ""; }
     static void shot(AlertDialog d, String n) throws Exception { shadowOf(android.os.Looper.getMainLooper()).idle(); View v = d.getWindow().getDecorView(); ModeBarTest.png(v, v.getWidth(), v.getHeight(), 0xFF303840, n); System.out.println(n + " " + v.getWidth() + "x" + v.getHeight()); }

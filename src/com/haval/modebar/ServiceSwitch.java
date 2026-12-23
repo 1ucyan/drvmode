@@ -49,7 +49,13 @@ final class ServiceSwitch {
         new Handler(Looper.getMainLooper()).postDelayed(() -> enable(app), RESTART_MS);
     }
 
-    private static ComponentName self(Context context) {
+    /** Switched on in Android's settings, whether or not it has been started yet. */
+    static boolean isEnabled(Context context) {
+        List<String> services = enabledServices(context);
+        return without(services, context).size() < services.size();
+    }
+
+    static ComponentName self(Context context) {
         return new ComponentName(context, ModeBarService.class);
     }
 

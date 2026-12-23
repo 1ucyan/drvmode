@@ -1,12 +1,14 @@
 package com.haval.modebar;
 
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
+import android.provider.Settings;
 import android.widget.Toast;
 
 import java.text.Collator;
@@ -27,14 +29,25 @@ final class Apps {
             label = String.valueOf(packages.getApplicationLabel(info));
             system = (info.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
         }
+
+        private App(String packageName, String label) {
+            this.packageName = packageName;
+            this.label = label;
+            system = true;
+        }
     }
 
     private static final String[] LAUNCHERS =
             {Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER};
 
+    /** Android's own settings: the head unit keeps them out of its lists, but their main screen opens by name. */
+    static final String ANDROID_SETTINGS = "com.android.settings";
+    private static final ComponentName ANDROID_SETTINGS_SCREEN =
+            new ComponentName(ANDROID_SETTINGS, "com.android.settings.Settings");
+
     private Apps() {}
 
-    /** Sorted by name. Reads every app's resources, so not for the main thread. */
+    /** Sorted by name; a list to choose from has the settings of Android first. Reads every app's resources, so not for the main thread. */
     static List<App> load(Context context, boolean onlyWithScreen) {
         PackageManager packages = context.getPackageManager();
         Map<String, ApplicationInfo> found = new TreeMap<>();
@@ -56,7 +69,20 @@ final class Apps {
         }
         Collator collator = Collator.getInstance();
         apps.sort((a, b) -> collator.compare(a.label, b.label));
+        if (onlyWithScreen && hasAndroidSettings(packages)) {
+            apps.removeIf(app -> app.packageName.equals(ANDROID_SETTINGS));
+            apps.add(0, new App(ANDROID_SETTINGS, context.getString(R.string.android_settings)));
+        }
         return apps;
+    }
+
+    private static boolean hasAndroidSettings(PackageManager packages) {
+        try {
+            packages.getActivityInfo(ANDROID_SETTINGS_SCREEN, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     /** Null when the app is not installed. */
@@ -69,6 +95,9 @@ final class Apps {
     }
 
     static String label(Context context, String packageName) {
+        if (packageName.equals(ANDROID_SETTINGS)) {
+            return context.getString(R.string.android_settings);
+        }
         PackageManager packages = context.getPackageManager();
         try {
             return String.valueOf(
@@ -78,7 +107,27 @@ final class Apps {
         }
     }
 
+    /** The main page, even if another one was left open. */
+    static void openAndroidSettings(Context context) {
+        int flags = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP;
+        for (Intent intent : new Intent[] {
+                new Intent(Intent.ACTION_MAIN).setComponent(ANDROID_SETTINGS_SCREEN),
+                new Intent(Settings.ACTION_SETTINGS).setPackage(ANDROID_SETTINGS)}) {
+            try {
+                context.startActivity(intent.addFlags(flags));
+                return;
+            } catch (ActivityNotFoundException | SecurityException e) {
+                DiagLog.add("Настройки Android не открылись: " + e);
+            }
+        }
+        Toast.makeText(context, R.string.toast_no_android_settings, Toast.LENGTH_LONG).show();
+    }
+
     static void launch(Context context, String packageName) {
+        if (packageName.equals(ANDROID_SETTINGS)) {
+            openAndroidSettings(context);
+            return;
+        }
         PackageManager packages = context.getPackageManager();
         Intent intent = packages.getLaunchIntentForPackage(packageName);
         if (intent == null) {

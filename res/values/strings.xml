@@ -18,6 +18,11 @@
     <string name="menu_hide">Скрыть боковое меню</string>
     <string name="menu_show">Показать боковое меню</string>
 
+    <string name="service_ask_title">Включите службу DrvMode F7</string>
+    <string name="service_ask_text">Кнопки на верхней панели, ярлыки меню и кнопки руля работают через службу специальных возможностей. Android разрешает включить её только в своих настройках.\n\n1. Нажмите «Открыть настройки».\n2. Найдите в списке DrvMode F7 и включите.\n3. Согласитесь с вопросом Android и вернитесь назад.</string>
+    <string name="service_ask_open">Открыть настройки</string>
+    <string name="service_ask_later">Позже</string>
+    <string name="toast_no_android_settings">Настройки Android не открылись</string>
     <string name="toast_no_settings">Список служб не открылся. Включите DrvMode F7 в специальных возможностях ГУ.</string>
 
     <string name="status_service_on">Включена</string>
@@ -36,14 +41,16 @@
     <string name="permission_effect_title">На что влияет</string>
     <string name="permission_effect">• С правом: меню скрывается кнопкой в углу и в выбранных приложениях, служба кнопок включается сама.\n• Без права: меню не скрывается, а службу нужно включить вручную. После этого режимы вождения и замена кнопок меню работают.</string>
     <string name="permission_steps_title">Как это происходит</string>
-    <string name="permission_steps">1. Нажмите «Дать право». Приложение подключится к отладке этого ГУ (adb) и выполнит одну команду, которая выдаёт право только ему.\n2. Если ГУ спросит, разрешить ли отладку, согласитесь. Отмечать «Всегда» не нужно.\n3. Соединение сразу закроется. Право сохранится до удаления приложения.\nОтладка по сети на ГУ должна быть включена.</string>
+    <string name="permission_steps">1. Нажмите «Дать право». Приложение подключится к отладке этого ГУ (adb) и выполнит одну команду, которая выдаёт право только ему.\n2. Если ГУ спросит, разрешить ли отладку, согласитесь. Отмечать «Всегда» не нужно.\n3. Соединение сразу закроется. Право сохранится до удаления приложения.\nОтладка по сети (adb) на ГУ должна быть включена. Её включают в инженерном меню: его откроет кнопка «Инженерное меню».</string>
     <string name="permission_grant">Дать право</string>
+    <string name="permission_engineer">Инженерное меню</string>
+    <string name="permission_no_engineer">Инженерное меню не открылось. Откройте его, как обычно, сами, включите отладку по сети и вернитесь сюда.</string>
     <string name="permission_cancel">Отменить</string>
     <string name="permission_retry">Повторить</string>
     <string name="permission_connecting">Подключаюсь к отладке ГУ…</string>
     <string name="permission_question">ГУ спрашивает, разрешить ли отладку. Согласитесь, чтобы продолжить.</string>
     <string name="permission_not_allowed">ГУ не разрешило отладку: запрос отклонён или остался без ответа.</string>
-    <string name="permission_no_adb">Не удалось подключиться к отладке ГУ. Возможно, отладка по сети выключена.</string>
+    <string name="permission_no_adb">Не удалось подключиться к отладке ГУ. Возможно, отладка по сети выключена: включите её в инженерном меню и нажмите «Повторить».</string>
     <string name="permission_refused">ГУ выполнило команду, но право не выдало. %1$s</string>
     <string name="permission_by_hand">Право можно выдать и с телефона, например через AcAdbManager:\n%1$s</string>
     <string name="permission_done">Право выдано</string>
@@ -78,6 +85,7 @@
     <string name="wheel_next_mode">Следующий режим вождения</string>
     <string name="wheel_camera">Камера 360</string>
     <string name="wheel_app">Открыть приложение…</string>
+    <string name="android_settings">Настройки Android</string>
     <string name="wheel_app_named">Открыть «%1$s»</string>
     <string name="wheel_side_menu">Скрыть или показать боковое меню</string>
     <string name="wheel_home">Домой</string>
@@ -126,6 +134,7 @@
     <string name="apps_uninstall_warning">Перед удалением DrvMode F7 нажмите «Вернуть меню везде»: системная настройка скрытия остаётся после удаления приложения.</string>
     <string name="apps_show_everywhere_done">Боковое меню возвращено во всех приложениях</string>
 
+    <string name="update_button_title">Вышла новая версия DrvMode F7</string>
     <string name="update_title">Обновление</string>
     <string name="update_unknown">Установлена версия %1$s.</string>
     <string name="update_checking">Проверяю…</string>
@@ -161,6 +170,8 @@
     <string name="reset_all_ask">Сбросить все настройки DrvMode F7?</string>
     <string name="reset_all_yes">Сбросить</string>
     <string name="diag_title">Диагностика</string>
+    <string name="android_settings_text">Стандартные настройки системы, которых нет в меню ГУ. Их можно назначить и на кнопку руля, и на ярлык бокового меню.</string>
+    <string name="android_settings_open">Открыть настройки Android</string>
     <string name="diag_text">Что приложение видит сейчас и последние события. Журнал можно сохранить в «Загрузки» и прислать. Открывается и долгим нажатием на номер версии.</string>
     <string name="diag_open">Открыть диагностику</string>
     <string name="diag_service_off">Служба не запущена.</string>

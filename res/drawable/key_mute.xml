@@ -1,21 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Mute key: a wing under the arrows, as on the wheel. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="120dp" android:height="72dp" android:viewportWidth="120" android:viewportHeight="72">
-    <path android:pathData="M40 15L106 5.5Q115 4.6 109.5 11.5C95 29 76 44.5 51 54.5C37 60 23 64 13 66Q5.8 67.2 8.6 60.4L25.4 24.6Q29.6 16.4 40 15Z" android:strokeWidth="2.4" android:strokeLineJoin="round">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="0" android:startY="6" android:endX="0" android:endY="66">
-                <item android:offset="0" android:color="#FF3A3F47" />
-                <item android:offset="0.25" android:color="#FF25292F" />
-                <item android:offset="1" android:color="#FF121518" />
-            </gradient>
-        </aapt:attr>
-        <aapt:attr name="android:strokeColor">
-            <gradient android:type="linear" android:startX="0" android:startY="6" android:endX="0" android:endY="66">
-                <item android:offset="0" android:color="#FFC9D2DC" />
-                <item android:offset="0.4" android:color="#FF6C7682" />
-                <item android:offset="1" android:color="#FF39414B" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M37 31.5H43.5L55 25V47L43.5 42.5H37ZM35.5 49.5L58.5 22.5" android:strokeColor="#FFF2F5F8" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+<!-- 12_mute of the user's set DrvMode-F7-Steering-18. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="72dp" android:viewportWidth="96" android:viewportHeight="72">
+    <path android:pathData="M16.75 0.75H79.25A16 16 0 0 1 95.25 16.75V55.25A16 16 0 0 1 79.25 71.25H16.75A16 16 0 0 1 0.75 55.25V16.75A16 16 0 0 1 16.75 0.75Z" android:fillColor="#A6262B31" android:strokeColor="#FFB8C2CB" android:strokeWidth="1.5" />
+    <group android:translateX="48" android:translateY="36">
+        <path android:pathData="M14-7H6L-7-16V16L6 7H14ZM-17 16L16-16" android:strokeColor="#FFFAFCFF" android:strokeWidth="2.8" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
 </vector>

@@ -95,7 +95,7 @@ enum BarPrefs {
     abstract int defaultLeft(Context context, SharedPreferences prefs, int screenWidth, int buttonWidth);
 
     /** The first free place on the bar: one button after the corner button or the side menu. */
-    private static int firstLeft(Context context, SharedPreferences prefs, int buttonWidth) {
+    static int firstLeft(Context context, SharedPreferences prefs, int buttonWidth) {
         return ModeBarService.defaultLeft(buttonWidth, ModeBarService.hasCornerButton(context, prefs));
     }
 

@@ -7,6 +7,7 @@ enum WheelAction {
     NEXT_MODE(R.string.wheel_next_mode),
     CAMERA(R.string.wheel_camera),
     APP(R.string.wheel_app),
+    ANDROID_SETTINGS(R.string.android_settings),
     SIDE_MENU(R.string.wheel_side_menu),
     HOME(R.string.wheel_home),
     BACK(R.string.wheel_back),

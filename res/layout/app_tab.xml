@@ -40,6 +40,25 @@
 
             <TextView
                 style="@style/CardTitle"
+                android:text="@string/android_settings" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/android_settings_text" />
+
+            <Button
+                android:id="@+id/android_settings_open"
+                style="@style/SmallButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/android_settings_open"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
                 android:text="@string/file_title" />
 
             <TextView

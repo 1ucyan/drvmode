@@ -104,6 +104,8 @@ final class Updater {
         }
     }
 
+    private Runnable listener;
+
     Updater(Context context, String site) {
         this.context = context.getApplicationContext();
         this.site = site;
@@ -132,6 +134,11 @@ final class Updater {
     /** Where the APK waits for the installer; ApkProvider hands it out. */
     static File apk(Context context) {
         return new File(new File(context.getCacheDir(), "update"), "DrvMode-F7.apk");
+    }
+
+    /** Told, on any thread, when it has become known which version is on the site. */
+    synchronized void setListener(Runnable listener) {
+        this.listener = listener;
     }
 
     synchronized State state() {
@@ -303,6 +310,9 @@ final class Updater {
         }
         release = newer ? found : null;
         state = !newer ? State.LATEST : sameFile && apk(context).exists() ? State.READY : State.AVAILABLE;
+        if (listener != null) {
+            listener.run();
+        }
     }
 
     private long ownCode() {

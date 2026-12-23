@@ -30,6 +30,10 @@ import java.util.function.ToIntFunction;
 public class MainActivity extends Activity {
     private static final long REFRESH_MS = 1000;
     private static final String OPEN_TAB = "tab";
+    /** Extra: show the tab with the update. */
+    static final String OPEN_UPDATE = "open_update";
+    /** Kept apart from the settings, which can be reset or come from a file. */
+    private static final String ASKED = "service_asked";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = this::refreshStatus;
@@ -107,7 +111,35 @@ public class MainActivity extends Activity {
         tabs.addBottomLine();
         tabs.add(R.drawable.ic_tab_app, R.string.tab_app);
         tabs.setOnSelect(this::showTab);
-        tabs.select(state == null ? 0 : state.getInt(OPEN_TAB));
+        tabs.select(state != null ? state.getInt(OPEN_TAB)
+                : getIntent().getBooleanExtra(OPEN_UPDATE, false) ? PAGES.length - 1 : 0);
+        askForService();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra(OPEN_UPDATE, false)) {
+            tabs.select(PAGES.length - 1);
+        }
+    }
+
+    /**
+     * At the first start. Android has no question of its own for an accessibility service: the user switches
+     * it on in the settings, so the window explains that and leads there.
+     */
+    private void askForService() {
+        SharedPreferences first = getSharedPreferences("first", MODE_PRIVATE);
+        if (ModeBarService.running() != null || ServiceSwitch.isAllowed(this) || ServiceSwitch.isEnabled(this)
+                || first.getBoolean(ASKED, false)) {
+            return;
+        }
+        first.edit().putBoolean(ASKED, true).apply();
+        Dialogs.show(this, Dialogs.builder(this, getString(R.string.service_ask_title))
+                .setMessage(R.string.service_ask_text)
+                .setPositiveButton(R.string.service_ask_open, (dialog, which) -> openAccessibilitySettings())
+                .setNegativeButton(R.string.service_ask_later, null)
+                .create(), Dialogs.MEDIUM);
     }
 
     @Override
@@ -267,7 +299,13 @@ public class MainActivity extends Activity {
 
     /** The stock screen first: several settings apps on the head unit could answer the same action. */
     private void openAccessibilitySettings() {
-        Intent any = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        // Android 9 scrolls the list to the entry with this key and lights it up; others ignore it.
+        String key = ":settings:fragment_args_key";
+        String own = ServiceSwitch.self(this).flattenToString();
+        Bundle place = new Bundle();
+        place.putString(key, own);
+        Intent any = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                .putExtra(key, own).putExtra(":settings:show_fragment_args", place);
         Intent stock = new Intent(any).setPackage("com.android.settings");
         if (!open(stock) && !open(any)) {
             Toast.makeText(this, R.string.toast_no_settings, Toast.LENGTH_LONG).show();
