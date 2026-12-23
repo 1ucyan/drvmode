@@ -171,7 +171,8 @@ final class SideMenuButtons {
                 // The factory button shows through and gets the short tap.
                 cover.set(null, place, found.menu, false);
                 cover.setContentDescription(service.getString(button.title));
-                cover.setOnClickListener(view -> clickFactory(button));
+                cover.setOnClickListener(view -> DiagLog.add("Заводская кнопка " + button
+                        + (clickFactory(button.viewId) ? " нажата" : ": нажать не удалось")));
                 continue;
             }
             if (Prefs.hasFactoryIcon(prefs, button)) {
@@ -195,11 +196,16 @@ final class SideMenuButtons {
         return false;
     }
 
-    /** Taps SystemUI's own button under a clear cover. */
-    private void clickFactory(MenuButton button) {
+    /** Taps the climate area of the side menu; false when the menu is not on screen. */
+    boolean clickClimate() {
+        return clickFactory(SYSTEM_UI + ":id/hvac_hot_area");
+    }
+
+    /** Taps SystemUI's own button, which may be under a clear cover. */
+    private boolean clickFactory(String viewId) {
         boolean done = false;
         for (AccessibilityNodeInfo root : systemUiRoots()) {
-            List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(button.viewId);
+            List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(viewId);
             if (nodes != null) {
                 for (AccessibilityNodeInfo node : nodes) {
                     if (!done) {
@@ -224,7 +230,7 @@ final class SideMenuButtons {
             }
             root.recycle();
         }
-        DiagLog.add("Заводская кнопка " + button + (done ? " нажата" : ": нажать не удалось"));
+        return done;
     }
 
     private List<AccessibilityNodeInfo> systemUiRoots() {

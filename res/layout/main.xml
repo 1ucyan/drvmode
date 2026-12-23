@@ -128,6 +128,11 @@
                 android:visibility="gone" />
 
             <include
+                android:id="@+id/page_wheel"
+                layout="@layout/wheel_tab"
+                android:visibility="gone" />
+
+            <include
                 android:id="@+id/page_app"
                 layout="@layout/app_tab"
                 android:visibility="gone" />

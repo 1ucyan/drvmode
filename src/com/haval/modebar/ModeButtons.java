@@ -46,6 +46,7 @@ final class ModeButtons {
     private Object[] look;
     /** The mode that was tapped and is not confirmed by the car yet. */
     private DriveMode pending;
+    private Toast nextToast;
 
     ModeButtons(Context context, WindowManager windows, SharedPreferences prefs, Car car, Handler handler) {
         this.context = context;
@@ -112,6 +113,37 @@ final class ModeButtons {
         if (pending == null) {
             bar.setActive(DriveMode.fromCode(code));
         }
+    }
+
+    /** Turns on the mode after the current one, of those chosen for the steering wheel button. */
+    void next() {
+        DriveMode from = pending != null ? pending : DriveMode.fromCode(car.currentCode());
+        if (car.currentCode() == null) {
+            showNext(context.getString(R.string.toast_no_link));
+            return;
+        }
+        DriveMode[] all = DriveMode.values();
+        int start = from == null ? all.length - 1 : from.ordinal();
+        for (int i = 1; i <= all.length; i++) {
+            DriveMode mode = all[(start + i) % all.length];
+            if (Prefs.flag(prefs, mode.wheelKey())) {
+                showNext(context.getString(R.string.wheel_mode_toast, context.getString(mode.title)));
+                if (mode != from) {
+                    onModeClick(mode);
+                }
+                return;
+            }
+        }
+        showNext(context.getString(R.string.wheel_no_modes));
+    }
+
+    /** The names must keep up with quick presses, so each one takes the place of the last. */
+    private void showNext(String text) {
+        if (nextToast != null) {
+            nextToast.cancel();
+        }
+        nextToast = Toast.makeText(context, text, Toast.LENGTH_SHORT);
+        nextToast.show();
     }
 
     private void onModeClick(DriveMode mode) {

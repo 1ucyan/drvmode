@@ -23,6 +23,7 @@ import android.widget.Toast;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 
 /** Status, switches and sizes. Changes show on the panel at once. */
@@ -33,13 +34,15 @@ public class MainActivity extends Activity {
     private final Runnable refresh = this::refreshStatus;
     private SharedPreferences prefs;
     private static final int[] PAGES =
-            {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_app};
+            {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_wheel,
+                    R.id.page_app};
 
     private TextView statusService;
     private TextView statusLink;
     private View enable;
     private MenuTab menuTab;
     private AppTab appTab;
+    private WheelTab wheelTab;
     private TextView memoryState;
     /** Sliders by their setting, so that one changed elsewhere, as by dragging the buttons, shows here too. */
     private final Map<String, SeekBar> sliders = new HashMap<>();
@@ -94,11 +97,12 @@ public class MainActivity extends Activity {
                     .apply();
             recreate();
         });
-        fillModes(findViewById(R.id.modes));
+        fillModes();
         fillPacks(findViewById(R.id.packs));
 
         menuTab = new MenuTab(this, prefs);
         appTab = new AppTab(this, prefs);
+        wheelTab = new WheelTab(this, prefs);
         SideTabs tabs = findViewById(R.id.tabs);
         tabs.addGroup(R.string.group_top_bar);
         tabs.add(R.drawable.ic_tab_modes, R.string.tab_modes);
@@ -107,6 +111,8 @@ public class MainActivity extends Activity {
         tabs.add(R.drawable.ic_tab_dock, R.string.tab_dock);
         tabs.addGroup(R.string.group_screen);
         tabs.add(R.drawable.ic_tab_nav, R.string.tab_nav);
+        tabs.addGroup(R.string.group_wheel);
+        tabs.add(R.drawable.ic_tab_wheel, R.string.tab_wheel);
         tabs.addBottomLine();
         tabs.add(R.drawable.ic_tab_app, R.string.tab_app);
         tabs.setOnSelect(this::showTab);
@@ -199,6 +205,7 @@ public class MainActivity extends Activity {
     private void refreshStatus() {
         ModeBarService service = ModeBarService.running();
         menuTab.refresh(service);
+        wheelTab.refresh(service);
         boolean needsUser = service == null && !ServiceSwitch.isAllowed(this);
         enable.setVisibility(needsUser ? View.VISIBLE : View.GONE);
         if (service == null) {
@@ -306,7 +313,13 @@ public class MainActivity extends Activity {
         return ModeBarService.defaultLeft(button, ModeBarService.hasCornerButton(this, prefs)) * 1000 / Math.max(1, screen.x - row);
     }
 
-    private void fillModes(GridLayout grid) {
+    /** The modes on the status bar and those of the steering wheel button, with the chosen icons. */
+    private void fillModes() {
+        fillModes(findViewById(R.id.modes), DriveMode::shownKey);
+        fillModes(findViewById(R.id.wheel_modes), DriveMode::wheelKey);
+    }
+
+    private void fillModes(GridLayout grid, Function<DriveMode, String> key) {
         grid.removeAllViews();
         float density = getResources().getDisplayMetrics().density;
         int icon = Math.round(28 * density);
@@ -322,9 +335,9 @@ public class MainActivity extends Activity {
             box.setCompoundDrawablePadding(gap);
             box.setPaddingRelative(gap, 0, 0, 0);
             box.setSaveEnabled(false);
-            box.setChecked(Prefs.flag(prefs, mode.shownKey()));
+            box.setChecked(Prefs.flag(prefs, key.apply(mode)));
             box.setOnCheckedChangeListener((button, checked) ->
-                    prefs.edit().putBoolean(mode.shownKey(), checked).apply());
+                    prefs.edit().putBoolean(key.apply(mode), checked).apply());
 
             GridLayout.LayoutParams cell = new GridLayout.LayoutParams(
                     GridLayout.spec(GridLayout.UNDEFINED),
@@ -350,7 +363,7 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < row.getChildCount(); i++) {
                     row.getChildAt(i).setSelected(row.getChildAt(i) == view);
                 }
-                fillModes(findViewById(R.id.modes));
+                fillModes();
             });
             row.addView(tile);
         }

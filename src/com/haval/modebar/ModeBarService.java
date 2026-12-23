@@ -3,16 +3,20 @@ package com.haval.modebar;
 import android.accessibilityservice.AccessibilityService;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.ContentObserver;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
+import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
@@ -45,6 +49,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     /** SystemUI sets this to 0 when the quick settings shade opens and hides the panel icons. */
     private static final String PANEL_ICONS_SHOWN = "quicksettings_statusbar_open";
 
+    /** What SystemUI itself does on a tap on the climate area: opens the climate panel or closes it. */
+    private static final String CLIMATE_PACKAGE = "com.gwm.app.hvac";
+    private static final String CLIMATE_TOGGLE = "com.gwm.intent.action.TOGGLE_HVAC_CONTROLS";
+
     private static ModeBarService running;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -68,6 +76,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private SideMenuButtons menuButtons;
     private NavControls navControls;
     private ModeMemory memory;
+    private WheelKey wheel;
     /** Where the system starts counting x for our windows: it may be the right edge of the side menu. */
     private int frameLeft;
     /** Where the system's right edge for our windows is; the screen's right edge until measured. */
@@ -117,6 +126,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
 
     ModeMemory memory() {
         return memory;
+    }
+
+    long lastWheelPress() {
+        return wheel.lastPress();
     }
 
     boolean menuHas(MenuButton button) {
@@ -228,6 +241,17 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         menuButtons.refresh(false);
         navControls = new NavControls(this, windows, prefs);
         memory = new ModeMemory(prefs, this, handler);
+        wheel = new WheelKey(handler, new WheelKey.Listener() {
+            @Override
+            public void onHold() {
+                onWheel("длительное нажатие", Prefs.WHEEL_HOLD, Prefs.WHEEL_HOLD_APP);
+            }
+
+            @Override
+            public void onDouble() {
+                onWheel("двойное нажатие", Prefs.WHEEL_DOUBLE, Prefs.WHEEL_DOUBLE_APP);
+            }
+        });
         updateBar();
         prefs.registerOnSharedPreferenceChangeListener(this);
         getContentResolver().registerContentObserver(
@@ -355,6 +379,70 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         updateBar();
     }
 
+    private void onWheel(String press, String key, String appKey) {
+        WheelAction action = Prefs.wheelAction(prefs, key);
+        DiagLog.add("Mute, " + press + ": " + action);
+        switch (action) {
+            case CLIMATE:
+                toggleClimate();
+                break;
+            case NEXT_MODE:
+                modes.next();
+                break;
+            case CAMERA:
+                vehicle.set(Vehicle.KEY_CAMERA_ACTION, cameraOn ? "0" : "1", result -> {
+                    if (result != Vehicle.Result.ACCEPTED) {
+                        Toast.makeText(this, result == Vehicle.Result.NO_LINK ? getString(R.string.toast_no_link)
+                                : getString(R.string.toast_refused, getString(R.string.wheel_camera)),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+                break;
+            case APP:
+                String app = prefs.getString(appKey, null);
+                if (app != null) {
+                    Apps.launch(this, app);
+                }
+                break;
+            case SIDE_MENU:
+                onMenuClick();
+                break;
+            case HOME:
+                performGlobalAction(GLOBAL_ACTION_HOME);
+                break;
+            case BACK:
+                performGlobalAction(GLOBAL_ACTION_BACK);
+                break;
+            case PLAY_PAUSE:
+                AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+                long now = SystemClock.uptimeMillis();
+                for (int step : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+                    audio.dispatchMediaKeyEvent(
+                            new KeyEvent(now, now, step, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, 0));
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** As SystemUI does it; if the system does not allow that, by a tap on the side menu's climate area. */
+    private void toggleClimate() {
+        try {
+            if (startService(new Intent(CLIMATE_TOGGLE).setPackage(CLIMATE_PACKAGE)) != null) {
+                return;
+            }
+            DiagLog.add("Климат: служба не найдена");
+        } catch (SecurityException | IllegalStateException e) {
+            DiagLog.add("Климат: служба не запущена: " + e);
+        }
+        boolean clicked = menuButtons.clickClimate();
+        DiagLog.add("Климат через боковое меню: " + (clicked ? "нажат" : "не найден"));
+        if (!clicked) {
+            Toast.makeText(this, R.string.wheel_no_climate, Toast.LENGTH_LONG).show();
+        }
+    }
+
     @Override
     public void onPanelInset(int top) {
         if (modes == null) {
@@ -398,6 +486,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         everLinked |= linked;
         if (!linked) {
             currentCode = null;
+            wheel.reset();
             cameraOn = false;
             menuButtons.setCameraOn(false);
             modes.onMode(null);
@@ -408,6 +497,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     @Override
     public void onValue(String key, String value) {
         if (modes == null) {
+            return;
+        }
+        if (Vehicle.KEY_WHEEL.equals(key)) {
+            wheel.onValue(value);
             return;
         }
         if (Vehicle.KEY_CAMERA.equals(key)) {

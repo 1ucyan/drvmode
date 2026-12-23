@@ -28,6 +28,11 @@ final class Vehicle {
     static final String KEY_MODE_MEMORY = "car.drive_setting.drive_mode_memory";
     static final String KEY_MODE_MEMORY_OTHER = "car.drive.setting.drive_mode_memory";
 
+    /** Steering wheel buttons, "[button,action]". Only changes count: a value read is an old press. */
+    static final String KEY_WHEEL = "sys.other.keyevent_notify";
+    /** "1" opens the surround-view camera, "0" closes it. */
+    static final String KEY_CAMERA_ACTION = "sys.avm.preview_control_action";
+
     interface Listener {
         void onLinkChanged(boolean linked);
 
@@ -68,7 +73,7 @@ final class Vehicle {
      * Asked for one by one: if this head unit does not know one of them, a refusal must not cost the
      * drive mode, the camera or the others.
      */
-    private static final String[] EXTRA_KEYS = {KEY_POWER, KEY_MODE_MEMORY, KEY_MODE_MEMORY_OTHER};
+    private static final String[] EXTRA_KEYS = {KEY_POWER, KEY_MODE_MEMORY, KEY_MODE_MEMORY_OTHER, KEY_WHEEL};
     private static final long RETRY_MS = 3000;
 
     private final String packageName;
@@ -177,7 +182,9 @@ final class Vehicle {
                         if (!subscribe(one, extraChanges[i])) {
                             DiagLog.add("Адаптер отказал в подписке на " + one[0]);
                         }
-                        publishAll(one);
+                        if (!KEY_WHEEL.equals(one[0])) {
+                            publishAll(one);
+                        }
                     } catch (RemoteException | RuntimeException e) {
                         DiagLog.add(one[0] + " недоступен: " + e);
                     }

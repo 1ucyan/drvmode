@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A cell of the shortcuts table. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33FFFFFF">
+    <item>
+        <shape>
+            <solid android:color="#FF26374B" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+</ripple>

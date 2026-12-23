@@ -55,11 +55,37 @@
     <string name="group_top_bar">Верхняя панель</string>
     <string name="group_side_menu">Боковое меню ГУ</string>
     <string name="group_screen">Экран</string>
+    <string name="group_wheel">Руль</string>
     <string name="tab_modes">Режимы вождения</string>
     <string name="tab_shortcuts">Ярлыки меню</string>
     <string name="tab_dock">Скрытие меню</string>
     <string name="tab_nav">Кнопки и жесты</string>
+    <string name="tab_wheel">Кнопка Mute</string>
     <string name="tab_app">Приложение</string>
+
+    <string name="wheel_title">Кнопка Mute на руле</string>
+    <string name="wheel_text">Короткое нажатие по-прежнему выключает и включает звук: это делает сама машина. Длительному и двойному нажатию можно назначить свои действия. Двойное нажатие быстро выключает и снова включает звук.</string>
+    <string name="wheel_hold">Длительное нажатие (1 с)</string>
+    <string name="wheel_double">Двойное нажатие</string>
+    <string name="wheel_none">Ничего</string>
+    <string name="wheel_climate">Открыть или закрыть климат</string>
+    <string name="wheel_next_mode">Следующий режим вождения</string>
+    <string name="wheel_camera">Камера 360</string>
+    <string name="wheel_app">Открыть приложение…</string>
+    <string name="wheel_app_named">Открыть «%1$s»</string>
+    <string name="wheel_side_menu">Скрыть или показать боковое меню</string>
+    <string name="wheel_home">Домой</string>
+    <string name="wheel_back">Назад</string>
+    <string name="wheel_play_pause">Музыка: пауза и воспроизведение</string>
+    <string name="wheel_modes_title">Какие режимы переключать</string>
+    <string name="wheel_modes_text">Режимы включаются по кругу, начиная со следующего за текущим.</string>
+    <string name="wheel_mode_toast">Режим: %1$s</string>
+    <string name="wheel_no_modes">Для кнопки Mute не отмечен ни один режим</string>
+    <string name="wheel_no_climate">Климат не открылся</string>
+    <string name="wheel_check_title">Проверка</string>
+    <string name="wheel_last">Последнее нажатие Mute: %1$s</string>
+    <string name="wheel_never">Нажмите Mute на руле: здесь появится время нажатия.</string>
+    <string name="wheel_no_service">Служба кнопок не запущена, нажатия не видны.</string>
 
     <string name="switch_memory">Сохранять режим вождения</string>
     <string name="memory_text">После запуска двигателя включается режим, выбранный в прошлой поездке. Если у машины есть своя такая настройка, переключатель включает её. Если нет, режим возвращает приложение через несколько секунд после включения зажигания.</string>
@@ -75,8 +101,6 @@
     <string name="gesture_apps_none">Где не показывать полоску: везде показывать</string>
     <string name="gesture_apps_title">Без полоски жестов</string>
 
-    <string name="menu_long_none">Удержание: —</string>
-    <string name="menu_long">Удержание: %1$s</string>
     <string name="long_picker_title">Удержание кнопки «%1$s» открывает</string>
     <string name="menu_long_clear">Ничего</string>
 
@@ -94,7 +118,7 @@
     <string name="settings_bad_file">Файл не прочитан: %1$s</string>
     <string name="storage_denied">Нет доступа к папке «Загрузки»</string>
     <string name="reset_all_title">Сброс</string>
-    <string name="reset_all_text">Возвращает всё как после установки: кнопки режимов, ярлыки и скрытие бокового меню, кнопки и жесты.</string>
+    <string name="reset_all_text">Возвращает всё как после установки: кнопки режимов, ярлыки и скрытие бокового меню, кнопки и жесты, кнопка Mute.</string>
     <string name="reset_all">Сбросить все настройки</string>
     <string name="reset_all_ask">Сбросить все настройки DrvMode F7?</string>
     <string name="reset_all_yes">Сбросить</string>
@@ -115,7 +139,12 @@
     <string name="about_text">Меню можно скрыть двумя способами: кнопкой слева вверху, рядом с меню, или автоматически – в приложениях, отмеченных ниже. В отмеченном приложении кнопка вернёт меню до выхода из него.\nСкрытое меню ненадолго появляется, если провести пальцем от края экрана.</string>
 
     <string name="buttons_title">Ярлыки бокового меню</string>
-    <string name="buttons_text">Нажмите на строку, чтобы назначить кнопке другое приложение. На меню будет значок приложения, а можно оставить заводской значок кнопки или выбрать любой значок бокового меню («Значок…»). «Удержание» – приложение, которое открывается, если подержать палец на кнопке; короткое нажатие при этом делает то же, что раньше. Область климата не меняется.</string>
+    <string name="buttons_text">Нажмите на ячейку, чтобы изменить её. Область климата не меняется.</string>
+    <string name="table_button">Кнопка</string>
+    <string name="table_app">Нажатие</string>
+    <string name="table_long">Удержание</string>
+    <string name="table_icon">Значок</string>
+    <string name="button_reset">Вернуть кнопку «%1$s» к заводской</string>
     <string name="menu_apps">Приложения</string>
     <string name="menu_car">Автомобиль</string>
     <string name="menu_phone">Телефон</string>
@@ -123,9 +152,8 @@
     <string name="menu_music">Музыка</string>
     <string name="menu_home">Домой</string>
     <string name="menu_factory">Заводское действие</string>
-    <string name="menu_reset">Вернуть к заводским настройкам</string>
+    <string name="menu_reset">Вернуть все кнопки к заводским</string>
     <string name="menu_factory_icon">Заводской значок</string>
-    <string name="menu_pick_icon">Значок…</string>
     <string name="icon_picker_title">Значок кнопки «%1$s»</string>
     <string name="icon_app">Значок приложения</string>
     <string name="icon_none">Значки бокового меню не найдены: SystemUI их не отдал.</string>

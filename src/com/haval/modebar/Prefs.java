@@ -65,6 +65,13 @@ final class Prefs {
     /** Packages in which the gesture handle is not there. */
     static final String GESTURES_HIDDEN_IN = "gestures_hidden_in";
 
+    /** Names of WheelAction for a long and a double press of the steering wheel's Mute button; absent means nothing. */
+    static final String WHEEL_HOLD = "wheel_hold";
+    static final String WHEEL_DOUBLE = "wheel_double";
+    /** Packages for WheelAction.APP. */
+    static final String WHEEL_HOLD_APP = "wheel_hold_app";
+    static final String WHEEL_DOUBLE_APP = "wheel_double_app";
+
     private Prefs() {}
 
     static SharedPreferences of(Context context) {
@@ -74,12 +81,19 @@ final class Prefs {
     static boolean flag(SharedPreferences prefs, String key) {
         boolean off = DARK_ICONS.equals(key) || MENU_BUTTON.equals(key)
                 || NAV_BUTTONS.equals(key) || GESTURES.equals(key)
-                || MODE_MEMORY.equals(key) || NAV_HIDE_FULLSCREEN.equals(key);
+                || MODE_MEMORY.equals(key) || NAV_HIDE_FULLSCREEN.equals(key)
+                // The slippery road modes come into the wheel button's round only when asked for.
+                || DriveMode.SNOW.wheelKey().equals(key) || DriveMode.SAND.wheelKey().equals(key)
+                || DriveMode.OFF_ROAD.wheelKey().equals(key);
         return prefs.getBoolean(key, !off);
     }
 
     static IconPack iconPack(SharedPreferences prefs) {
         return IconPack.byNumber(prefs.getString(ICON_PACK, null));
+    }
+
+    static WheelAction wheelAction(SharedPreferences prefs, String key) {
+        return WheelAction.byName(prefs.getString(key, null));
     }
 
     static Set<String> menuHiddenIn(SharedPreferences prefs) {

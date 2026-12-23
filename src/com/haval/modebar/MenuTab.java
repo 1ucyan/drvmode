@@ -76,31 +76,19 @@ final class MenuTab {
         factory = activity.findViewById(R.id.menu_factory);
         factory.setOnClickListener(view -> {
             for (MenuButton button : MenuButton.values()) {
-                prefs.edit().remove(button.longAppKey()).apply();
-                assign(button, null);
-                ((ToggleButton) buttonRows.get(button).findViewById(R.id.button_factory_icon))
-                        .setChecked(false);
-                prefs.edit().remove(button.iconKey()).apply();
-                showApp(button);
+                reset(button);
             }
         });
         ViewGroup rows = activity.findViewById(R.id.menu_buttons);
         for (MenuButton button : MenuButton.values()) {
             View row = activity.getLayoutInflater().inflate(R.layout.menu_button_row, rows, false);
-            row.setOnClickListener(view -> pickApp(button, false));
-            ToggleButton factoryIcon = row.findViewById(R.id.button_factory_icon);
-            factoryIcon.setChecked(Prefs.hasFactoryIcon(prefs, button));
-            factoryIcon.setOnCheckedChangeListener((view, on) -> {
-                SharedPreferences.Editor editor = prefs.edit().putBoolean(button.factoryIconKey(), on);
-                if (on) {
-                    editor.remove(button.iconKey());
-                }
-                editor.apply();
-                showApp(button);
-            });
-            row.findViewById(R.id.button_pick_icon).setOnClickListener(view -> pickIcon(button));
-            row.findViewById(R.id.button_long).setOnClickListener(view -> pickApp(button, true));
             ((TextView) row.findViewById(R.id.button_name)).setText(button.title);
+            row.findViewById(R.id.cell_app).setOnClickListener(view -> pickApp(button, false));
+            row.findViewById(R.id.cell_long).setOnClickListener(view -> pickApp(button, true));
+            row.findViewById(R.id.button_pick_icon).setOnClickListener(view -> pickIcon(button));
+            View reset = row.findViewById(R.id.button_reset);
+            reset.setContentDescription(activity.getString(R.string.button_reset, activity.getString(button.title)));
+            reset.setOnClickListener(view -> reset(button));
             rows.addView(row);
             buttonRows.put(button, row);
             showApp(button);
@@ -174,19 +162,43 @@ final class MenuTab {
         apps.setEnabled(!all);
     }
 
+    /** The button does and shows what the factory made it to. */
+    private void reset(MenuButton button) {
+        prefs.edit()
+                .remove(button.appKey())
+                .remove(button.longAppKey())
+                .remove(button.factoryIconKey())
+                .remove(button.iconKey())
+                .apply();
+        showApp(button);
+        updateFactory();
+    }
+
     private void showApp(MenuButton button) {
         View row = buttonRows.get(button);
         String app = Prefs.menuApp(prefs, button);
-        ((TextView) row.findViewById(R.id.button_app)).setText(
-                app == null ? activity.getString(R.string.menu_factory) : Apps.label(activity, app));
-        ((ImageView) row.findViewById(R.id.button_icon)).setImageDrawable(
-                app == null ? null : shownIcon(button, app));
-        row.findViewById(R.id.button_factory_icon).setVisibility(app == null ? View.GONE : View.VISIBLE);
-        row.findViewById(R.id.button_pick_icon).setVisibility(app == null ? View.GONE : View.VISIBLE);
         String held = Prefs.menuLongApp(prefs, button);
-        ((TextView) row.findViewById(R.id.button_long)).setText(held == null
-                ? activity.getString(R.string.menu_long_none)
-                : activity.getString(R.string.menu_long, Apps.label(activity, held)));
+        showCell(row, R.id.button_app_icon, R.id.button_app, app, R.string.menu_factory);
+        showCell(row, R.id.button_long_icon, R.id.button_long, held, R.string.menu_long_clear);
+        ((ImageView) row.findViewById(R.id.button_icon)).setImageDrawable(app == null
+                ? SystemIcons.get(activity, button.factoryIcon) : shownIcon(button, app));
+        // The factory drawing changes only together with the app.
+        View icon = row.findViewById(R.id.button_pick_icon);
+        icon.setEnabled(app != null);
+        icon.setContentDescription(activity.getString(R.string.icon_picker_title, activity.getString(button.title)));
+        row.findViewById(R.id.button_icon_more).setVisibility(app == null ? View.GONE : View.VISIBLE);
+        row.findViewById(R.id.button_reset).setVisibility(
+                app == null && held == null ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    private void showCell(View row, int iconId, int textId, String app, int none) {
+        Drawable picture = app == null ? null : Apps.icon(activity, app);
+        ImageView icon = row.findViewById(iconId);
+        icon.setImageDrawable(picture);
+        icon.setVisibility(picture == null ? View.GONE : View.VISIBLE);
+        TextView text = row.findViewById(textId);
+        text.setText(app == null ? activity.getString(none) : Apps.label(activity, app));
+        text.setTextColor(activity.getColor(app == null ? R.color.text_dim : R.color.text));
     }
 
     /** What the menu shows on the button: the factory drawing, a chosen one of the menu, or the app's. */
@@ -200,7 +212,7 @@ final class MenuTab {
         return drawing != null ? drawing : Apps.icon(activity, app);
     }
 
-    /** The app's own icon or any drawing of the side menu. */
+    /** The app's own icon, the factory one of the button or any drawing of the side menu. */
     private void pickIcon(MenuButton button) {
         float density = activity.getResources().getDisplayMetrics().density;
         GridLayout grid = new GridLayout(activity);
@@ -218,7 +230,12 @@ final class MenuTab {
         String current = Prefs.hasFactoryIcon(prefs, button) ? null : Prefs.menuIcon(prefs, button);
         grid.addView(iconChoice(Apps.icon(activity, app), activity.getString(R.string.icon_app),
                 current == null && !Prefs.hasFactoryIcon(prefs, button), () -> {
-                    chooseIcon(button, null);
+                    chooseIcon(button, false, null);
+                    dialog.dismiss();
+                }));
+        grid.addView(iconChoice(SystemIcons.get(activity, button.factoryIcon),
+                activity.getString(R.string.menu_factory_icon), Prefs.hasFactoryIcon(prefs, button), () -> {
+                    chooseIcon(button, true, null);
                     dialog.dismiss();
                 }));
         int found = 0;
@@ -231,7 +248,7 @@ final class MenuTab {
             found++;
             grid.addView(iconChoice(drawing, activity.getString(SystemIcons.TITLES[i]), name.equals(current),
                     () -> {
-                        chooseIcon(button, name);
+                        chooseIcon(button, false, name);
                         dialog.dismiss();
                     }));
         }
@@ -270,13 +287,13 @@ final class MenuTab {
         return choice;
     }
 
-    private void chooseIcon(MenuButton button, String name) {
-        SharedPreferences.Editor editor = prefs.edit();
+    /** The app's own icon when both are absent. */
+    private void chooseIcon(MenuButton button, boolean factoryIcon, String name) {
+        SharedPreferences.Editor editor = prefs.edit().putBoolean(button.factoryIconKey(), factoryIcon);
         if (name == null) {
             editor.remove(button.iconKey());
         } else {
-            editor.putString(button.iconKey(), name).putBoolean(button.factoryIconKey(), false);
-            ((ToggleButton) buttonRows.get(button).findViewById(R.id.button_factory_icon)).setChecked(false);
+            editor.putString(button.iconKey(), name);
         }
         editor.apply();
         showApp(button);
@@ -304,10 +321,6 @@ final class MenuTab {
             dialog.dismiss();
         });
         dialog.show();
-    }
-
-    private void assign(MenuButton button, String packageName) {
-        assign(button, packageName, false);
     }
 
     private void assign(MenuButton button, String packageName, boolean held) {
@@ -349,6 +362,26 @@ final class MenuTab {
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
         });
+    }
+
+    /** A list of apps to choose one from. */
+    static void pickOne(Activity activity, int title, Consumer<String> then) {
+        View view = activity.getLayoutInflater().inflate(R.layout.app_picker, null);
+        AppListAdapter choice = new AppListAdapter(activity, null);
+        ListView list = view.findViewById(R.id.picker_list);
+        list.setAdapter(choice);
+        onText(view.findViewById(R.id.picker_search), choice::setQuery);
+        load(activity, true, choice::setApps);
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(title)
+                .setView(view)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        list.setOnItemClickListener((parent, row, position, id) -> {
+            dialog.dismiss();
+            then.accept(choice.getItem(position).packageName);
+        });
+        dialog.show();
     }
 
     private static void load(Activity activity, boolean onlyWithScreen, Consumer<List<Apps.App>> then) {

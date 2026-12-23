@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Кнопка Mute": actions for a long and a double press of the steering wheel button. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout style="@style/Column">
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/wheel_title" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/wheel_text" />
+
+            <include
+                android:id="@+id/wheel_hold"
+                layout="@layout/wheel_row" />
+
+            <include
+                android:id="@+id/wheel_double"
+                layout="@layout/wheel_row" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wheel_modes_card"
+            style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/wheel_modes_title" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/wheel_modes_text" />
+
+            <GridLayout
+                android:id="@+id/wheel_modes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="3" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/wheel_check_title" />
+
+            <TextView
+                android:id="@+id/wheel_last"
+                style="@style/Hint" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

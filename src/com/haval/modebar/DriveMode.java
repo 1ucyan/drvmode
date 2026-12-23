@@ -22,6 +22,11 @@ enum DriveMode {
         return "show_" + code;
     }
 
+    /** Name of the setting that takes this mode into the round of the steering wheel button. */
+    String wheelKey() {
+        return "wheel_mode_" + code;
+    }
+
     /** Null for codes that have no button (the car also reports "404", "-1" and so on). */
     static DriveMode fromCode(String code) {
         for (DriveMode mode : values()) {

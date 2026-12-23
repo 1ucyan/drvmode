@@ -20,16 +20,48 @@
                 android:text="@string/buttons_text" />
 
             <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingEnd="54dp">
+
+                <TextView
+                    style="@style/TableHeading"
+                    android:layout_width="146dp"
+                    android:text="@string/table_button" />
+
+                <TextView
+                    style="@style/TableHeading"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/table_app" />
+
+                <TextView
+                    style="@style/TableHeading"
+                    android:layout_width="260dp"
+                    android:text="@string/table_long" />
+
+                <TextView
+                    style="@style/TableHeading"
+                    android:layout_width="78dp"
+                    android:text="@string/table_icon" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/menu_buttons"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:divider="@drawable/divider"
+                android:orientation="vertical"
+                android:showDividers="middle" />
 
             <Button
                 android:id="@+id/menu_factory"
                 style="@style/SmallButton"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/menu_reset"
                 android:textSize="16sp" />
         </LinearLayout>
