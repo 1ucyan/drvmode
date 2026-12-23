@@ -328,7 +328,7 @@ final class SideMenuButtons {
                 int padY = Math.max(0, (place.height() - size) / 2);
                 setPadding(padX, padY, padX, padY);
                 setScaleType(ScaleType.FIT_CENTER);
-                setForeground(ModeBarView.ripple(Color.WHITE, size));
+                setForeground(ButtonRow.ripple(Color.WHITE, size));
             }
             setImageDrawable(icon);
             invalidate();

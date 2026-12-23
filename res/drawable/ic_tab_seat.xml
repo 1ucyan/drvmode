@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Line icon in the style of the other tabs: a seat. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="38dp" android:height="38dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M6.2,3.6c1.4,-0.4 2.4,0.3 2.7,1.6L10.8,13.2H16c1.8,0 2.8,1 2.8,2.6v0.8H9.6c-1.2,0 -1.9,-0.6 -2.2,-1.7L4.9,5.6C4.7,4.6 5.2,3.9 6.2,3.6z" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M9.5,20.4h8" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

@@ -30,6 +30,9 @@ final class Prefs {
     /** Pixels; 0 means "as high as the status bar". */
     static final String HEIGHT = "height";
 
+    /** Before the names above, for the buttons of the seat memory. */
+    static final String SEAT_PREFIX = "seat_";
+
     /** The three navigation buttons on screen; off by default. */
     static final String NAV_BUTTONS = "nav_buttons";
     /** Number of the set of navigation buttons. */
@@ -65,7 +68,10 @@ final class Prefs {
     /** Packages in which the gesture handle is not there. */
     static final String GESTURES_HIDDEN_IN = "gestures_hidden_in";
 
-    /** Names of WheelAction for a long and a double press of the steering wheel's Mute button; absent means nothing. */
+    /**
+     * Names of WheelAction for a long and a double press of the steering wheel's Mute button; absent means
+     * nothing. Those of the other buttons are in WheelButton.
+     */
     static final String WHEEL_HOLD = "wheel_hold";
     static final String WHEEL_DOUBLE = "wheel_double";
     /** Packages for WheelAction.APP. */
@@ -83,16 +89,13 @@ final class Prefs {
 
     static boolean flag(SharedPreferences prefs, String key) {
         boolean off = DARK_ICONS.equals(key) || MENU_BUTTON.equals(key)
+                || (SEAT_PREFIX + VISIBLE).equals(key) || (SEAT_PREFIX + DARK_ICONS).equals(key)
                 || NAV_BUTTONS.equals(key) || GESTURES.equals(key)
                 || MODE_MEMORY.equals(key) || NAV_HIDE_FULLSCREEN.equals(key)
                 // The slippery road modes come into the wheel button's round only when asked for.
                 || DriveMode.SNOW.wheelKey().equals(key) || DriveMode.SAND.wheelKey().equals(key)
                 || DriveMode.OFF_ROAD.wheelKey().equals(key);
         return prefs.getBoolean(key, !off);
-    }
-
-    static IconPack iconPack(SharedPreferences prefs) {
-        return IconPack.byNumber(prefs.getString(ICON_PACK, null));
     }
 
     static WheelAction wheelAction(SharedPreferences prefs, String key) {
@@ -142,8 +145,10 @@ final class Prefs {
     private static int defaultNumber(String key) {
         switch (key) {
             case BUTTON_WIDTH:
+            case SEAT_PREFIX + BUTTON_WIDTH:
                 return 87;
             case ICON_SIZE:
+            case SEAT_PREFIX + ICON_SIZE:
                 return 50;
             case NAV_SIZE:
             case NAV_OPACITY:

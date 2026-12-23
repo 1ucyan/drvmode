@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Mute key. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="120dp" android:height="72dp" android:viewportWidth="120" android:viewportHeight="72">
+    <path android:pathData="M20 6H100Q114 6 114 20V52Q114 66 100 66H20Q6 66 6 52V20Q6 6 20 6Z" android:strokeWidth="2.4" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="6" android:endX="0" android:endY="66">
+                <item android:offset="0" android:color="#FF3A3F47" />
+                <item android:offset="0.25" android:color="#FF25292F" />
+                <item android:offset="1" android:color="#FF121518" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="0" android:startY="6" android:endX="0" android:endY="66">
+                <item android:offset="0" android:color="#FFC9D2DC" />
+                <item android:offset="0.4" android:color="#FF6C7682" />
+                <item android:offset="1" android:color="#FF39414B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M42 30H49L59 21.5V50.5L49 42H42ZM69 30L81 42M81 30L69 42" android:strokeColor="#FFF2F5F8" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

@@ -34,7 +34,7 @@ public class NavTest {
         touch(b, MotionEvent.ACTION_DOWN, 45, 27); touch(b, MotionEvent.ACTION_MOVE, 45 - 3000, 27 + 3000); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600)); assertFalse("moved before the long press", b.isDragging()); touch(b, MotionEvent.ACTION_UP, 45 - 3000, 27 + 3000);
         touch(b, MotionEvent.ACTION_DOWN, 45, 27); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600)); touch(b, MotionEvent.ACTION_MOVE, 45 - 3000, 27 + 3000); touch(b, MotionEvent.ACTION_UP, 45 - 3000, 27 + 3000); t.settle();
         assertEquals("kept on screen", "8 1018", ModeBarTest.x(lp(b)) + " " + lp(b).y); assertEquals("0 1000", Prefs.number(p(), Prefs.NAV_X) + " " + Prefs.number(p(), Prefs.NAV_Y)); assertTrue(actions().isEmpty());
-        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 3); touch(b, MotionEvent.ACTION_DOWN, 45, 27); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600)); touch(b, MotionEvent.ACTION_MOVE, 45 + 877, 27 - 505); touch(b, MotionEvent.ACTION_UP, 45 + 877, 27 - 505); t.settle();
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 4); touch(b, MotionEvent.ACTION_DOWN, 45, 27); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600)); touch(b, MotionEvent.ACTION_MOVE, 45 + 877, 27 - 505); touch(b, MotionEvent.ACTION_UP, 45 + 877, 27 - 505); t.settle();
         assertEquals("open settings follow", "50%", ((TextView) a.findViewById(R.id.slider_nav_x).findViewById(R.id.slider_value)).getText().toString()); assertEquals("50%", ((TextView) a.findViewById(R.id.slider_nav_y).findViewById(R.id.slider_value)).getText().toString());
     }
     @Test public void gestureHandle() {
@@ -48,7 +48,7 @@ public class NavTest {
         p().edit().putBoolean(Prefs.GESTURE_VISIBLE, false).apply(); t.settle(); bm.eraseColor(0); g.draw(new android.graphics.Canvas(bm)); assertEquals("invisible but there", 0, android.graphics.Color.alpha(bm.getPixel(180, 30))); assertSame(g, nav().strip());
     }
     @Test public void navTabSettings() {
-        t.start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 3); assertEquals(View.VISIBLE, a.findViewById(R.id.page_nav).getVisibility());
+        t.start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 4); assertEquals(View.VISIBLE, a.findViewById(R.id.page_nav).getVisibility());
         Switch sw = a.findViewById(R.id.switch_nav_buttons); assertFalse(sw.isChecked()); sw.performClick(); t.settle(); assertNotNull(nav().bar()); assertFalse(((Switch) a.findViewById(R.id.switch_gestures)).isChecked()); assertTrue(((Switch) a.findViewById(R.id.switch_gesture_visible)).isChecked());
         LinearLayout designs = a.findViewById(R.id.nav_designs); assertEquals(5, designs.getChildCount()); for (int i = 0; i < 5; i++) assertEquals(i == 4, designs.getChildAt(i).isSelected()); designs.getChildAt(1).performClick(); assertEquals("02", p().getString(Prefs.NAV_DESIGN, null)); assertTrue(designs.getChildAt(1).isSelected());
         LinearLayout rows = a.findViewById(R.id.nav_items); assertEquals(2, rows.getChildCount()); assertEquals("Назад", ((CheckBox) rows.getChildAt(0).findViewById(R.id.nav_item_shown)).getText().toString()); assertFalse(rows.getChildAt(0).findViewById(R.id.nav_item_up).isEnabled());
@@ -61,7 +61,7 @@ public class NavTest {
     static GridLayout icons(View pick) { pick.performClick(); android.app.AlertDialog d = (android.app.AlertDialog) ShadowDialog.getLatestDialog(); return (GridLayout) ((ScrollView) ((ViewGroup) d.findViewById(android.R.id.custom)).getChildAt(0)).getChildAt(0); }
     @Test public void shortcutIconsFromSystemUi() {
         Set<String> asked = new HashSet<>(); SystemIcons.source = file -> { asked.add(file); return file.startsWith("ic_dock_360") ? null : new android.graphics.drawable.ColorDrawable(file.endsWith("_pressed") ? 0xFF112233 : 0xFF445566); };
-        ModeBarTest.apps(); t.start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 1); ViewGroup rows = a.findViewById(R.id.menu_buttons);
+        ModeBarTest.apps(); t.start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 2); ViewGroup rows = a.findViewById(R.id.menu_buttons);
         assertFalse(rows.getChildAt(3).findViewById(R.id.button_pick_icon).isEnabled()); p().edit().putString(MenuButton.NAVIGATION.appKey(), "ru.maps").apply(); a.finish(); a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); rows = a.findViewById(R.id.menu_buttons);
         View pick = rows.getChildAt(3).findViewById(R.id.button_pick_icon); assertTrue(pick.isEnabled());
         pick.performClick(); android.app.AlertDialog d = (android.app.AlertDialog) ShadowDialog.getLatestDialog(); GridLayout grid = (GridLayout) ((ScrollView) ((ViewGroup) d.findViewById(android.R.id.custom)).getChildAt(0)).getChildAt(0);

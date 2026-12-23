@@ -113,6 +113,11 @@
                 layout="@layout/mode_tab" />
 
             <include
+                android:id="@+id/page_seats"
+                layout="@layout/seat_tab"
+                android:visibility="gone" />
+
+            <include
                 android:id="@+id/page_shortcuts"
                 layout="@layout/shortcuts_tab"
                 android:visibility="gone" />

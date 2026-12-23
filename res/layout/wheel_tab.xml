@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Кнопка Mute": actions for a long and a double press of the steering wheel button. -->
+<!-- "Кнопки руля": actions for a long press of four steering wheel buttons and for a double press of Mute. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -8,13 +8,35 @@
 
         <LinearLayout style="@style/Card">
 
-            <TextView
-                style="@style/CardTitle"
-                android:text="@string/wheel_title" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="6dp">
 
-            <TextView
-                style="@style/Hint"
-                android:text="@string/wheel_text" />
+                <ImageView
+                    android:layout_width="110dp"
+                    android:layout_height="66dp"
+                    android:layout_marginEnd="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/key_mute" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/CardTitle"
+                        android:text="@string/wheel_mute" />
+
+                    <TextView
+                        style="@style/Hint"
+                        android:text="@string/wheel_text" />
+                </LinearLayout>
+            </LinearLayout>
 
             <include
                 android:id="@+id/wheel_hold"
@@ -23,6 +45,29 @@
             <include
                 android:id="@+id/wheel_double"
                 layout="@layout/wheel_row" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/wheel_others_title" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/wheel_others_text" />
+
+            <include
+                android:id="@+id/wheel_lim"
+                layout="@layout/wheel_key" />
+
+            <include
+                android:id="@+id/wheel_distance"
+                layout="@layout/wheel_key" />
+
+            <include
+                android:id="@+id/wheel_star"
+                layout="@layout/wheel_key" />
         </LinearLayout>
 
         <LinearLayout

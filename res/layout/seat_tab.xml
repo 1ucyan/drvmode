@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Режимы кресла": the buttons of the car's seat memory; the same settings as in mode_tab. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/seat_content"
+            style="@style/Column">
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/seat_visible"
+                    style="@style/Row"
+                    android:text="@string/seat_visible" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/seat_text" />
+
+                <TextView
+                    android:id="@+id/seat_state"
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:textColor="@color/accent" />
+
+                <GridLayout
+                    android:id="@+id/seat_slots"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="3" />
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/packs_title"
+                    android:textSize="17sp" />
+
+                <LinearLayout
+                    android:id="@+id/seat_packs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <include
+                    android:id="@+id/seat_slider_position"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/seat_slider_gap"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/seat_slider_width"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/seat_slider_icon"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/seat_slider_height"
+                    layout="@layout/slider" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/seat_as_modes"
+                        style="@style/SmallButton"
+                        android:text="@string/seat_as_modes" />
+
+                    <Button
+                        android:id="@+id/seat_reset"
+                        style="@style/SmallButton"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/reset" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/seat_switch_fullscreen"
+                    style="@style/Row"
+                    android:text="@string/switch_fullscreen" />
+
+                <Switch
+                    android:id="@+id/seat_switch_camera"
+                    style="@style/Row"
+                    android:text="@string/switch_camera" />
+
+                <Switch
+                    android:id="@+id/seat_switch_dark"
+                    style="@style/Row"
+                    android:text="@string/switch_dark" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

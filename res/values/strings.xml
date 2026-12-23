@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DrvMode F7</string>
-    <string name="service_description">Показывает на верхней панели кнопки режимов вождения и кнопку, которая скрывает боковое меню, а по желанию – кнопки «Назад», «Домой» и полоску жестов. Следит, какое приложение открыто и где стоят кнопки бокового меню. Содержимое приложений не читает.</string>
+    <string name="service_description">Показывает на верхней панели кнопки режимов вождения и памяти кресла, кнопку, которая скрывает боковое меню, а по желанию – кнопки «Назад», «Домой» и полоску жестов. Следит, какое приложение открыто и где стоят кнопки бокового меню. Содержимое приложений не читает.</string>
 
     <string name="mode_normal">Обычный</string>
     <string name="mode_sport">Спорт</string>
@@ -57,14 +57,20 @@
     <string name="group_screen">Экран</string>
     <string name="group_wheel">Руль</string>
     <string name="tab_modes">Режимы вождения</string>
+    <string name="tab_seats">Режимы кресла</string>
     <string name="tab_shortcuts">Ярлыки меню</string>
     <string name="tab_dock">Скрытие меню</string>
     <string name="tab_nav">Кнопки и жесты</string>
-    <string name="tab_wheel">Кнопка Mute</string>
+    <string name="tab_wheel">Кнопки руля</string>
     <string name="tab_app">Приложение</string>
 
-    <string name="wheel_title">Кнопка Mute на руле</string>
-    <string name="wheel_text">Короткое нажатие по-прежнему выключает и включает звук: это делает сама машина. Длительному и двойному нажатию можно назначить свои действия. Двойное нажатие быстро выключает и снова включает звук.</string>
+    <string name="wheel_text">Короткое нажатие, как обычно, выключает и включает звук. Если двойному нажатию назначено действие, звук при нём не прерывается, а одиночное нажатие срабатывает через полсекунды.</string>
+    <string name="wheel_mute">Mute</string>
+    <string name="wheel_lim">LIM</string>
+    <string name="wheel_distance">Дистанция до машины впереди</string>
+    <string name="wheel_star">Звёздочка</string>
+    <string name="wheel_others_title">Другие кнопки, длительное нажатие (1 с)</string>
+    <string name="wheel_others_text">Короткое нажатие этих кнопок остаётся за машиной. При удержании звёздочки машина сама открывает окно её настройки: если звёздочке назначено действие, приложение закроет это окно.</string>
     <string name="wheel_hold">Длительное нажатие (1 с)</string>
     <string name="wheel_double">Двойное нажатие</string>
     <string name="wheel_none">Ничего</string>
@@ -80,12 +86,26 @@
     <string name="wheel_modes_title">Какие режимы переключать</string>
     <string name="wheel_modes_text">Режимы включаются по кругу, начиная со следующего за текущим.</string>
     <string name="wheel_mode_toast">Режим: %1$s</string>
-    <string name="wheel_no_modes">Для кнопки Mute не отмечен ни один режим</string>
+    <string name="wheel_no_modes">Для кнопок руля не отмечен ни один режим</string>
     <string name="wheel_no_climate">Климат не открылся</string>
     <string name="wheel_check_title">Проверка</string>
-    <string name="wheel_last">Последнее нажатие Mute: %1$s</string>
-    <string name="wheel_never">Нажмите Mute на руле: здесь появится время нажатия.</string>
+    <string name="wheel_last">Последнее нажатие: %1$s, %2$s</string>
+    <string name="wheel_never">Нажмите любую из этих кнопок на руле: здесь появится её название и время.</string>
     <string name="wheel_no_service">Служба кнопок не запущена, нажатия не видны.</string>
+
+    <string name="seat_visible">Показывать кнопки кресла на верхней панели</string>
+    <string name="seat_text">Кнопка ставит кресло водителя в положение, сохранённое в памяти машины. Сохраняют положения, как и раньше, в настройках машины. Кнопки работают только в P на стоящей машине. Отметьте положения, которые у вас сохранены.</string>
+    <string name="seat_one">Положение 1</string>
+    <string name="seat_two">Положение 2</string>
+    <string name="seat_three">Положение 3</string>
+    <string name="seat_as_modes">Как режимы вождения</string>
+    <string name="seat_as_modes_done">Вид кнопок взят из «Режимов вождения», положение осталось прежним</string>
+    <string name="seat_toast">Кресло: %1$s</string>
+    <string name="seat_not_parked">Кресло двигается только в P на стоящей машине</string>
+    <string name="seat_no_answer">Кресло не ответило. Проверьте в настройках машины, сохранено ли «%1$s».</string>
+    <string name="seat_state_ready">Сейчас включена P, кнопки работают</string>
+    <string name="seat_state_gear">Сейчас не P, кнопки не работают</string>
+    <string name="seat_state_unknown">Передача не известна, кнопки не работают</string>
 
     <string name="switch_memory">Сохранять режим вождения</string>
     <string name="memory_text">После запуска двигателя включается режим, выбранный в прошлой поездке. Если у машины есть своя такая настройка, переключатель включает её. Если нет, режим возвращает приложение через несколько секунд после включения зажигания.</string>
@@ -138,7 +158,7 @@
     <string name="settings_bad_file">Файл не прочитан: %1$s</string>
     <string name="storage_denied">Нет доступа к папке «Загрузки»</string>
     <string name="reset_all_title">Сброс</string>
-    <string name="reset_all_text">Возвращает всё как после установки: кнопки режимов, ярлыки и скрытие бокового меню, кнопки и жесты, кнопка Mute.</string>
+    <string name="reset_all_text">Возвращает всё как после установки: кнопки режимов, ярлыки и скрытие бокового меню, кнопки и жесты, кнопки кресла и руля.</string>
     <string name="reset_all">Сбросить все настройки</string>
     <string name="reset_all_ask">Сбросить все настройки DrvMode F7?</string>
     <string name="reset_all_yes">Сбросить</string>
@@ -209,6 +229,7 @@
     <string name="pack_outline">Контур</string>
     <string name="pack_silhouette">Силуэты</string>
     <string name="pack_letters">Буквы N S E</string>
+    <string name="pack_digits">Цифры 1 2 3</string>
     <string name="pack_hexagons">Шестигранники</string>
     <string name="pack_strokes">Крупные штрихи</string>
 

@@ -1,6 +1,6 @@
 package com.haval.modebar;
 
-/** What a long or a double press of the steering wheel's Mute button can do besides the car's own muting. */
+/** What a long or a double press of a steering wheel button can do besides the car's own work. */
 enum WheelAction {
     NONE(R.string.wheel_none),
     CLIMATE(R.string.wheel_climate),

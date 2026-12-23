@@ -21,8 +21,8 @@ public class WheelTest {
 
     @Test public void onlyALongPressActs() throws Exception {
         t.car.cache.put(KEY, "[1006,0]"); set(WheelAction.NEXT_MODE);
-        t.start(); main(3000); assertTrue("an old press read at the start is not a press", t.car.sets.isEmpty()); assertEquals(0, t.s.lastWheelPress()); t.car.cache.put(KEY, "[1006,1]");
-        click(); click(); click(); main(2000); assertTrue("short presses are the car's", t.car.sets.isEmpty()); assertTrue(t.s.lastWheelPress() > 0);
+        t.start(); main(3000); assertTrue("an old press read at the start is not a press", t.car.sets.isEmpty()); assertEquals(0, t.s.lastWheelPress(WheelButton.MUTE)); t.car.cache.put(KEY, "[1006,1]");
+        click(); click(); click(); main(2000); assertTrue("short presses are the car's", t.car.sets.isEmpty()); assertTrue(t.s.lastWheelPress(WheelButton.MUTE) > 0);
         key(0); main(900); assertTrue(t.car.sets.isEmpty()); main(150); assertEquals(Arrays.asList(ModeBarTest.DM + "=1"), t.car.sets); main(3000); key(2); key(3); assertEquals("once a press", 1, t.car.sets.size());
         key(0); main(500); key(2); assertEquals(1, t.car.sets.size()); main(600); assertEquals("the car's own long press does not stop ours", 2, t.car.sets.size()); key(3);
         key(0); main(500); key(4); main(2000); assertEquals("cancelled", 2, t.car.sets.size());
@@ -43,7 +43,7 @@ public class WheelTest {
         hold(); assertEquals("Режим: Спорт", ShadowToast.getTextOfLatestToast()); assertEquals("SPORT", t.active()); hold(); hold(); assertEquals(Arrays.asList(dm + 1, dm + 2, dm + 0), t.car.sets);
         t.car.push(ModeBarTest.DM, "4"); t.settle(); hold(); assertEquals("from a mode outside the round", dm + 0, t.car.sets.get(3));
         for (DriveMode m : DriveMode.values()) p().edit().putBoolean(m.wheelKey(), m == DriveMode.SAND).apply(); hold(); assertEquals(dm + 4, t.car.sets.get(4)); hold(); assertEquals("already there", 5, t.car.sets.size());
-        p().edit().putBoolean(DriveMode.SAND.wheelKey(), false).apply(); hold(); assertEquals(5, t.car.sets.size()); assertEquals("Для кнопки Mute не отмечен ни один режим", ShadowToast.getTextOfLatestToast());
+        p().edit().putBoolean(DriveMode.SAND.wheelKey(), false).apply(); hold(); assertEquals(5, t.car.sets.size()); assertEquals("Для кнопок руля не отмечен ни один режим", ShadowToast.getTextOfLatestToast());
     }
     @Test public void climateAndOtherActions() throws Exception {
         ModeBarTest.apps(); set(WheelAction.CLIMATE); t.start(); hold();
@@ -55,7 +55,7 @@ public class WheelTest {
         p().edit().putString(Prefs.WHEEL_HOLD, "FROM_THE_FUTURE").apply(); hold();
     }
     @Test public void settingsPage() throws Exception {
-        ModeBarTest.apps(); t.start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 4); assertEquals(View.VISIBLE, a.findViewById(R.id.page_wheel).getVisibility()); View card = a.findViewById(R.id.wheel_modes_card), row = a.findViewById(R.id.wheel_hold); TextView act = row.findViewById(R.id.wheel_row_action); assertEquals(View.GONE, card.getVisibility()); assertEquals("Ничего", act.getText().toString());
+        ModeBarTest.apps(); t.start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); ModeBarTest.tab(a, 5); assertEquals(View.VISIBLE, a.findViewById(R.id.page_wheel).getVisibility()); View card = a.findViewById(R.id.wheel_modes_card), row = a.findViewById(R.id.wheel_hold); TextView act = row.findViewById(R.id.wheel_row_action); assertEquals(View.GONE, card.getVisibility()); assertEquals("Ничего", act.getText().toString());
         pick(row, WheelAction.NEXT_MODE); assertEquals("Следующий режим вождения", act.getText().toString()); assertEquals(View.VISIBLE, card.getVisibility()); assertEquals(WheelAction.NEXT_MODE, Prefs.wheelAction(p(), Prefs.WHEEL_HOLD));
         GridLayout g = a.findViewById(R.id.wheel_modes); for (int i = 0; i < 6; i++) assertEquals(i < 3, ((CheckBox) g.getChildAt(i)).isChecked()); g.getChildAt(3).performClick(); assertTrue(Prefs.flag(p(), DriveMode.SNOW.wheelKey())); assertTrue("the button on the bar stays", Prefs.flag(p(), DriveMode.SNOW.shownKey()));
         pick(row, WheelAction.APP); assertEquals("not before an app is chosen", WheelAction.NEXT_MODE, Prefs.wheelAction(p(), Prefs.WHEEL_HOLD));
@@ -63,7 +63,7 @@ public class WheelTest {
         assertEquals("Открыть «Seena»", act.getText().toString()); assertEquals("com.seena.app", p().getString(Prefs.WHEEL_HOLD_APP, null));
         String json = SettingsFile.toJson(a, p()); p().edit().clear().apply(); SettingsFile.fromJson(p(), json); assertEquals(WheelAction.APP, Prefs.wheelAction(p(), Prefs.WHEEL_HOLD));
         View two = a.findViewById(R.id.wheel_double); pick(row, WheelAction.CLIMATE); assertEquals(View.GONE, card.getVisibility()); pick(two, WheelAction.NEXT_MODE); assertEquals(View.VISIBLE, card.getVisibility()); assertEquals("each has its own", WheelAction.CLIMATE, Prefs.wheelAction(p(), Prefs.WHEEL_HOLD));
-        TextView last = a.findViewById(R.id.wheel_last); assertTrue(last.getText().toString().startsWith("Нажмите Mute")); click(); main(1100); assertTrue(last.getText().toString(), last.getText().toString().startsWith("Последнее нажатие Mute: "));
+        TextView last = a.findViewById(R.id.wheel_last); assertTrue(last.getText().toString().startsWith("Нажмите любую")); click(); main(1100); assertTrue(last.getText().toString(), last.getText().toString().startsWith("Последнее нажатие: Mute, "));
     }
     static void pick(View row, WheelAction a) { row.performClick(); android.app.AlertDialog d = (android.app.AlertDialog) ShadowDialog.getLatestDialog(); d.getListView().performItemClick(null, a.ordinal(), a.ordinal()); ModeBarTest.shadowOf(Looper.getMainLooper()).idle(); }
 }

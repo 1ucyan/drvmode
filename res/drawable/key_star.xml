@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The star in a frame: a slanting key. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="120dp" android:height="72dp" android:viewportWidth="120" android:viewportHeight="72">
+    <path android:pathData="M32 6H106Q115 6 112.6 14L99 60Q97.2 66 91 66H14Q5 66 8.4 58L25 11Q27 6 32 6Z" android:strokeWidth="2.4" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="6" android:endX="0" android:endY="66">
+                <item android:offset="0" android:color="#FF3A3F47" />
+                <item android:offset="0.25" android:color="#FF25292F" />
+                <item android:offset="1" android:color="#FF121518" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="0" android:startY="6" android:endX="0" android:endY="66">
+                <item android:offset="0" android:color="#FFC9D2DC" />
+                <item android:offset="0.4" android:color="#FF6C7682" />
+                <item android:offset="1" android:color="#FF39414B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M46 28V25Q46 20 51 20H55M65 20H69Q74 20 74 25V28M74 44V47Q74 52 69 52H65M55 52H51Q46 52 46 47V44" android:strokeColor="#FFF2F5F8" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M60 27.5V44.5M52.6 31.8L67.4 40.2M67.4 31.8L52.6 40.2" android:strokeColor="#FFF2F5F8" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

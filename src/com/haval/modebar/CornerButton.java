@@ -47,7 +47,7 @@ final class CornerButton {
         button.setPadding(padX, padY, padX, padY);
         if (!(button.getTag() instanceof String) || !button.getTag().equals(color + "/" + height)) {
             button.setTag(color + "/" + height);
-            button.setBackground(ModeBarView.ripple(color, height));
+            button.setBackground(ButtonRow.ripple(color, height));
         }
         params.x = ModeBarService.fromRight(ModeBarService.DOCK_WIDTH, WIDTH, frameRight);
         params.height = height;

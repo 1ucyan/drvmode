@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The LIM key: round on the left, as on the wheel. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="120dp" android:height="72dp" android:viewportWidth="120" android:viewportHeight="72">
+    <path android:pathData="M30 6H108Q114 6 114 12V60Q114 66 108 66H30C14 66 6 54 6 36C6 18 14 6 30 6Z" android:strokeWidth="2.4" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="6" android:endX="0" android:endY="66">
+                <item android:offset="0" android:color="#FF3A3F47" />
+                <item android:offset="0.25" android:color="#FF25292F" />
+                <item android:offset="1" android:color="#FF121518" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="0" android:startY="6" android:endX="0" android:endY="66">
+                <item android:offset="0" android:color="#FFC9D2DC" />
+                <item android:offset="0.4" android:color="#FF6C7682" />
+                <item android:offset="1" android:color="#FF39414B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M41 26V46H52M61 26V46M70 46V26L78.5 38L87 26V46" android:strokeColor="#FFF2F5F8" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

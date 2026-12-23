@@ -7,8 +7,8 @@ import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; i
 @RunWith(RobolectricTestRunner.class) @Config(sdk = 28, qualifiers = "ru-w1920dp-h1080dp-land-mdpi", shadows = ModeBarTest.Services.class) @GraphicsMode(GraphicsMode.Mode.LEGACY)
 public class ModeBarTest {
     @Implements(value = ServiceManager.class, isInAndroidSdk = false) public static class Services extends ShadowServiceManager {
-        static IBinder adapter;
-        @Implementation protected static IBinder getService(String n) { return n.equals("gwm_adapter") ? adapter : ShadowServiceManager.getService(n); }
+        static IBinder adapter, hardkey;
+        @Implementation protected static IBinder getService(String n) { return n.equals("gwm_adapter") ? adapter : n.equals("hardkey_service") ? hardkey : ShadowServiceManager.getService(n); }
     }
     static { Thread.setDefaultUncaughtExceptionHandler((th, e) -> { e.printStackTrace(); Runtime.getRuntime().halt(3); }); }
     static final String DM = "car.drive_setting.drive_mode", CAM = "sys.avm.preview_status";
@@ -23,13 +23,13 @@ public class ModeBarTest {
     LinearLayout bar() { return (LinearLayout) get(get(s, "modes"), "bar"); }
     /** A window's left edge on the 1920 px screen, whichever edge it counts from. */
     static int x(WindowManager.LayoutParams p) { return (p.gravity & Gravity.RIGHT) == Gravity.RIGHT ? 1920 - p.x - p.width : p.x; }
-    WindowManager.LayoutParams lp() { return (WindowManager.LayoutParams) get(get(s, "modes"), "barParams"); }
+    WindowManager.LayoutParams lp() { return (WindowManager.LayoutParams) get(get(get(s, "modes"), "window"), "params"); }
     String active() { StringBuilder b = new StringBuilder(); for (int i = 0; i < 6; i++) { ImageView v = (ImageView) bar().getChildAt(i); assertEquals(v.isSelected(), v.getImageAlpha() == 255); if (v.isSelected()) b.append(M[i]); } return b.toString(); }
     void inset(int top) throws Exception { Method m = ModeBarService.class.getDeclaredMethod("onPanelInset", int.class); m.setAccessible(true); m.invoke(s, top); }
     void start() { ctl = Robolectric.buildService(ModeBarService.class).create(); s = ctl.get(); s.onServiceConnected(); settle(); }
     void tap(int i) { assertTrue(bar().getChildAt(i).performClick()); }
 
-    @Before public void up() { Updater.replace(new Updater(RuntimeEnvironment.getApplication(), "http://127.0.0.1:1/")); car = new FakeAdapter(); car.cache.put(DM, "0"); car.cache.put(CAM, "0"); Services.adapter = car; Prefs.of(RuntimeEnvironment.getApplication()).edit().putBoolean(Prefs.MENU_BUTTON, true).apply(); }
+    @Before public void up() { Updater.replace(new Updater(RuntimeEnvironment.getApplication(), "http://127.0.0.1:1/")); car = new FakeAdapter(); car.cache.put(DM, "0"); car.cache.put(CAM, "0"); Services.adapter = car; Services.hardkey = null; Prefs.of(RuntimeEnvironment.getApplication()).edit().putBoolean(Prefs.MENU_BUTTON, true).apply(); }
     @After public void down() { if (ctl != null) { ctl.destroy(); assertNull(ModeBarService.running()); } }
 
     @Test public void windowAndInitialMode() {
@@ -69,7 +69,7 @@ public class ModeBarTest {
         Services.adapter = car; pass(3000); assertTrue(s.isLinked()); assertEquals("NORMAL", active());
         FakeAdapter next = new FakeAdapter(); next.cache.put(DM, "2"); IBinder.DeathRecipient d = car.death; Services.adapter = null; d.binderDied(); settle(); assertFalse(s.isLinked()); assertEquals("", active());
         pass(3000); Services.adapter = next; pass(3000); assertTrue(s.isLinked()); assertEquals("ECO", active()); next.push(DM, "4"); settle(); assertEquals("SAND", active());
-        assertEquals("mode and camera, then power, both memory names and the wheel one by one", 5, next.listeners.size()); s.onDestroy(); HandlerThread t = (HandlerThread) get(get(s, "vehicle"), "thread"); t.join(3000); assertEquals(0, next.listeners.size()); ctl = null;
+        assertEquals("mode and camera, then power, both memory names, the wheel, the gear, the seat and the sound one by one", 8, next.listeners.size()); s.onDestroy(); HandlerThread t = (HandlerThread) get(get(s, "vehicle"), "thread"); t.join(3000); assertEquals(0, next.listeners.size()); ctl = null;
     }
     @Test public void hidesWithCameraPanelAndSwitch() throws Exception {
         start(); SharedPreferences p = Prefs.of(s);
@@ -89,7 +89,7 @@ public class ModeBarTest {
         for (int i : new int[] {0, 1, 3, 5}) g.getChildAt(i).performClick(); settle(); assertEquals(View.GONE, bar().getVisibility());
         g.getChildAt(3).performClick(); settle(); assertEquals(View.VISIBLE, bar().getVisibility()); assertEquals(one, lp().width); a.finish();
         MainActivity again = Robolectric.buildActivity(MainActivity.class).setup().get(); GridLayout g2 = again.findViewById(R.id.modes); for (int i = 0; i < 6; i++) assertEquals(i == 3, ((CheckBox) g2.getChildAt(i)).isChecked());
-        assertEquals("версия 2.6", ((TextView) again.findViewById(R.id.version)).getText().toString()); assertEquals("DrvMode F7", again.getPackageManager().getApplicationLabel(again.getApplicationInfo()));
+        assertEquals("версия 2.7", ((TextView) again.findViewById(R.id.version)).getText().toString()); assertEquals("DrvMode F7", again.getPackageManager().getApplicationLabel(again.getApplicationInfo()));
     }
     static void lay(View v, int w, int h) { v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); v.layout(0, 0, w, h); }
     @Test public void gapStandsOnlyBetweenShownButtons() throws Exception {
@@ -104,20 +104,20 @@ public class ModeBarTest {
     }
     @Test public void settingsAreCentredAndFitTheWindow() throws Exception {
         for (boolean on : new boolean[] {false, true}) { if (on) { allow(); start(); } MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0); lay(root, 1792, 1020);
-            View tabs = a.findViewById(R.id.tabs), column = ((ViewGroup) root).getChildAt(1); assertEquals("tabs next to the sections", tabs.getRight() + 20, column.getLeft()); assertEquals("both in the middle", 1792, tabs.getLeft() + column.getRight(), 1); assertEquals(860, column.getWidth()); System.out.println("modes scroll " + a.findViewById(R.id.page_modes).canScrollVertically(1)); tab(a, 2); lay(root, 1792, 1020); View page = a.findViewById(R.id.page_dock); assertEquals(860, page.getLeft() + page.getRight(), 1); assertEquals(860, page.getWidth());
-            for (int p = 0; p < 6; p++) { tab(a, p); lay(root, 1792, 1020); int[] ids = {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_wheel, R.id.page_app}; for (int q = 0; q < 6; q++) assertEquals(p == q ? View.VISIBLE : View.GONE, a.findViewById(ids[q]).getVisibility()); } System.out.println("list " + a.findViewById(R.id.apps_list).getWidth() + "x" + a.findViewById(R.id.apps_list).getHeight()); a.finish(); }
+            View tabs = a.findViewById(R.id.tabs), column = ((ViewGroup) root).getChildAt(1); assertEquals("tabs next to the sections", tabs.getRight() + 20, column.getLeft()); assertEquals("both in the middle", 1792, tabs.getLeft() + column.getRight(), 1); assertEquals(860, column.getWidth()); System.out.println("modes scroll " + a.findViewById(R.id.page_modes).canScrollVertically(1)); tab(a, 3); lay(root, 1792, 1020); View page = a.findViewById(R.id.page_dock); assertEquals(860, page.getLeft() + page.getRight(), 1); assertEquals(860, page.getWidth());
+            for (int p = 0; p < 7; p++) { tab(a, p); lay(root, 1792, 1020); int[] ids = {R.id.page_modes, R.id.page_seats, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_wheel, R.id.page_app}; for (int q = 0; q < 7; q++) assertEquals(p == q ? View.VISIBLE : View.GONE, a.findViewById(ids[q]).getVisibility()); } System.out.println("list " + a.findViewById(R.id.apps_list).getWidth() + "x" + a.findViewById(R.id.apps_list).getHeight()); a.finish(); }
     }
     @Test public void menuRowsOpenTheirSections() throws Exception {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0); lay(root, 1792, 1020); ViewGroup tabs = a.findViewById(R.id.tabs);
-        int[] names = {R.string.tab_modes, R.string.tab_shortcuts, R.string.tab_dock, R.string.tab_nav, R.string.tab_wheel, R.string.tab_app}, pages = {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_wheel, R.id.page_app};
-        for (int i = 5; i >= 0; i--) { View row = null; for (int k = 0; k < tabs.getChildCount(); k++) if (a.getString(names[i]).contentEquals(String.valueOf(tabs.getChildAt(k).getContentDescription()))) row = tabs.getChildAt(k);
+        int[] names = {R.string.tab_modes, R.string.tab_seats, R.string.tab_shortcuts, R.string.tab_dock, R.string.tab_nav, R.string.tab_wheel, R.string.tab_app}, pages = {R.id.page_modes, R.id.page_seats, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_wheel, R.id.page_app};
+        for (int i = 6; i >= 0; i--) { View row = null; for (int k = 0; k < tabs.getChildCount(); k++) if (a.getString(names[i]).contentEquals(String.valueOf(tabs.getChildAt(k).getContentDescription()))) row = tabs.getChildAt(k);
             assertTrue(row.getHeight() >= 60 && row.getBottom() <= 1020); TextView name = (TextView) ((ViewGroup) row).getChildAt(1); row.performClick(); lay(root, 1792, 1020); assertEquals(1, name.getLineCount()); assertTrue(row.isSelected()); assertEquals(View.VISIBLE, a.findViewById(pages[i]).getVisibility()); }
         a.finish();
     }
     @Test public void shortcutsTableShowsBothApps() {
         apps(); start(); SharedPreferences p = Prefs.of(s); install("ru.long", "Очень длинное название приложения для навигации", false, true);
         p.edit().putString(MenuButton.NAVIGATION.appKey(), "ru.long").putString(MenuButton.NAVIGATION.longAppKey(), "com.seena.app").putBoolean(MenuButton.NAVIGATION.factoryIconKey(), true).putString(MenuButton.CAR.longAppKey(), "ru.maps").apply();
-        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); tab(a, 1); View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0); lay(root, 1792, 1020); ViewGroup rows = a.findViewById(R.id.menu_buttons); View row = rows.getChildAt(3), car = rows.getChildAt(1);
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); tab(a, 2); View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0); lay(root, 1792, 1020); ViewGroup rows = a.findViewById(R.id.menu_buttons); View row = rows.getChildAt(3), car = rows.getChildAt(1);
         assertEquals("Seena", text(row, R.id.button_long)); assertTrue("room for the name", row.findViewById(R.id.button_app).getWidth() >= 170); assertEquals(View.VISIBLE, row.findViewById(R.id.button_app_icon).getVisibility()); assertEquals("Заводское действие", text(car, R.id.button_app)); assertEquals("Карты", text(car, R.id.button_long));
         for (int i = 0; i < 6; i++) assertEquals(i == 1 || i == 3 ? View.VISIBLE : View.INVISIBLE, rows.getChildAt(i).findViewById(R.id.button_reset).getVisibility()); assertFalse("fits without scrolling", a.findViewById(R.id.page_shortcuts).canScrollVertically(1));
         row.findViewById(R.id.button_reset).performClick(); settle(); assertNull(Prefs.menuApp(p, MenuButton.NAVIGATION)); assertNull(Prefs.menuLongApp(p, MenuButton.NAVIGATION)); assertFalse(Prefs.hasFactoryIcon(p, MenuButton.NAVIGATION)); assertEquals("only this button", "ru.maps", Prefs.menuLongApp(p, MenuButton.CAR)); assertEquals("Ничего", text(row, R.id.button_long)); assertTrue(a.findViewById(R.id.menu_factory).isEnabled());
@@ -161,7 +161,7 @@ public class ModeBarTest {
     static void waitFor(java.util.function.BooleanSupplier ok) throws Exception { for (int i = 0; i < 300 && !ok.getAsBoolean(); i++) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idle(); } assertTrue(ok.getAsBoolean()); }
     static String list(ListView l) { StringBuilder b = new StringBuilder(); for (int i = 0; i < l.getCount(); i++) b.append(((Apps.App) l.getItemAtPosition(i)).label).append(' '); return b.toString().replace("DrvMode F7 ", "").trim(); }
     @Test public void appListSearchFiltersAndEverywhere() throws Exception {
-        allow(); apps(); start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); tab(a, 2); assertEquals(View.VISIBLE, a.findViewById(R.id.page_dock).getVisibility()); assertEquals(View.GONE, a.findViewById(R.id.page_modes).getVisibility());
+        allow(); apps(); start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); tab(a, 3); assertEquals(View.VISIBLE, a.findViewById(R.id.page_dock).getVisibility()); assertEquals(View.GONE, a.findViewById(R.id.page_modes).getVisibility());
         ListView l = a.findViewById(R.id.apps_list); waitFor(() -> l.getCount() >= 4); System.out.println("apps: " + list(l)); assertTrue(list(l).contains("Seena") && list(l).contains("Климат"));
         ToggleButton sys = a.findViewById(R.id.apps_system), usr = a.findViewById(R.id.apps_user); sys.performClick(); assertEquals("Климат Радио", list(l)); sys.performClick(); usr.performClick(); assertEquals("Карты Seena", sorted(list(l))); usr.performClick();
         EditText q = a.findViewById(R.id.apps_search); q.setText("SEENA.app"); assertEquals("Seena", list(l)); q.setText("кАрт"); assertEquals("Карты", list(l)); q.setText("seen"); l.performItemClick(null, 0, 0); settle(); assertEquals("immersive.navigation=com.seena.app", policy()); assertEquals("Отмечено приложений: 1", ((TextView) a.findViewById(R.id.apps_summary)).getText().toString());

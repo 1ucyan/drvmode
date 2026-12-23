@@ -4,12 +4,13 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.text.DateFormat;
 import java.util.Date;
 
-/** "Кнопка Mute": what a long and a double press of the steering wheel button do. */
+/** "Кнопки руля": what a long press of the steering wheel buttons and a double press of Mute do. */
 final class WheelTab {
     private final Activity activity;
     private final SharedPreferences prefs;
@@ -19,15 +20,24 @@ final class WheelTab {
         this.prefs = prefs;
         bind(R.id.wheel_hold, R.string.wheel_hold, Prefs.WHEEL_HOLD, Prefs.WHEEL_HOLD_APP);
         bind(R.id.wheel_double, R.string.wheel_double, Prefs.WHEEL_DOUBLE, Prefs.WHEEL_DOUBLE_APP);
+        bind(R.id.wheel_lim, R.drawable.key_lim, WheelButton.LIM);
+        bind(R.id.wheel_distance, R.drawable.key_distance, WheelButton.DISTANCE);
+        bind(R.id.wheel_star, R.drawable.key_star, WheelButton.STAR);
     }
 
     void refresh(ModeBarService service) {
-        long last = service == null ? 0 : service.lastWheelPress();
+        WheelButton last = service == null ? null : service.lastWheelButton();
         ((TextView) activity.findViewById(R.id.wheel_last)).setText(service == null
                 ? activity.getString(R.string.wheel_no_service)
-                : last == 0 ? activity.getString(R.string.wheel_never)
-                : activity.getString(R.string.wheel_last,
-                        DateFormat.getTimeInstance(DateFormat.MEDIUM).format(new Date(last))));
+                : last == null ? activity.getString(R.string.wheel_never)
+                : activity.getString(R.string.wheel_last, activity.getString(last.title),
+                        DateFormat.getTimeInstance(DateFormat.MEDIUM)
+                                .format(new Date(service.lastWheelPress(last)))));
+    }
+
+    private void bind(int id, int image, WheelButton button) {
+        ((ImageView) activity.findViewById(id).findViewById(R.id.wheel_key_image)).setImageResource(image);
+        bind(id, button.title, button.hold, button.holdApp);
     }
 
     private void bind(int id, int title, String key, String appKey) {
@@ -43,8 +53,10 @@ final class WheelTab {
         ((TextView) row.findViewById(R.id.wheel_row_action)).setText(action == WheelAction.APP && app != null
                 ? activity.getString(R.string.wheel_app_named, Apps.label(activity, app))
                 : activity.getString(action.title));
-        boolean modes = Prefs.wheelAction(prefs, Prefs.WHEEL_HOLD) == WheelAction.NEXT_MODE
-                || Prefs.wheelAction(prefs, Prefs.WHEEL_DOUBLE) == WheelAction.NEXT_MODE;
+        boolean modes = Prefs.wheelAction(prefs, Prefs.WHEEL_DOUBLE) == WheelAction.NEXT_MODE;
+        for (WheelButton button : WheelButton.values()) {
+            modes |= Prefs.wheelAction(prefs, button.hold) == WheelAction.NEXT_MODE;
+        }
         activity.findViewById(R.id.wheel_modes_card).setVisibility(modes ? View.VISIBLE : View.GONE);
     }
 

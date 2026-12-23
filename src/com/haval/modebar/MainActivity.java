@@ -23,19 +23,20 @@ import android.widget.Toast;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.ToIntFunction;
 
 /** Status, switches and sizes. Changes show on the panel at once. */
 public class MainActivity extends Activity {
     private static final long REFRESH_MS = 1000;
+    private static final String OPEN_TAB = "tab";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = this::refreshStatus;
     private SharedPreferences prefs;
     private static final int[] PAGES =
-            {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_wheel,
-                    R.id.page_app};
+            {R.id.page_modes, R.id.page_seats, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav,
+                    R.id.page_wheel, R.id.page_app};
 
     private TextView statusService;
     private TextView statusLink;
@@ -77,30 +78,17 @@ public class MainActivity extends Activity {
         bindSwitch(R.id.switch_update, Prefs.UPDATE_CHECK);
         memoryState = findViewById(R.id.memory_state);
 
-        bindSlider(R.id.slider_position, R.string.slider_position, Prefs.POSITION,
-                0, 1000, 5, value -> value / 10 + "%");
-        bindSlider(R.id.slider_gap, R.string.slider_gap, Prefs.GAP,
-                0, 100, 1, value -> value + " px");
-        bindSlider(R.id.slider_width, R.string.slider_width, Prefs.BUTTON_WIDTH,
-                50, 250, 5, value -> value + "%");
-        bindSlider(R.id.slider_icon, R.string.slider_icon, Prefs.ICON_SIZE,
-                30, 80, 2, value -> value + "%");
-        bindSlider(R.id.slider_height, R.string.slider_height, Prefs.HEIGHT,
-                24, 160, 1, value -> value + " px");
+        bindBar(BarPrefs.MODES, R.id.slider_position, R.id.slider_gap, R.id.slider_width, R.id.slider_icon,
+                R.id.slider_height, R.id.reset);
+        bindSeatTab();
         bindNavTab();
 
-        findViewById(R.id.reset).setOnClickListener(view -> {
-            prefs.edit()
-                    .remove(Prefs.POSITION)
-                    .remove(Prefs.GAP)
-                    .remove(Prefs.BUTTON_WIDTH)
-                    .remove(Prefs.ICON_SIZE)
-                    .remove(Prefs.HEIGHT)
-                    .apply();
-            recreate();
-        });
         fillModes();
-        fillPacks(findViewById(R.id.packs));
+        fillPacks(findViewById(R.id.packs), BarPrefs.MODES, DriveMode.values().length,
+                (pack, i) -> pack.icon(DriveMode.values()[i]), pack -> pack.title, this::fillModes);
+        fillSeats();
+        fillPacks(findViewById(R.id.seat_packs), BarPrefs.SEATS, SeatSlot.values().length,
+                (pack, i) -> pack.icon(SeatSlot.values()[i]), IconPack::seatTitle, this::fillSeats);
 
         menuTab = new MenuTab(this, prefs);
         appTab = new AppTab(this, prefs);
@@ -108,6 +96,7 @@ public class MainActivity extends Activity {
         tabs = findViewById(R.id.tabs);
         tabs.addGroup(R.string.group_top_bar);
         tabs.add(R.drawable.ic_tab_modes, R.string.tab_modes);
+        tabs.add(R.drawable.ic_tab_seat, R.string.tab_seats);
         tabs.addGroup(R.string.group_side_menu);
         tabs.add(R.drawable.ic_tab_shortcuts, R.string.tab_shortcuts);
         tabs.add(R.drawable.ic_tab_dock, R.string.tab_dock);
@@ -118,7 +107,13 @@ public class MainActivity extends Activity {
         tabs.addBottomLine();
         tabs.add(R.drawable.ic_tab_app, R.string.tab_app);
         tabs.setOnSelect(this::showTab);
-        tabs.select(0);
+        tabs.select(state == null ? 0 : state.getInt(OPEN_TAB));
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putInt(OPEN_TAB, tabs.selected());
     }
 
     @Override
@@ -151,9 +146,43 @@ public class MainActivity extends Activity {
         for (int i = 0; i < PAGES.length; i++) {
             findViewById(PAGES[i]).setVisibility(i == index ? View.VISIBLE : View.GONE);
         }
-        if (index == 1 && ModeBarService.running() != null) {
+        if (PAGES[index] == R.id.page_shortcuts && ModeBarService.running() != null) {
             ModeBarService.running().lookForMenu();
         }
+    }
+
+    /** The sliders of a row of buttons on the status bar. */
+    private void bindBar(BarPrefs bar, int position, int gap, int width, int icon, int height, int reset) {
+        bindSlider(position, R.string.slider_position, bar.position, 0, 1000, 5, value -> value / 10 + "%");
+        bindSlider(gap, R.string.slider_gap, bar.gap, 0, 100, 1, value -> value + " px");
+        bindSlider(width, R.string.slider_width, bar.buttonWidth, 50, 250, 5, value -> value + "%");
+        bindSlider(icon, R.string.slider_icon, bar.iconSize, 30, 80, 2, value -> value + "%");
+        bindSlider(height, R.string.slider_height, bar.height, 24, 160, 1, value -> value + " px");
+        findViewById(reset).setOnClickListener(view -> {
+            prefs.edit()
+                    .remove(bar.position)
+                    .remove(bar.gap)
+                    .remove(bar.buttonWidth)
+                    .remove(bar.iconSize)
+                    .remove(bar.height)
+                    .apply();
+            recreate();
+        });
+    }
+
+    private void bindSeatTab() {
+        BarPrefs bar = BarPrefs.SEATS;
+        bindSwitch(R.id.seat_visible, bar.visible);
+        bindSwitch(R.id.seat_switch_fullscreen, bar.hideFullscreen);
+        bindSwitch(R.id.seat_switch_camera, bar.hideCamera);
+        bindSwitch(R.id.seat_switch_dark, bar.dark);
+        bindBar(bar, R.id.seat_slider_position, R.id.seat_slider_gap, R.id.seat_slider_width,
+                R.id.seat_slider_icon, R.id.seat_slider_height, R.id.seat_reset);
+        findViewById(R.id.seat_as_modes).setOnClickListener(view -> {
+            bar.copyLook(prefs, BarPrefs.MODES);
+            Toast.makeText(this, R.string.seat_as_modes_done, Toast.LENGTH_LONG).show();
+            recreate();
+        });
     }
 
     private void bindNavTab() {
@@ -222,6 +251,9 @@ public class MainActivity extends Activity {
                     : getString(R.string.status_link_off));
         }
         showMemory(service);
+        String gear = service == null ? null : service.gear();
+        ((TextView) findViewById(R.id.seat_state)).setText(gear == null ? R.string.seat_state_unknown
+                : Vehicle.GEAR_PARK.equals(gear) ? R.string.seat_state_ready : R.string.seat_state_gear);
         handler.postDelayed(refresh, REFRESH_MS);
     }
 
@@ -269,17 +301,19 @@ public class MainActivity extends Activity {
 
     private void bindSlider(
             int id, int title, String key, int min, int max, int step, IntFunction<String> format) {
-        View row = findViewById(id);
-        SeekBar bar = row.findViewById(R.id.slider_bar);
-        TextView value = row.findViewById(R.id.slider_value);
-        ((TextView) row.findViewById(R.id.slider_title)).setText(title);
+        View view = findViewById(id);
+        SeekBar bar = view.findViewById(R.id.slider_bar);
+        TextView value = view.findViewById(R.id.slider_value);
+        ((TextView) view.findViewById(R.id.slider_title)).setText(title);
 
         int current = Prefs.number(prefs, key);
-        if (current == 0 && Prefs.HEIGHT.equals(key)) {
-            current = ModeBarService.autoHeight(this);
-        }
-        if (Prefs.POSITION.equals(key) && !prefs.contains(key)) {
-            current = defaultPosition();
+        for (BarPrefs row : BarPrefs.values()) {
+            if (current == 0 && row.height.equals(key)) {
+                current = ModeBarService.autoHeight(this);
+            }
+            if (row.position.equals(key) && !prefs.contains(key)) {
+                current = defaultPosition(row);
+            }
         }
         sliders.put(key, bar);
         bar.setSaveEnabled(false);
@@ -300,74 +334,90 @@ public class MainActivity extends Activity {
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {}
         });
-        row.findViewById(R.id.slider_less)
-                .setOnClickListener(view -> bar.setProgress(bar.getProgress() - step));
-        row.findViewById(R.id.slider_more)
-                .setOnClickListener(view -> bar.setProgress(bar.getProgress() + step));
+        view.findViewById(R.id.slider_less)
+                .setOnClickListener(button -> bar.setProgress(bar.getProgress() - step));
+        view.findViewById(R.id.slider_more)
+                .setOnClickListener(button -> bar.setProgress(bar.getProgress() + step));
     }
 
     /** The default place as the slider counts it, for the full row of buttons. */
-    private int defaultPosition() {
-        int height = Prefs.number(prefs, Prefs.HEIGHT);
-        int button = (height == 0 ? ModeBarService.autoHeight(this) : height)
-                * Prefs.number(prefs, Prefs.BUTTON_WIDTH) / 100;
-        int row = button * DriveMode.values().length;
+    private int defaultPosition(BarPrefs bar) {
         Point screen = new Point();
         getWindowManager().getDefaultDisplay().getRealSize(screen);
-        return ModeBarService.defaultLeft(button, ModeBarService.hasCornerButton(this, prefs)) * 1000 / Math.max(1, screen.x - row);
+        BarPrefs.Layout layout = bar.measure(this, prefs, screen.x);
+        int row = layout.buttonWidth * bar.shownKeys().size();
+        return layout.left * 1000 / Math.max(1, screen.x - row);
     }
 
-    /** The modes on the status bar and those of the steering wheel button, with the chosen icons. */
+    /** The modes on the status bar and those of the steering wheel buttons, with the chosen icons. */
     private void fillModes() {
-        fillModes(findViewById(R.id.modes), DriveMode::shownKey);
-        fillModes(findViewById(R.id.wheel_modes), DriveMode::wheelKey);
-    }
-
-    private void fillModes(GridLayout grid, Function<DriveMode, String> key) {
-        grid.removeAllViews();
-        float density = getResources().getDisplayMetrics().density;
-        int icon = Math.round(28 * density);
-        int gap = Math.round(12 * density);
+        IconPack pack = BarPrefs.MODES.pack(prefs);
+        GridLayout shown = findViewById(R.id.modes);
+        GridLayout wheel = findViewById(R.id.wheel_modes);
+        shown.removeAllViews();
+        wheel.removeAllViews();
         for (DriveMode mode : DriveMode.values()) {
-            Drawable image = getDrawable(Prefs.iconPack(prefs).icon(mode));
-            image.setBounds(0, 0, icon, icon);
-            CheckBox box = new CheckBox(this);
-            box.setText(mode.title);
-            box.setTextColor(getColor(R.color.text));
-            box.setTextSize(17);
-            box.setCompoundDrawablesRelative(image, null, null, null);
-            box.setCompoundDrawablePadding(gap);
-            box.setPaddingRelative(gap, 0, 0, 0);
-            box.setSaveEnabled(false);
-            box.setChecked(Prefs.flag(prefs, key.apply(mode)));
-            box.setOnCheckedChangeListener((button, checked) ->
-                    prefs.edit().putBoolean(key.apply(mode), checked).apply());
-
-            GridLayout.LayoutParams cell = new GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED),
-                    GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1));
-            cell.width = 0;
-            cell.height = Math.round(48 * density);
-            grid.addView(box, cell);
+            addCheckBox(shown, pack.icon(mode), mode.title, mode.shownKey());
+            addCheckBox(wheel, pack.icon(mode), mode.title, mode.wheelKey());
         }
     }
 
-    private void fillPacks(LinearLayout row) {
-        IconPack chosen = Prefs.iconPack(prefs);
+    private void fillSeats() {
+        IconPack pack = BarPrefs.SEATS.pack(prefs);
+        GridLayout shown = findViewById(R.id.seat_slots);
+        shown.removeAllViews();
+        for (SeatSlot slot : SeatSlot.values()) {
+            addCheckBox(shown, pack.icon(slot), slot.title, slot.shownKey());
+        }
+    }
+
+    private void addCheckBox(GridLayout grid, int icon, int title, String key) {
+        float density = getResources().getDisplayMetrics().density;
+        int size = Math.round(28 * density);
+        int gap = Math.round(12 * density);
+        Drawable image = getDrawable(icon);
+        image.setBounds(0, 0, size, size);
+        CheckBox box = new CheckBox(this);
+        box.setText(title);
+        box.setTextColor(getColor(R.color.text));
+        box.setTextSize(17);
+        box.setCompoundDrawablesRelative(image, null, null, null);
+        box.setCompoundDrawablePadding(gap);
+        box.setPaddingRelative(gap, 0, 0, 0);
+        box.setSaveEnabled(false);
+        box.setChecked(Prefs.flag(prefs, key));
+        box.setOnCheckedChangeListener((button, checked) -> prefs.edit().putBoolean(key, checked).apply());
+
+        GridLayout.LayoutParams cell = new GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1));
+        cell.width = 0;
+        cell.height = Math.round(48 * density);
+        grid.addView(box, cell);
+    }
+
+    private interface PackIcon {
+        int of(IconPack pack, int index);
+    }
+
+    private void fillPacks(LinearLayout row, BarPrefs bar, int count, PackIcon icon,
+            ToIntFunction<IconPack> title, Runnable onChange) {
+        IconPack chosen = bar.pack(prefs);
         for (IconPack pack : IconPack.values()) {
             View tile = getLayoutInflater().inflate(R.layout.pack_tile, row, false);
-            ((TextView) tile.findViewById(R.id.pack_name)).setText(pack.title);
+            ((TextView) tile.findViewById(R.id.pack_name)).setText(title.applyAsInt(pack));
             GridLayout icons = tile.findViewById(R.id.pack_icons);
-            for (DriveMode mode : DriveMode.values()) {
-                ((ImageView) icons.getChildAt(mode.ordinal())).setImageResource(pack.icon(mode));
+            icons.removeViews(count, icons.getChildCount() - count);
+            for (int i = 0; i < count; i++) {
+                ((ImageView) icons.getChildAt(i)).setImageResource(icon.of(pack, i));
             }
             tile.setSelected(pack == chosen);
             tile.setOnClickListener(view -> {
-                prefs.edit().putString(Prefs.ICON_PACK, pack.number).apply();
+                prefs.edit().putString(bar.iconPack, pack.number).apply();
                 for (int i = 0; i < row.getChildCount(); i++) {
                     row.getChildAt(i).setSelected(row.getChildAt(i) == view);
                 }
-                fillModes();
+                onChange.run();
             });
             row.addView(tile);
         }

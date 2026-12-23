@@ -33,6 +33,16 @@ final class Vehicle {
     /** "1" opens the surround-view camera, "0" closes it. */
     static final String KEY_CAMERA_ACTION = "sys.avm.preview_control_action";
 
+    static final String KEY_GEAR = "car.basic.gear_status";
+    /** As the car's own settings app has it: ID_GEAR_STATUS_P. */
+    static final String GEAR_PARK = "3";
+    static final String KEY_SPEED = "car.basic.vehicle_speed";
+    /** The driver's seat memory. Only the codes of SeatSlot may be written: 1, 2 and 3 save the place. */
+    private static final String KEY_SEAT = "car.comfort.setting.chair_mem_posn_set_swt";
+    static final String KEY_SEAT_ANSWER = "car.comfort.setting.chair_mem_posn_set_swt_fb";
+    /** "1" while the media sound is muted; writing it mutes or unmutes. */
+    static final String KEY_MUTE = "sys.settings.audio.media_mute_state";
+
     interface Listener {
         void onLinkChanged(boolean linked);
 
@@ -45,6 +55,8 @@ final class Vehicle {
         NO_LINK,
         /** The adapter answered and turned the value down. */
         REFUSED,
+        /** The seat was not asked to move: the car is not in P or does not stand. */
+        NOT_PARKED,
         ACCEPTED
     }
 
@@ -73,7 +85,8 @@ final class Vehicle {
      * Asked for one by one: if this head unit does not know one of them, a refusal must not cost the
      * drive mode, the camera or the others.
      */
-    private static final String[] EXTRA_KEYS = {KEY_POWER, KEY_MODE_MEMORY, KEY_MODE_MEMORY_OTHER, KEY_WHEEL};
+    private static final String[] EXTRA_KEYS = {KEY_POWER, KEY_MODE_MEMORY, KEY_MODE_MEMORY_OTHER, KEY_WHEEL,
+            KEY_GEAR, KEY_SEAT_ANSWER, KEY_MUTE};
     private static final long RETRY_MS = 3000;
 
     private final String packageName;
@@ -157,6 +170,41 @@ final class Vehicle {
             Result done = result;
             main.post(() -> callback.onResult(done));
         });
+    }
+
+    /** Moves the seat to a saved place, if the car says at this moment that it is in P and stands. */
+    void recallSeat(SeatSlot slot, SetCallback callback) {
+        worker.post(() -> {
+            Result result = Result.NO_LINK;
+            String state = "";
+            if (adapter != null) {
+                try {
+                    String[] now = read(new String[] {KEY_GEAR, KEY_SPEED});
+                    state = now == null ? "нет данных" : String.join(", ", now);
+                    result = !isParked(now) ? Result.NOT_PARKED
+                            : write(KEY_SEAT, slot.recallCode) ? Result.ACCEPTED : Result.REFUSED;
+                } catch (RemoteException | RuntimeException e) {
+                    Log.e(TAG, "recallSeat failed", e);
+                    state = e.toString();
+                }
+            }
+            DiagLog.add("Память кресла, код " + slot.recallCode + ": " + result
+                    + " (передача и скорость: " + state + ")");
+            Result done = result;
+            main.post(() -> callback.onResult(done));
+        });
+    }
+
+    private static boolean isParked(String[] gearAndSpeed) {
+        if (gearAndSpeed == null || gearAndSpeed.length < 2 || gearAndSpeed[1] == null
+                || !GEAR_PARK.equals(gearAndSpeed[0])) {
+            return false;
+        }
+        try {
+            return Float.parseFloat(gearAndSpeed[1]) == 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     private void connect() {

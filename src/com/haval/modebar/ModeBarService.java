@@ -21,20 +21,22 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Toast;
 
+import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Keeps the buttons on top of the factory panels: the drive modes and the one that hides the side menu
- * on the status bar, and replaced buttons on the side menu.
+ * Keeps the buttons on top of the factory panels: the drive modes, the seat memory and the one that
+ * hides the side menu on the status bar, and replaced buttons on the side menu.
  *
  * It is an accessibility service for one reason: the status bar lies above ordinary app overlays and
  * would take their touches, while an accessibility overlay lies above the status bar.
  */
 public class ModeBarService extends AccessibilityService implements Vehicle.Listener,
         SharedPreferences.OnSharedPreferenceChangeListener, ScreenProbes.Listener, ModeButtons.Car,
-        ModeMemory.Car {
+        ModeMemory.Car, SeatButtons.Car, WheelKey.Listener, StarWindow.Screen {
     private static final int FALLBACK_HEIGHT = 60;
     /** The side menu's width; the corner button stands right of it, off the engineering menu's corner. */
     static final int DOCK_WIDTH = 128;
@@ -70,13 +72,16 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private WindowManager windows;
     private Vehicle vehicle;
     private ModeButtons modes;
+    private SeatButtons seats;
     private CornerButton corner;
     private ScreenProbes probes;
     private SideMenu menu;
     private SideMenuButtons menuButtons;
     private NavControls navControls;
     private ModeMemory memory;
-    private WheelKey wheel;
+    private final Map<WheelButton, WheelKey> wheel = new EnumMap<>(WheelButton.class);
+    private MuteKey muteKey;
+    private StarWindow starWindow;
     /** Where the system starts counting x for our windows: it may be the right edge of the side menu. */
     private int frameLeft;
     /** Where the system's right edge for our windows is; the screen's right edge until measured. */
@@ -90,6 +95,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private int seenPanelHeight;
     private boolean panelHidden;
     private String currentCode;
+    private String gear;
 
     static ModeBarService running() {
         return running;
@@ -128,8 +134,26 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         return memory;
     }
 
-    long lastWheelPress() {
-        return wheel.lastPress();
+    /** The wheel button pressed last, or null. */
+    WheelButton lastWheelButton() {
+        WheelButton last = null;
+        for (WheelButton button : wheel.keySet()) {
+            long press = wheel.get(button).lastPress();
+            if (press > (last == null ? 0 : wheel.get(last).lastPress())) {
+                last = button;
+            }
+        }
+        return last;
+    }
+
+    /** Wall clock time of the last press of the button, 0 if there was none. */
+    long lastWheelPress(WheelButton button) {
+        return wheel.get(button).lastPress();
+    }
+
+    /** The gear as the car reports it (Vehicle.GEAR_PARK is P), or null. */
+    String gear() {
+        return gear;
     }
 
     boolean menuHas(MenuButton button) {
@@ -167,6 +191,11 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     }
 
     @Override
+    public void recallSeat(SeatSlot slot, Vehicle.SetCallback callback) {
+        vehicle.recallSeat(slot, callback);
+    }
+
+    @Override
     public void set(String key, String value, Vehicle.SetCallback callback) {
         vehicle.set(key, value, callback);
     }
@@ -181,6 +210,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         line(text, "Заводская память режима", memory.factoryValue() == null ? "не найдена" : memory.factoryValue());
         line(text, "Память режима", getString(keeperText(memory.keeper())));
         line(text, "Запомненный режим", String.valueOf(prefs.getString(Prefs.LAST_MODE, "нет")));
+        line(text, "Передача (3 – это P)", gear == null ? "не получена" : gear);
+        line(text, "Занятые места памяти кресла", String.valueOf(Settings.Global.getString(
+                getContentResolver(), "custom_car.comfort.setting.chair_mem_posn_record")));
+        line(text, "Перехват Mute", muteKey.state());
         line(text, "Высота верхней панели", seenPanelHeight > 0 ? seenPanelHeight + " px" : "не измерена");
         line(text, "Панель на экране", panelHidden ? "скрыта (полноэкранное приложение)" : "видна");
         line(text, "Шторка открыта", shadeOpen ? "да" : "нет");
@@ -230,6 +263,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         frameRight = screen.x;
 
         modes = new ModeButtons(this, windows, prefs, this, handler);
+        seats = new SeatButtons(this, windows, prefs, this, handler);
         corner = new CornerButton(this, windows, prefs, this::onMenuClick);
         probes = new ScreenProbes(this, windows, this);
 
@@ -241,17 +275,12 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         menuButtons.refresh(false);
         navControls = new NavControls(this, windows, prefs);
         memory = new ModeMemory(prefs, this, handler);
-        wheel = new WheelKey(handler, new WheelKey.Listener() {
-            @Override
-            public void onHold() {
-                onWheel("длительное нажатие", Prefs.WHEEL_HOLD, Prefs.WHEEL_HOLD_APP);
-            }
-
-            @Override
-            public void onDouble() {
-                onWheel("двойное нажатие", Prefs.WHEEL_DOUBLE, Prefs.WHEEL_DOUBLE_APP);
-            }
-        });
+        for (WheelButton button : WheelButton.values()) {
+            wheel.put(button, new WheelKey(button, handler, this));
+        }
+        starWindow = new StarWindow(this, handler, this);
+        muteKey = new MuteKey(this, muted -> vehicle.set(Vehicle.KEY_MUTE, muted ? "1" : "0", result -> {}));
+        muteKey.setWanted(Prefs.wheelAction(prefs, Prefs.WHEEL_DOUBLE) != WheelAction.NONE);
         updateBar();
         prefs.registerOnSharedPreferenceChangeListener(this);
         getContentResolver().registerContentObserver(
@@ -268,12 +297,14 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             prefs.unregisterOnSharedPreferenceChangeListener(this);
             getContentResolver().unregisterContentObserver(shadeObserver);
             handler.removeCallbacksAndMessages(null);
+            muteKey.close();
             vehicle.stop();
             memory.close();
             menu.release();
             menuButtons.close();
             navControls.close();
             modes.close();
+            seats.close();
             corner.close();
             probes.close();
             modes = null;
@@ -293,6 +324,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
                 menu.onForeground(app);
                 updateBar();
             }
+        }
+        if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && event.getPackageName() != null) {
+            starWindow.onWindow(event.getPackageName().toString());
         }
         menuButtons.refresh(false);
     }
@@ -334,6 +369,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         if (!Prefs.flag(prefs, Prefs.MENU_BUTTON)) {
             menu.forgetButton();
         }
+        muteKey.setWanted(Prefs.wheelAction(prefs, Prefs.WHEEL_DOUBLE) != WheelAction.NONE);
         menu.apply();
         menuButtons.refresh(false);
         updateBar();
@@ -359,11 +395,14 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private void updateBar() {
         Point screen = new Point();
         windows.getDefaultDisplay().getRealSize(screen);
-        ModeButtons.Layout layout = ModeButtons.measure(this, prefs, screen.x);
+        BarPrefs.Layout layout = BarPrefs.MODES.measure(this, prefs, screen.x);
+        modes.update(layout, shadeOpen || BarWindow.shouldHide(prefs, BarPrefs.MODES, panelHidden, cameraOn),
+                frameRight);
+        seats.update(BarPrefs.SEATS.measure(this, prefs, screen.x),
+                shadeOpen || BarWindow.shouldHide(prefs, BarPrefs.SEATS, panelHidden, cameraOn), frameRight);
+
         boolean camera = cameraOn && Prefs.flag(prefs, Prefs.HIDE_CAMERA);
         boolean fullscreen = panelHidden && Prefs.flag(prefs, Prefs.HIDE_FULLSCREEN);
-        modes.update(layout, shadeOpen || !Prefs.flag(prefs, Prefs.VISIBLE) || fullscreen || camera, frameRight);
-
         boolean menuHidden = menu.isHidden();
         // In a full-screen app the button stays while the menu is there to be hidden, then it goes too.
         corner.update(layout.height, layout.iconSize, menuHidden,
@@ -380,9 +419,53 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         updateBar();
     }
 
-    private void onWheel(String press, String key, String appKey) {
-        WheelAction action = Prefs.wheelAction(prefs, key);
-        DiagLog.add("Mute, " + press + ": " + action);
+    @Override
+    public void onDown(WheelButton button) {
+        if (button == WheelButton.STAR && Prefs.wheelAction(prefs, button.hold) != WheelAction.NONE) {
+            starWindow.onDown();
+        }
+    }
+
+    @Override
+    public void onShort(WheelButton button) {
+        if (button == WheelButton.STAR) {
+            starWindow.onShort();
+        }
+    }
+
+    @Override
+    public void onHold(WheelButton button) {
+        WheelAction action = Prefs.wheelAction(prefs, button.hold);
+        DiagLog.add(button.name + ", длительное нажатие: " + action);
+        if (button == WheelButton.STAR && action != WheelAction.NONE) {
+            starWindow.onHold(() -> act(action, button.holdApp));
+        } else {
+            act(action, button.holdApp);
+        }
+    }
+
+    /** Only Mute has an action for it; the others do the car's own work twice. */
+    @Override
+    public void onDouble(WheelButton button) {
+        if (button == WheelButton.MUTE) {
+            WheelAction action = Prefs.wheelAction(prefs, Prefs.WHEEL_DOUBLE);
+            DiagLog.add("Mute, двойное нажатие: " + action);
+            act(action, Prefs.WHEEL_DOUBLE_APP);
+        }
+    }
+
+    @Override
+    public String activePackage() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        return root == null || root.getPackageName() == null ? null : root.getPackageName().toString();
+    }
+
+    @Override
+    public void back() {
+        performGlobalAction(GLOBAL_ACTION_BACK);
+    }
+
+    private void act(WheelAction action, String appKey) {
         switch (action) {
             case CLIMATE:
                 toggleClimate();
@@ -485,9 +568,14 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         DiagLog.add(linked ? "Связь с машиной есть" : "Связь с машиной потеряна");
         memory.onLinkChanged(linked, linked && !everLinked);
         everLinked |= linked;
+        muteKey.setLinked(linked);
         if (!linked) {
             currentCode = null;
-            wheel.reset();
+            gear = null;
+            seats.onGear(null);
+            for (WheelKey key : wheel.values()) {
+                key.reset();
+            }
             cameraOn = false;
             menuButtons.setCameraOn(false);
             modes.onMode(null);
@@ -501,7 +589,25 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             return;
         }
         if (Vehicle.KEY_WHEEL.equals(key)) {
-            wheel.onValue(value);
+            int[] press = WheelKey.parse(value);
+            for (WheelButton button : WheelButton.values()) {
+                if (press != null && press[0] == button.code) {
+                    wheel.get(button).onAction(press[1]);
+                }
+            }
+            return;
+        }
+        if (Vehicle.KEY_GEAR.equals(key)) {
+            gear = value;
+            seats.onGear(value);
+            return;
+        }
+        if (Vehicle.KEY_SEAT_ANSWER.equals(key)) {
+            seats.onAnswer(value);
+            return;
+        }
+        if (Vehicle.KEY_MUTE.equals(key)) {
+            muteKey.onMuted(value);
             return;
         }
         if (Vehicle.KEY_CAMERA.equals(key)) {
