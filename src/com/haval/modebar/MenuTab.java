@@ -217,12 +217,12 @@ final class MenuTab {
         float density = activity.getResources().getDisplayMetrics().density;
         GridLayout grid = new GridLayout(activity);
         grid.setColumnCount(4);
-        int pad = Math.round(16 * density);
-        grid.setPadding(pad, pad, pad, 0);
+        int side = Math.round(20 * density);
+        grid.setPadding(side, 0, side, 0);
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(grid);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(activity.getString(R.string.icon_picker_title, activity.getString(button.title)))
+        AlertDialog dialog = Dialogs.builder(activity,
+                        activity.getString(R.string.icon_picker_title, activity.getString(button.title)))
                 .setView(scroll)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
@@ -260,7 +260,7 @@ final class MenuTab {
                     GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(0, 4));
             grid.addView(none, wide);
         }
-        dialog.show();
+        Dialogs.show(activity, dialog, Dialogs.ICONS);
     }
 
     private View iconChoice(Drawable icon, String title, boolean chosen, Runnable onClick) {
@@ -268,6 +268,10 @@ final class MenuTab {
         TextView choice = new TextView(activity);
         int size = Math.round(84 * density);
         if (icon != null) {
+            // A copy: the table behind the window may be showing the same drawing in another size.
+            if (icon.getConstantState() != null) {
+                icon = icon.getConstantState().newDrawable(activity.getResources());
+            }
             icon.setBounds(0, 0, size, size);
         }
         choice.setCompoundDrawablesRelative(null, icon, null, null);
@@ -277,7 +281,7 @@ final class MenuTab {
         choice.setTextSize(14);
         int pad = Math.round(8 * density);
         choice.setPadding(pad, pad, pad, pad);
-        choice.setBackgroundResource(R.drawable.tab);
+        choice.setBackgroundResource(R.drawable.choice);
         choice.setSelected(chosen);
         choice.setOnClickListener(view -> onClick.run());
         GridLayout.LayoutParams cell = new GridLayout.LayoutParams();
@@ -309,8 +313,8 @@ final class MenuTab {
         load(activity, true, choice::setApps);
 
         String name = activity.getString(button.title);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(activity.getString(held ? R.string.long_picker_title : R.string.picker_title, name))
+        AlertDialog dialog = Dialogs.builder(activity,
+                        activity.getString(held ? R.string.long_picker_title : R.string.picker_title, name))
                 .setView(view)
                 .setNeutralButton(held ? R.string.menu_long_clear : R.string.menu_factory,
                         (d, which) -> assign(button, null, held))
@@ -320,7 +324,7 @@ final class MenuTab {
             assign(button, choice.getItem(position).packageName, held);
             dialog.dismiss();
         });
-        dialog.show();
+        Dialogs.show(activity, dialog, Dialogs.MEDIUM);
     }
 
     private void assign(MenuButton button, String packageName, boolean held) {
@@ -356,11 +360,10 @@ final class MenuTab {
                 choice.notifyDataSetChanged();
                 show.run();
             });
-            new AlertDialog.Builder(activity)
-                    .setTitle(title)
+            Dialogs.show(activity, Dialogs.builder(activity, activity.getString(title))
                     .setView(view)
                     .setPositiveButton(android.R.string.ok, null)
-                    .show();
+                    .create(), Dialogs.MEDIUM);
         });
     }
 
@@ -372,8 +375,7 @@ final class MenuTab {
         list.setAdapter(choice);
         onText(view.findViewById(R.id.picker_search), choice::setQuery);
         load(activity, true, choice::setApps);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(title)
+        AlertDialog dialog = Dialogs.builder(activity, activity.getString(title))
                 .setView(view)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
@@ -381,7 +383,7 @@ final class MenuTab {
             dialog.dismiss();
             then.accept(choice.getItem(position).packageName);
         });
-        dialog.show();
+        Dialogs.show(activity, dialog, Dialogs.MEDIUM);
     }
 
     private static void load(Activity activity, boolean onlyWithScreen, Consumer<List<Apps.App>> then) {

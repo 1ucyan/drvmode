@@ -14,6 +14,7 @@
     <color name="tab_text">#FF91A5BD</color>
     <color name="tab_name">#FFC3CFDD</color>
     <color name="tab_open">#FF26405C</color>
+    <color name="dialog">#FF1B2738</color>
 
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/accent</item>
@@ -188,6 +189,7 @@
         <item name="android:inputType">textNoSuggestions</item>
         <item name="android:saveEnabled">false</item>
         <item name="android:textColor">@color/text</item>
+        <item name="android:textColorHint">@color/text_dim</item>
         <item name="android:textSize">17sp</item>
     </style>
 

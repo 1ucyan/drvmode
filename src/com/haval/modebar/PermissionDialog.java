@@ -2,7 +2,6 @@ package com.haval.modebar;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.graphics.Color;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -37,8 +36,7 @@ final class PermissionDialog {
         this.onGranted = onGranted;
         View view = activity.getLayoutInflater().inflate(R.layout.permission, null);
         progress = view.findViewById(R.id.permission_progress);
-        dialog = new AlertDialog.Builder(activity)
-                .setCustomTitle(title(activity))
+        dialog = Dialogs.builder(activity, activity.getString(R.string.permission_title))
                 .setView(view)
                 .setPositiveButton(R.string.permission_grant, null)
                 .setNegativeButton(R.string.permission_cancel, null)
@@ -48,27 +46,10 @@ final class PermissionDialog {
             closed = true;
             disconnect();
         });
-        dialog.getWindow().setBackgroundDrawableResource(R.drawable.card);
-        dialog.show();
+        Dialogs.show(activity, dialog, Dialogs.WIDE);
         // Set here and not in the builder, so that a tap does not close the window.
         grant = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        for (Button button : new Button[] {grant, dialog.getButton(AlertDialog.BUTTON_NEGATIVE)}) {
-            button.setAllCaps(false);
-            button.setTextSize(20);
-        }
         grant.setOnClickListener(button -> start());
-    }
-
-    /** Our own title: the head unit's theme draws the standard one grey on blue. */
-    private static TextView title(Activity activity) {
-        TextView title = new TextView(activity);
-        float density = activity.getResources().getDisplayMetrics().density;
-        int side = Math.round(24 * density);
-        title.setPadding(side, Math.round(20 * density), side, Math.round(4 * density));
-        title.setText(R.string.permission_title);
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(24);
-        return title;
     }
 
     private void start() {

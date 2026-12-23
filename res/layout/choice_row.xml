@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The frame leaves gaps between the rows. -->
+<com.haval.modebar.ChoiceRow xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="58dp"
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
+
+    <CheckedTextView
+        android:id="@android:id/text1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/choice"
+        android:checkMark="@drawable/choice_mark"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:singleLine="true"
+        android:textColor="@color/text"
+        android:textSize="17sp" />
+</com.haval.modebar.ChoiceRow>

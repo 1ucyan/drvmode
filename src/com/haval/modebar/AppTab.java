@@ -30,14 +30,14 @@ final class AppTab {
         this.prefs = prefs;
         activity.findViewById(R.id.settings_export).setOnClickListener(view -> withStorage(this::export));
         activity.findViewById(R.id.settings_import).setOnClickListener(view -> withStorage(this::load));
-        activity.findViewById(R.id.reset_all).setOnClickListener(view -> new AlertDialog.Builder(activity)
-                .setMessage(R.string.reset_all_ask)
+        activity.findViewById(R.id.reset_all).setOnClickListener(view -> Dialogs.show(activity, Dialogs.builder(activity, activity.getString(R.string.reset_all_ask))
+                .setMessage(R.string.reset_all_text)
                 .setPositiveButton(R.string.reset_all_yes, (dialog, which) -> {
                     SettingsFile.resetAll(activity, prefs);
                     activity.recreate();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show());
+                .create(), Dialogs.MEDIUM));
         activity.findViewById(R.id.diag_open).setOnClickListener(view -> showDiagnostics());
         activity.findViewById(R.id.version).setOnLongClickListener(view -> {
             showDiagnostics();
@@ -117,13 +117,12 @@ final class AppTab {
         text.setTypeface(Typeface.MONOSPACE);
         text.setTextSize(13);
         text.setTextColor(activity.getColor(R.color.text));
-        int pad = Math.round(16 * activity.getResources().getDisplayMetrics().density);
-        text.setPadding(pad, pad / 2, pad, pad / 2);
+        int pad = Math.round(24 * activity.getResources().getDisplayMetrics().density);
+        text.setPadding(pad, 0, pad, pad / 2);
         text.setText(diagnosticsText(activity));
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(text);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.diag_title)
+        AlertDialog dialog = Dialogs.builder(activity, activity.getString(R.string.diag_title))
                 .setView(scroll)
                 .setPositiveButton(R.string.diag_save, null)
                 .setNeutralButton(R.string.diag_clear, null)
@@ -138,7 +137,7 @@ final class AppTab {
                 text.setText(diagnosticsText(activity));
             });
         });
-        dialog.show();
+        Dialogs.show(activity, dialog, Dialogs.WIDE);
     }
 
     private void saveLog(String text) {

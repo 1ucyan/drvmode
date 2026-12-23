@@ -1,9 +1,9 @@
 package com.haval.modebar;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.TextView;
 
 import java.text.DateFormat;
@@ -54,9 +54,9 @@ final class WheelTab {
         for (int i = 0; i < names.length; i++) {
             names[i] = activity.getString(actions[i].title);
         }
-        new AlertDialog.Builder(activity)
-                .setTitle(title)
-                .setSingleChoiceItems(names, Prefs.wheelAction(prefs, key).ordinal(), (dialog, which) -> {
+        ArrayAdapter<String> rows = new ArrayAdapter<>(activity, R.layout.choice_row, android.R.id.text1, names);
+        Dialogs.show(activity, Dialogs.builder(activity, activity.getString(title))
+                .setSingleChoiceItems(rows, Prefs.wheelAction(prefs, key).ordinal(), (dialog, which) -> {
                     dialog.dismiss();
                     if (actions[which] == WheelAction.APP) {
                         // Nothing changes until an app is chosen.
@@ -70,6 +70,6 @@ final class WheelTab {
                     show(row, key, appKey);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .create(), Dialogs.NARROW);
     }
 }

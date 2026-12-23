@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compiles the tests in this folder and runs JUnit classes under Robolectric, each in its own small JVM.
-#   test/run.sh                  all classes but ShotTest
+#   test/run.sh                  all classes but ShotTest and ScreensTest
 #   test/run.sh NavTest ShotTest the classes named
 # build.sh must have run first: the tests use its classes and resources (OUT).
 # RT: folder with lib/*.jar (Robolectric 4.11.1, JUnit 4.13.2, androidx.test monitor) and sdk/ (android-all
