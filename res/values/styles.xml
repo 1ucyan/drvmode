@@ -12,10 +12,8 @@
     <color name="text">#FFEDF4FC</color>
     <color name="text_dim">#FFA6B5C8</color>
     <color name="tab_text">#FF91A5BD</color>
-    <color name="tab_start">#FF3B4B60</color>
-    <color name="tab_end">#FF1C2838</color>
-    <color name="tab_on_start">#FF63BAF5</color>
-    <color name="tab_on_end">#FF235986</color>
+    <color name="tab_name">#FFC3CFDD</color>
+    <color name="tab_open">#FF26405C</color>
 
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/accent</item>

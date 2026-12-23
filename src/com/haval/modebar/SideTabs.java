@@ -3,10 +3,10 @@ package com.haval.modebar;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
@@ -15,65 +15,82 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.IntConsumer;
 
 /**
- * The vertical menu of "preview (3).html", design "Синий металлик": slanted tabs that overlap,
- * a blue face for the open one and a glowing line along the right edge.
+ * The menu of the settings: sections in groups with small headings, the last one at the bottom below
+ * a line. The open section has a blue plate with a bright mark on its left.
  */
 final class SideTabs extends LinearLayout {
-    /** How far a face reaches above and below its own tab, as a share of the tab's height. */
-    private static final float REACH = 0.1f;
-    /** How much lower the right end of a slanted edge is, as a share of the face's height. */
-    private static final float SLANT = 1 / 6f;
+    private static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
 
-    private final Paint face = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path path = new Path();
+    private final List<ViewGroup> tabs = new ArrayList<>();
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int muted;
     private final int bright;
+    private final int accent;
     private int selected;
     private IntConsumer onSelect = index -> {};
 
     public SideTabs(Context context, AttributeSet attributes) {
         super(context, attributes);
         setOrientation(VERTICAL);
-        setWillNotDraw(false);
+        setPadding(dp(8), dp(8), dp(10), dp(16));
         muted = context.getColor(R.color.tab_text);
         bright = context.getColor(R.color.text);
-        face.setShadowLayer(dp(4), dp(3), dp(4), 0x88000000);
-        edge.setStyle(Paint.Style.STROKE);
-        edge.setStrokeWidth(1);
-        edge.setColor(0x20FFFFFF);
-        line.setColor(context.getColor(R.color.accent));
-        line.setShadowLayer(dp(7), 0, 0, context.getColor(R.color.accent));
+        accent = context.getColor(R.color.accent);
         setBackgroundColor(context.getColor(R.color.panel));
-        // The faces of the neighbours reach into each other.
-        setClipChildren(false);
     }
 
-    /** Adds a tab: an icon above its name, both in the middle of the tab. */
+    /** Adds the heading of the sections that follow. */
+    void addGroup(int title) {
+        TextView heading = new TextView(getContext());
+        heading.setText(title);
+        heading.setAllCaps(true);
+        heading.setTextSize(13);
+        heading.setTypeface(MEDIUM);
+        heading.setTextColor(muted);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setPadding(dp(12), 0, 0, 0);
+        LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, dp(40));
+        params.topMargin = tabs.isEmpty() ? 0 : dp(14);
+        addView(heading, params);
+    }
+
+    /** Moves the sections added next to the bottom, below a line. */
+    void addBottomLine() {
+        addView(new View(getContext()), new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
+        View line = new View(getContext());
+        line.setBackgroundColor(getContext().getColor(R.color.card_edge));
+        LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, dp(1));
+        params.setMargins(dp(12), 0, dp(10), dp(12));
+        addView(line, params);
+    }
+
+    /** Adds a section: an icon and its name in one row. */
     void add(int icon, int title) {
-        LinearLayout tab = new LinearLayout(getContext());
-        tab.setOrientation(VERTICAL);
-        tab.setGravity(Gravity.CENTER);
-        tab.setPadding(dp(10), 0, dp(14), 0);
+        LinearLayout tab = new Tab(getContext());
+        tab.setGravity(Gravity.CENTER_VERTICAL);
+        tab.setPadding(dp(15), 0, dp(6), 0);
         ImageView image = new ImageView(getContext());
         image.setImageResource(icon);
         image.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        tab.addView(image, new LayoutParams(dp(38), dp(38)));
+        tab.addView(image, new LayoutParams(dp(30), dp(30)));
         TextView name = new TextView(getContext());
         name.setText(title);
-        name.setGravity(Gravity.CENTER);
-        name.setTextSize(15);
-        LayoutParams below = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        below.topMargin = dp(7);
-        tab.addView(name, below);
+        name.setTextSize(17);
+        LayoutParams beside = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
+        beside.setMarginStart(dp(11));
+        tab.addView(name, beside);
         tab.setContentDescription(getContext().getString(title));
-        int index = getChildCount();
+        int index = tabs.size();
         tab.setOnClickListener(view -> select(index));
-        addView(tab, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
+        tabs.add(tab);
+        LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, dp(66));
+        params.bottomMargin = dp(6);
+        addView(tab, params);
         paintTabs();
     }
 
@@ -84,7 +101,6 @@ final class SideTabs extends LinearLayout {
     void select(int index) {
         selected = index;
         paintTabs();
-        invalidate();
         onSelect.accept(index);
     }
 
@@ -93,55 +109,44 @@ final class SideTabs extends LinearLayout {
     }
 
     private void paintTabs() {
-        for (int i = 0; i < getChildCount(); i++) {
-            ViewGroup tab = (ViewGroup) getChildAt(i);
-            int color = i == selected ? bright : muted;
-            ((ImageView) tab.getChildAt(0)).setImageTintList(ColorStateList.valueOf(color));
-            ((TextView) tab.getChildAt(1)).setTextColor(color);
-            tab.setSelected(i == selected);
+        for (int i = 0; i < tabs.size(); i++) {
+            ViewGroup tab = tabs.get(i);
+            boolean open = i == selected;
+            ((ImageView) tab.getChildAt(0)).setImageTintList(ColorStateList.valueOf(open ? accent : muted));
+            TextView name = (TextView) tab.getChildAt(1);
+            name.setTextColor(getContext().getColor(open ? R.color.text : R.color.tab_name));
+            name.setTypeface(open ? MEDIUM : Typeface.DEFAULT);
+            tab.setSelected(open);
+            tab.invalidate();
         }
     }
 
-    @Override
-    protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        // The first tab lies on top of the second, and so on; the open one above them all.
-        for (int i = getChildCount() - 1; i >= 0; i--) {
-            if (i != selected) {
-                drawFace(canvas, i, false);
+    /** One row; draws the mark of the open section over its plate. */
+    private final class Tab extends LinearLayout {
+        private final GradientDrawable plate = new GradientDrawable();
+
+        Tab(Context context) {
+            super(context);
+            plate.setCornerRadius(dp(12));
+            GradientDrawable mask = new GradientDrawable();
+            mask.setCornerRadius(dp(12));
+            mask.setColor(bright);
+            setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), plate, mask));
+        }
+
+        @Override
+        public void setSelected(boolean open) {
+            super.setSelected(open);
+            plate.setColor(open ? getContext().getColor(R.color.tab_open) : 0);
+        }
+
+        @Override
+        protected void dispatchDraw(Canvas canvas) {
+            super.dispatchDraw(canvas);
+            if (isSelected()) {
+                paint.setColor(accent);
+                canvas.drawRoundRect(0, dp(13), dp(4), getHeight() - dp(13), dp(2), dp(2), paint);
             }
-        }
-        if (selected < getChildCount()) {
-            drawFace(canvas, selected, true);
-        }
-        int width = dp(2);
-        canvas.drawRect(getWidth() - width, 0, getWidth(), getHeight(), line);
-    }
-
-    private void drawFace(Canvas canvas, int index, boolean open) {
-        View tab = getChildAt(index);
-        float width = getWidth() - dp(2);
-        float height = tab.getHeight();
-        float top = tab.getTop() - (index == 0 ? 0 : height * REACH);
-        float bottom = tab.getBottom() + (index == getChildCount() - 1 ? 0 : height * REACH);
-        float slant = (bottom - top) * SLANT;
-        boolean first = index == 0;
-        boolean last = index == getChildCount() - 1;
-        path.reset();
-        path.moveTo(0, top);
-        path.lineTo(width, first ? top : top + slant);
-        path.lineTo(width, bottom);
-        path.lineTo(0, last ? bottom : bottom - slant);
-        path.close();
-        face.setShader(open
-                ? new LinearGradient(0, top, width, bottom, getContext().getColor(R.color.tab_on_start),
-                        getContext().getColor(R.color.tab_on_end), Shader.TileMode.CLAMP)
-                : new LinearGradient(0, top, width, bottom * 0.88f + top * 0.12f,
-                        getContext().getColor(R.color.tab_start), getContext().getColor(R.color.tab_end),
-                        Shader.TileMode.CLAMP));
-        canvas.drawPath(path, face);
-        if (!open) {
-            canvas.drawPath(path, edge);
         }
     }
 

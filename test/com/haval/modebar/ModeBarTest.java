@@ -89,7 +89,7 @@ public class ModeBarTest {
         for (int i : new int[] {0, 1, 3, 5}) g.getChildAt(i).performClick(); settle(); assertEquals(View.GONE, bar().getVisibility());
         g.getChildAt(3).performClick(); settle(); assertEquals(View.VISIBLE, bar().getVisibility()); assertEquals(one, lp().width); a.finish();
         MainActivity again = Robolectric.buildActivity(MainActivity.class).setup().get(); GridLayout g2 = again.findViewById(R.id.modes); for (int i = 0; i < 6; i++) assertEquals(i == 3, ((CheckBox) g2.getChildAt(i)).isChecked());
-        assertEquals("версия 2.2", ((TextView) again.findViewById(R.id.version)).getText().toString()); assertEquals("DrvMode F7", again.getPackageManager().getApplicationLabel(again.getApplicationInfo()));
+        assertEquals("версия 2.3", ((TextView) again.findViewById(R.id.version)).getText().toString()); assertEquals("DrvMode F7", again.getPackageManager().getApplicationLabel(again.getApplicationInfo()));
     }
     static void lay(View v, int w, int h) { v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); v.layout(0, 0, w, h); }
     @Test public void gapStandsOnlyBetweenShownButtons() throws Exception {
@@ -106,6 +106,13 @@ public class ModeBarTest {
         for (boolean on : new boolean[] {false, true}) { if (on) { allow(); start(); } MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0); lay(root, 1792, 1020);
             View tabs = a.findViewById(R.id.tabs), column = ((ViewGroup) root).getChildAt(1); assertEquals("tabs next to the sections", tabs.getRight() + 20, column.getLeft()); assertEquals("both in the middle", 1792, tabs.getLeft() + column.getRight(), 1); assertEquals(860, column.getWidth()); System.out.println("modes scroll " + a.findViewById(R.id.page_modes).canScrollVertically(1)); tab(a, 2); lay(root, 1792, 1020); View page = a.findViewById(R.id.page_dock); assertEquals(860, page.getLeft() + page.getRight(), 1); assertEquals(860, page.getWidth());
             for (int p = 0; p < 5; p++) { tab(a, p); lay(root, 1792, 1020); int[] ids = {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_app}; for (int q = 0; q < 5; q++) assertEquals(p == q ? View.VISIBLE : View.GONE, a.findViewById(ids[q]).getVisibility()); } System.out.println("list " + a.findViewById(R.id.apps_list).getWidth() + "x" + a.findViewById(R.id.apps_list).getHeight()); a.finish(); }
+    }
+    @Test public void menuRowsOpenTheirSections() throws Exception {
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0); lay(root, 1792, 1020); ViewGroup tabs = a.findViewById(R.id.tabs);
+        int[] names = {R.string.tab_modes, R.string.tab_shortcuts, R.string.tab_dock, R.string.tab_nav, R.string.tab_app}, pages = {R.id.page_modes, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_app};
+        for (int i = 4; i >= 0; i--) { View row = null; for (int k = 0; k < tabs.getChildCount(); k++) if (a.getString(names[i]).contentEquals(String.valueOf(tabs.getChildAt(k).getContentDescription()))) row = tabs.getChildAt(k);
+            assertTrue(row.getHeight() >= 60 && row.getBottom() <= 1020); TextView name = (TextView) ((ViewGroup) row).getChildAt(1); row.performClick(); lay(root, 1792, 1020); assertEquals(1, name.getLineCount()); assertTrue(row.isSelected()); assertEquals(View.VISIBLE, a.findViewById(pages[i]).getVisibility()); }
+        a.finish();
     }
     ImageView mb() { return (ImageView) get(get(s, "corner"), "button"); }
     WindowManager.LayoutParams mlp() { return (WindowManager.LayoutParams) get(get(s, "corner"), "params"); }

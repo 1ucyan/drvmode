@@ -10,7 +10,7 @@
 
     <com.haval.modebar.SideTabs
         android:id="@+id/tabs"
-        android:layout_width="200dp"
+        android:layout_width="244dp"
         android:layout_height="match_parent" />
 
     <LinearLayout

@@ -41,7 +41,7 @@ public class V22Test {
         assertEquals(200, DiagLog.lines().size()); assertTrue(DiagLog.lines().get(0), DiagLog.lines().get(0).endsWith("событие 50"));
         t.start(); MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); a.findViewById(R.id.version).performLongClick();
         android.app.AlertDialog d = (android.app.AlertDialog) ShadowDialog.getLatestDialog(); assertTrue(d.isShowing());
-        String text = AppTab.diagnosticsText(a); assertTrue(text, text.contains("DrvMode F7 2.2")); assertTrue(text, text.contains("Служба запущена")); assertTrue(text, text.contains("policy_control:"));
+        String text = AppTab.diagnosticsText(a); assertTrue(text, text.contains("DrvMode F7 2.3")); assertTrue(text, text.contains("Служба запущена")); assertTrue(text, text.contains("policy_control:"));
         t.settle(); d.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).performClick(); assertTrue(DiagLog.lines().toString(), DiagLog.lines().isEmpty()); assertTrue(d.isShowing());
     }
 
@@ -72,7 +72,7 @@ public class V22Test {
         ModeBarTest.allow(); t.start();
         p().edit().putInt(Prefs.GAP, 12).putString(MenuButton.CAR.appKey(), "ru.maps").putStringSet(Prefs.MENU_HIDDEN_IN, new TreeSet<>(Arrays.asList("a.b", "c.d"))).putBoolean(Prefs.DARK_ICONS, true).putString(Prefs.LAST_MODE, "4").apply(); t.settle();
         assertEquals("immersive.navigation=a.b,c.d", ModeBarTest.policy());
-        String json = SettingsFile.toJson(RuntimeEnvironment.getApplication(), p()); assertFalse(json.contains(Prefs.LAST_MODE)); assertTrue(json, json.contains("\"version\": \"2.2\""));
+        String json = SettingsFile.toJson(RuntimeEnvironment.getApplication(), p()); assertFalse(json.contains(Prefs.LAST_MODE)); assertTrue(json, json.contains("\"version\": \"2.3\""));
         SettingsFile.resetAll(RuntimeEnvironment.getApplication(), p()); t.settle();
         assertEquals(0, Prefs.number(p(), Prefs.GAP)); assertNull(Prefs.menuApp(p(), MenuButton.CAR)); assertTrue(Prefs.menuHiddenIn(p()).isEmpty()); assertEquals("", ModeBarTest.policy()); assertEquals("4", p().getString(Prefs.LAST_MODE, null));
         assertEquals(5, SettingsFile.fromJson(p(), json)); t.settle(); assertEquals(12, Prefs.number(p(), Prefs.GAP)); assertEquals("ru.maps", Prefs.menuApp(p(), MenuButton.CAR)); assertEquals("immersive.navigation=a.b,c.d", ModeBarTest.policy());

@@ -52,10 +52,13 @@
     <string name="switch_menu">Кнопка скрытия меню на верхней панели</string>
 
 
-    <string name="tab_modes">Режим вождения</string>
-    <string name="tab_shortcuts">Ярлыки бокового меню</string>
-    <string name="tab_dock">Настройки бокового меню</string>
-    <string name="tab_nav">Кнопки / жесты</string>
+    <string name="group_top_bar">Верхняя панель</string>
+    <string name="group_side_menu">Боковое меню ГУ</string>
+    <string name="group_screen">Экран</string>
+    <string name="tab_modes">Режимы вождения</string>
+    <string name="tab_shortcuts">Ярлыки меню</string>
+    <string name="tab_dock">Скрытие меню</string>
+    <string name="tab_nav">Кнопки и жесты</string>
     <string name="tab_app">Приложение</string>
 
     <string name="switch_memory">Сохранять режим вождения</string>

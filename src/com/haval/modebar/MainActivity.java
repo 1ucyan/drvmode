@@ -100,10 +100,14 @@ public class MainActivity extends Activity {
         menuTab = new MenuTab(this, prefs);
         appTab = new AppTab(this, prefs);
         SideTabs tabs = findViewById(R.id.tabs);
+        tabs.addGroup(R.string.group_top_bar);
         tabs.add(R.drawable.ic_tab_modes, R.string.tab_modes);
+        tabs.addGroup(R.string.group_side_menu);
         tabs.add(R.drawable.ic_tab_shortcuts, R.string.tab_shortcuts);
         tabs.add(R.drawable.ic_tab_dock, R.string.tab_dock);
+        tabs.addGroup(R.string.group_screen);
         tabs.add(R.drawable.ic_tab_nav, R.string.tab_nav);
+        tabs.addBottomLine();
         tabs.add(R.drawable.ic_tab_app, R.string.tab_app);
         tabs.setOnSelect(this::showTab);
         tabs.select(0);
