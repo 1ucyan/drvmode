@@ -258,6 +258,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
                 Settings.System.getUriFor(PANEL_ICONS_SHOWN), false, shadeObserver);
         vehicle = new Vehicle(getPackageName(), this);
         vehicle.start();
+        Updater.of(this).schedule(handler, prefs);
     }
 
     @Override

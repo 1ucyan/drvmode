@@ -1,10 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Приложение": the settings file, the reset of everything, the diagnostics. -->
+<!-- "Приложение": updates, the settings file, the reset of everything, the diagnostics. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <LinearLayout style="@style/Column">
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/update_title" />
+
+            <TextView
+                android:id="@+id/update_state"
+                style="@style/Hint" />
+
+            <TextView
+                android:id="@+id/update_notes"
+                style="@style/Hint"
+                android:textColor="@color/text"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/update_button"
+                style="@style/SmallButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/update_check"
+                android:textSize="16sp" />
+
+            <Switch
+                android:id="@+id/switch_update"
+                style="@style/Row"
+                android:text="@string/switch_update" />
+        </LinearLayout>
 
         <LinearLayout style="@style/Card">
 

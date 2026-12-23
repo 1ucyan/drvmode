@@ -108,6 +108,26 @@
     <string name="apps_uninstall_warning">Перед удалением DrvMode F7 нажмите «Вернуть меню везде»: системная настройка скрытия остаётся после удаления приложения.</string>
     <string name="apps_show_everywhere_done">Боковое меню возвращено во всех приложениях</string>
 
+    <string name="update_title">Обновление</string>
+    <string name="update_unknown">Установлена версия %1$s.</string>
+    <string name="update_checking">Проверяю…</string>
+    <string name="update_latest">Установлена последняя версия: %1$s.</string>
+    <string name="update_available">Есть версия %1$s, установлена %2$s. Настройки сохранятся. Во время установки кнопки на несколько секунд пропадут.</string>
+    <string name="update_downloading">Скачиваю: %1$d%%</string>
+    <string name="update_ready">Версия %1$s скачана, можно устанавливать.</string>
+    <string name="update_error_link">Нет связи с сайтом обновлений. Проверьте интернет на ГУ.</string>
+    <string name="update_error_secure">Защищённое соединение не установлено. Проверьте дату и время на ГУ.</string>
+    <string name="update_error_file">Файл обновления не прошёл проверку и не будет установлен. Попробуйте позже.</string>
+    <string name="update_check">Проверить обновления</string>
+    <string name="update_get">Скачать и установить</string>
+    <string name="update_install">Установить</string>
+    <string name="update_retry">Попробовать ещё раз</string>
+    <string name="switch_update">Проверять раз в день</string>
+    <string name="update_right_title">Нужно разрешение на установку</string>
+    <string name="update_right_text">Разрешите DrvMode F7 устанавливать приложения, вернитесь сюда и нажмите «Установить». Это нужно один раз.</string>
+    <string name="update_right_open">Открыть настройки</string>
+    <string name="update_no_installer">Системный установщик не открылся</string>
+
     <string name="file_title">Файл настроек</string>
     <string name="file_text">Все настройки сохраняются в файл DrvMode-F7-settings.json в папке «Загрузки» и загружаются из него. Так их можно перенести после переустановки.</string>
     <string name="settings_export">Сохранить в файл</string>

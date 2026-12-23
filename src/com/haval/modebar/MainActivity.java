@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private MenuTab menuTab;
     private AppTab appTab;
     private WheelTab wheelTab;
+    private SideTabs tabs;
     private TextView memoryState;
     /** Sliders by their setting, so that one changed elsewhere, as by dragging the buttons, shows here too. */
     private final Map<String, SeekBar> sliders = new HashMap<>();
@@ -73,6 +74,7 @@ public class MainActivity extends Activity {
         bindSwitch(R.id.switch_camera, Prefs.HIDE_CAMERA);
         bindSwitch(R.id.switch_dark, Prefs.DARK_ICONS);
         bindSwitch(R.id.switch_memory, Prefs.MODE_MEMORY);
+        bindSwitch(R.id.switch_update, Prefs.UPDATE_CHECK);
         memoryState = findViewById(R.id.memory_state);
 
         bindSlider(R.id.slider_position, R.string.slider_position, Prefs.POSITION,
@@ -103,7 +105,7 @@ public class MainActivity extends Activity {
         menuTab = new MenuTab(this, prefs);
         appTab = new AppTab(this, prefs);
         wheelTab = new WheelTab(this, prefs);
-        SideTabs tabs = findViewById(R.id.tabs);
+        tabs = findViewById(R.id.tabs);
         tabs.addGroup(R.string.group_top_bar);
         tabs.add(R.drawable.ic_tab_modes, R.string.tab_modes);
         tabs.addGroup(R.string.group_side_menu);
@@ -206,6 +208,8 @@ public class MainActivity extends Activity {
         ModeBarService service = ModeBarService.running();
         menuTab.refresh(service);
         wheelTab.refresh(service);
+        appTab.refresh();
+        tabs.mark(PAGES.length - 1, Updater.of(this).hasNewer());
         boolean needsUser = service == null && !ServiceSwitch.isAllowed(this);
         enable.setVisibility(needsUser ? View.VISIBLE : View.GONE);
         if (service == null) {

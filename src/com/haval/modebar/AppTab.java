@@ -3,9 +3,15 @@ package com.haval.modebar;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
+import android.net.Uri;
+import android.provider.Settings;
+import android.view.View;
+import android.widget.Button;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,7 +21,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** The "Приложение" tab: the settings file, the reset of everything and the diagnostics screen. */
+/** The "Приложение" tab: updates, the settings file, the reset of everything and the diagnostics screen. */
 final class AppTab {
     static final String LOG_NAME = "DrvMode-F7-log.txt";
     private static final int STORAGE_REQUEST = 7;
@@ -24,10 +30,21 @@ final class AppTab {
     private final SharedPreferences prefs;
     /** What to do once the storage permission comes. */
     private Runnable afterPermission;
+    private final Updater updater;
+    private final TextView updateState;
+    private final TextView updateNotes;
+    private final Button updateButton;
+    /** The user asked for the update: open the installer as soon as the file is here. */
+    private boolean installWhenReady;
 
     AppTab(Activity activity, SharedPreferences prefs) {
         this.activity = activity;
         this.prefs = prefs;
+        updater = Updater.of(activity);
+        updateState = activity.findViewById(R.id.update_state);
+        updateNotes = activity.findViewById(R.id.update_notes);
+        updateButton = activity.findViewById(R.id.update_button);
+        updateButton.setOnClickListener(view -> onUpdateButton());
         activity.findViewById(R.id.settings_export).setOnClickListener(view -> withStorage(this::export));
         activity.findViewById(R.id.settings_import).setOnClickListener(view -> withStorage(this::load));
         activity.findViewById(R.id.reset_all).setOnClickListener(view -> Dialogs.show(activity, Dialogs.builder(activity, activity.getString(R.string.reset_all_ask))
@@ -43,6 +60,101 @@ final class AppTab {
             showDiagnostics();
             return true;
         });
+    }
+
+    /** Called every second while the settings are open. */
+    void refresh() {
+        Updater.State state = updater.state();
+        if (installWhenReady && state != Updater.State.DOWNLOADING) {
+            installWhenReady = false;
+            if (state == Updater.State.READY) {
+                install();
+            }
+        }
+        Updater.Release release = updater.release();
+        String own = BuildInfo.version(activity);
+        String text;
+        int button = R.string.update_check;
+        switch (state) {
+            case CHECKING:
+                text = activity.getString(R.string.update_checking);
+                break;
+            case LATEST:
+                text = activity.getString(R.string.update_latest, own);
+                break;
+            case AVAILABLE:
+                text = activity.getString(R.string.update_available, release.name, own);
+                button = R.string.update_get;
+                break;
+            case DOWNLOADING:
+                text = activity.getString(R.string.update_downloading, updater.percent());
+                button = R.string.update_get;
+                break;
+            case READY:
+                text = activity.getString(R.string.update_ready, release.name);
+                button = R.string.update_install;
+                break;
+            case FAILED:
+                text = activity.getString(updater.error());
+                button = R.string.update_retry;
+                break;
+            default:
+                text = activity.getString(R.string.update_unknown, own);
+        }
+        updateState.setText(text);
+        updateButton.setText(button);
+        updateButton.setEnabled(state != Updater.State.CHECKING && state != Updater.State.DOWNLOADING);
+        updateNotes.setVisibility(release == null ? View.GONE : View.VISIBLE);
+        updateNotes.setText(release == null ? "" : release.notes);
+    }
+
+    private void onUpdateButton() {
+        switch (updater.state()) {
+            case AVAILABLE:
+                installWhenReady = true;
+                updater.download();
+                break;
+            case READY:
+                install();
+                break;
+            default:
+                updater.check(false);
+        }
+        refresh();
+    }
+
+    /** The system asks the user once more and shows the result; it restarts the app's service by itself. */
+    private void install() {
+        if (!activity.getPackageManager().canRequestPackageInstalls()) {
+            Dialogs.show(activity, Dialogs.builder(activity, activity.getString(R.string.update_right_title))
+                    .setMessage(R.string.update_right_text)
+                    .setPositiveButton(R.string.update_right_open, (dialog, which) -> openInstallRight())
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .create(), Dialogs.MEDIUM);
+            return;
+        }
+        DiagLog.add("Обновление: открываю установщик");
+        if (!start(ApkProvider.install(Intent.ACTION_INSTALL_PACKAGE))
+                && !start(ApkProvider.install(Intent.ACTION_VIEW))) {
+            toast(activity.getString(R.string.update_no_installer));
+        }
+    }
+
+    private void openInstallRight() {
+        Intent own = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:" + activity.getPackageName()));
+        if (!start(own) && !start(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES))) {
+            toast(activity.getString(R.string.toast_no_settings));
+        }
+    }
+
+    private boolean start(Intent intent) {
+        try {
+            activity.startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            return false;
+        }
     }
 
     void onPermissionResult(int requestCode, int[] results) {

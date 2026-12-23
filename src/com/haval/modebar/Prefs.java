@@ -72,6 +72,9 @@ final class Prefs {
     static final String WHEEL_HOLD_APP = "wheel_hold_app";
     static final String WHEEL_DOUBLE_APP = "wheel_double_app";
 
+    /** The daily look for a new version; on by default. */
+    static final String UPDATE_CHECK = "update_check";
+
     private Prefs() {}
 
     static SharedPreferences of(Context context) {

@@ -27,7 +27,7 @@ for p in java.lang java.util java.io java.net java.nio java.text java.lang.refle
     O="$O --add-opens=java.base/$p=ALL-UNNAMED"
 done
 classes=("$@")
-if [ ${#classes[@]} -eq 0 ]; then classes=(V22Test ModeBarTest NavTest WheelTest PermissionTest); fi
+if [ ${#classes[@]} -eq 0 ]; then classes=(UpdateTest V22Test ModeBarTest NavTest WheelTest PermissionTest); fi
 failed=0
 cd "$RT"
 for c in "${classes[@]}"; do

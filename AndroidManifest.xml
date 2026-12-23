@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.haval.modebar"
-    android:versionCode="16"
-    android:versionName="2.5">
+    android:versionCode="17"
+    android:versionName="2.6">
 
     <uses-sdk
         android:minSdkVersion="28"
         android:targetSdkVersion="28" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Only for the connection to the head unit's own adbd, see LocalAdb. -->
+    <!-- For the connection to the head unit's own adbd, see LocalAdb, and for updates, see Updater. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Granted by "adb install -g" or PermissionDialog; lets the app switch its own accessibility service on
          and hide the side menu. -->
@@ -17,6 +17,9 @@
     <uses-permission android:name="com.gwm.android.adapter.permission.GET_DATA" />
     <!-- Only for the settings file and the saved log in "Загрузки". -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
+    <!-- Lets the app open the system installer with a downloaded update. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -55,7 +58,14 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="com.haval.modebar.update"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

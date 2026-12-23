@@ -104,6 +104,15 @@ final class SideTabs extends LinearLayout {
         onSelect.accept(index);
     }
 
+    /** A dot on the right of a section: something there waits for the user. */
+    void mark(int index, boolean marked) {
+        Tab tab = (Tab) tabs.get(index);
+        if (tab.marked != marked) {
+            tab.marked = marked;
+            tab.invalidate();
+        }
+    }
+
     int selected() {
         return selected;
     }
@@ -124,6 +133,7 @@ final class SideTabs extends LinearLayout {
     /** One row; draws the mark of the open section over its plate. */
     private final class Tab extends LinearLayout {
         private final GradientDrawable plate = new GradientDrawable();
+        private boolean marked;
 
         Tab(Context context) {
             super(context);
@@ -146,6 +156,10 @@ final class SideTabs extends LinearLayout {
             if (isSelected()) {
                 paint.setColor(accent);
                 canvas.drawRoundRect(0, dp(13), dp(4), getHeight() - dp(13), dp(2), dp(2), paint);
+            }
+            if (marked) {
+                paint.setColor(accent);
+                canvas.drawCircle(getWidth() - dp(16), getHeight() / 2f, dp(5), paint);
             }
         }
     }
