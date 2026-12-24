@@ -6,13 +6,14 @@ import android.view.WindowManager;
 import android.widget.Toast;
 
 /**
- * The window with the buttons of the car's seat memory. They are bright while the seat may be moved,
- * that is in P; whether the car stands is asked again at the very tap (see Vehicle.recallSeat).
+ * The window with the buttons of the car's seat memory. They are bright while the seat may be moved:
+ * in P or, if the user has allowed more, in any gear; the speed is asked at the very tap (see
+ * Vehicle.recallSeat).
  * After that the seat is the car's business: nothing is waited for.
  */
 final class SeatButtons {
     interface Car {
-        void recallSeat(SeatSlot slot, Vehicle.SetCallback callback);
+        void recallSeat(SeatSlot slot, boolean onlyParked, Vehicle.SetCallback callback);
     }
 
     private final Context context;
@@ -20,7 +21,7 @@ final class SeatButtons {
     private final Car car;
     private final ButtonRow bar;
     private final BarWindow window;
-    private boolean parked;
+    private String gear;
 
     SeatButtons(Context context, WindowManager windows, SharedPreferences prefs, Car car) {
         this.context = context;
@@ -39,22 +40,23 @@ final class SeatButtons {
     }
 
     void update(BarPrefs.Layout layout, boolean hidden, int frameRight) {
-        IconPack pack = BarPrefs.SEATS.pack(prefs);
-        window.update(layout, i -> pack.icon(SeatSlot.values()[i]), hidden, frameRight);
+        window.update(layout, i -> BarPrefs.SEATS.pack(prefs).icons()[i], hidden, frameRight);
+        paint();
     }
 
     /** The gear the car reported, or null when the link is gone. */
     void onGear(String gear) {
-        parked = Vehicle.GEAR_PARK.equals(gear);
+        this.gear = gear;
         paint();
     }
 
     private void onClick(SeatSlot slot) {
         String title = context.getString(slot.title);
         DiagLog.add("Кресло: " + title);
-        car.recallSeat(slot, result -> {
+        car.recallSeat(slot, Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED), result -> {
             if (result != Vehicle.Result.ACCEPTED) {
                 toast(result == Vehicle.Result.NOT_PARKED ? context.getString(R.string.seat_not_parked)
+                        : result == Vehicle.Result.TOO_FAST ? context.getString(R.string.seat_too_fast)
                         : result == Vehicle.Result.NO_LINK ? context.getString(R.string.toast_no_link)
                         : context.getString(R.string.toast_refused, title));
             }
@@ -62,8 +64,9 @@ final class SeatButtons {
     }
 
     private void paint() {
+        boolean ready = Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED) ? Vehicle.GEAR_PARK.equals(gear) : gear != null;
         for (SeatSlot slot : SeatSlot.values()) {
-            bar.setBright(slot.ordinal(), parked);
+            bar.setBright(slot.ordinal(), ready);
         }
     }
 

@@ -32,6 +32,8 @@ final class Prefs {
 
     /** Before the names above, for the buttons of the seat memory. */
     static final String SEAT_PREFIX = "seat_";
+    /** The seat moves only in P while the car stands; on by default. Off: the head unit's own rule. */
+    static final String SEAT_ONLY_PARKED = "seat_only_parked";
 
     /** The three navigation buttons on screen; off by default. */
     static final String NAV_BUTTONS = "nav_buttons";

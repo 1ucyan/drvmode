@@ -1,6 +1,5 @@
 package com.haval.modebar;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
@@ -24,12 +23,11 @@ import java.util.List;
 /** The "Приложение" tab: updates, the settings file, the reset of everything and the diagnostics screen. */
 final class AppTab {
     static final String LOG_NAME = "DrvMode-F7-log.txt";
-    private static final int STORAGE_REQUEST = 7;
 
     private final Activity activity;
     private final SharedPreferences prefs;
-    /** What to do once the storage permission comes. */
-    private Runnable afterPermission;
+    /** The window that asks for the storage permission; null before the first time. */
+    private PermissionDialog storage;
     private final Updater updater;
     private final TextView updateState;
     private final TextView updateNotes;
@@ -160,26 +158,17 @@ final class AppTab {
     }
 
     void onPermissionResult(int requestCode, int[] results) {
-        if (requestCode != STORAGE_REQUEST) {
-            return;
-        }
-        Runnable then = afterPermission;
-        afterPermission = null;
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED && then != null) {
-            then.run();
-        } else {
-            toast(activity.getString(R.string.storage_denied));
+        if (requestCode == PermissionDialog.STORAGE_REQUEST && storage != null) {
+            storage.onAndroidAnswer(results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED);
         }
     }
 
     /** Android 9 asks for the right to write to "Загрузки"; the installer may have given it already. */
     private void withStorage(Runnable action) {
-        if (activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                == PackageManager.PERMISSION_GRANTED) {
+        if (PermissionDialog.Right.STORAGE.isGranted(activity)) {
             action.run();
         } else {
-            afterPermission = action;
-            activity.requestPermissions(new String[] {Manifest.permission.WRITE_EXTERNAL_STORAGE}, STORAGE_REQUEST);
+            storage = PermissionDialog.show(activity, PermissionDialog.Right.STORAGE, action);
         }
     }
 
@@ -219,6 +208,8 @@ final class AppTab {
                         ? "включена" : "выключена")
                 .append(", порт сейчас ").append(PermissionDialog.systemNumber("service.adb.tcp.port"))
                 .append(", постоянный ").append(PermissionDialog.systemNumber("persist.adb.tcp.port")).append('\n');
+        text.append("Право на запись в «Загрузки»: ")
+                .append(PermissionDialog.Right.STORAGE.isGranted(activity) ? "есть" : "нет").append('\n');
         text.append("Инженерное меню: ").append(EngineerMenu.describe(activity)).append('\n');
         text.append('\n').append(activity.getString(R.string.diag_log)).append(":\n");
         List<String> lines = DiagLog.lines();

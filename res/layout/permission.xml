@@ -17,24 +17,29 @@
             android:text="@string/permission_why_title" />
 
         <TextView
-            style="@style/PermissionText"
-            android:text="@string/permission_why" />
+            android:id="@+id/permission_why"
+            style="@style/PermissionText" />
 
         <TextView
             style="@style/PermissionTitle"
             android:text="@string/permission_effect_title" />
 
         <TextView
-            style="@style/PermissionText"
-            android:text="@string/permission_effect" />
+            android:id="@+id/permission_effect"
+            style="@style/PermissionText" />
 
         <TextView
             style="@style/PermissionTitle"
             android:text="@string/permission_steps_title" />
 
         <TextView
+            android:id="@+id/permission_steps"
+            style="@style/PermissionText" />
+
+        <TextView
             style="@style/PermissionText"
-            android:text="@string/permission_steps" />
+            android:text="@string/permission_adb_path"
+            android:textColor="@color/accent" />
 
         <TextView
             android:id="@+id/permission_progress"

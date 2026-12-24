@@ -192,8 +192,8 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     }
 
     @Override
-    public void recallSeat(SeatSlot slot, Vehicle.SetCallback callback) {
-        vehicle.recallSeat(slot, callback);
+    public void recallSeat(SeatSlot slot, boolean onlyParked, Vehicle.SetCallback callback) {
+        vehicle.recallSeat(slot, onlyParked, callback);
     }
 
     @Override

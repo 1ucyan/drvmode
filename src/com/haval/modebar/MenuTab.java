@@ -102,7 +102,7 @@ final class MenuTab {
     }
 
     private void askPermission(boolean thenCornerButton) {
-        PermissionDialog.show(activity, () -> {
+        PermissionDialog.show(activity, PermissionDialog.Right.SETTINGS, () -> {
             ServiceSwitch.start(activity);
             showLocks();
             if (thenCornerButton) {

@@ -37,6 +37,11 @@ final class Vehicle {
     /** As the car's own settings app has it: ID_GEAR_STATUS_P. */
     static final String GEAR_PARK = "3";
     static final String KEY_SPEED = "car.basic.vehicle_speed";
+    /**
+     * Below this speed, in any gear, the seat screen of the car's own settings app lets the seat be moved.
+     * Neither the adapter nor anything behind it is known to check that, so this app has to.
+     */
+    private static final float SEAT_SPEED_LIMIT = 7;
     /** The driver's seat memory. Only the codes of SeatSlot may be written: 1, 2 and 3 save the place. */
     private static final String KEY_SEAT = "car.comfort.setting.chair_mem_posn_set_swt";
     /** "1" while the media sound is muted; writing it mutes or unmutes. */
@@ -56,6 +61,8 @@ final class Vehicle {
         REFUSED,
         /** The seat was not asked to move: the car is not in P or does not stand. */
         NOT_PARKED,
+        /** The seat was not asked to move: the car goes faster than the head unit's own screen allows. */
+        TOO_FAST,
         ACCEPTED
     }
 
@@ -171,8 +178,11 @@ final class Vehicle {
         });
     }
 
-    /** Moves the seat to a saved place, if the car says at this moment that it is in P and stands. */
-    void recallSeat(SeatSlot slot, SetCallback callback) {
+    /**
+     * Moves the seat to a saved place, if the car says at this moment that it is in P and stands or, without
+     * onlyParked, that it is slow enough for the head unit's own rule.
+     */
+    void recallSeat(SeatSlot slot, boolean onlyParked, SetCallback callback) {
         worker.post(() -> {
             Result result = Result.NO_LINK;
             String state = "";
@@ -180,7 +190,8 @@ final class Vehicle {
                 try {
                     String[] now = read(new String[] {KEY_GEAR, KEY_SPEED});
                     state = now == null ? "нет данных" : String.join(", ", now);
-                    result = !isParked(now) ? Result.NOT_PARKED
+                    result = onlyParked && !isParked(now) ? Result.NOT_PARKED
+                            : !onlyParked && !isSlow(now) ? Result.TOO_FAST
                             : write(KEY_SEAT, slot.recallCode) ? Result.ACCEPTED : Result.REFUSED;
                 } catch (RemoteException | RuntimeException e) {
                     Log.e(TAG, "recallSeat failed", e);
@@ -188,21 +199,30 @@ final class Vehicle {
                 }
             }
             DiagLog.add("Память кресла, код " + slot.recallCode + ": " + result
-                    + " (передача и скорость: " + state + ")");
+                    + " (передача и скорость: " + state + (onlyParked ? "" : "; по правилам ГУ") + ")");
             Result done = result;
             main.post(() -> callback.onResult(done));
         });
     }
 
     private static boolean isParked(String[] gearAndSpeed) {
-        if (gearAndSpeed == null || gearAndSpeed.length < 2 || gearAndSpeed[1] == null
-                || !GEAR_PARK.equals(gearAndSpeed[0])) {
-            return false;
+        return speed(gearAndSpeed) == 0 && GEAR_PARK.equals(gearAndSpeed[0]);
+    }
+
+    private static boolean isSlow(String[] gearAndSpeed) {
+        float speed = speed(gearAndSpeed);
+        return speed >= 0 && speed < SEAT_SPEED_LIMIT;
+    }
+
+    /** NaN, which is neither zero nor below any limit, when the car did not tell. */
+    private static float speed(String[] gearAndSpeed) {
+        if (gearAndSpeed == null || gearAndSpeed.length < 2 || gearAndSpeed[1] == null) {
+            return Float.NaN;
         }
         try {
-            return Float.parseFloat(gearAndSpeed[1]) == 0;
+            return Float.parseFloat(gearAndSpeed[1]);
         } catch (NumberFormatException e) {
-            return false;
+            return Float.NaN;
         }
     }
 

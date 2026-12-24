@@ -38,7 +38,7 @@ public class UpdateTest {
     }
     @Test public void ownVersionOrOlderIsNoUpdate() throws Exception {
         long own = app.getPackageManager().getPackageInfo(app.getPackageName(), 0).getLongVersionCode(); Updater.apk(app).getParentFile().mkdirs(); assertTrue(Updater.apk(app).createNewFile());
-        site((int) own, "2.9", APK); assertEquals(Updater.State.LATEST, check()); assertFalse(u.hasNewer()); assertFalse("the installed file is removed", Updater.apk(app).exists());
+        site((int) own, "2.10", APK); assertEquals(Updater.State.LATEST, check()); assertFalse(u.hasNewer()); assertFalse("the installed file is removed", Updater.apk(app).exists());
         site((int) own - 1, "2.5", APK); assertEquals(Updater.State.LATEST, check()); u.download(); assertEquals(Updater.State.LATEST, u.state());
     }
     @Test public void refusesWrongFiles() throws Exception {
@@ -58,8 +58,8 @@ public class UpdateTest {
     }
     @Test public void screenGoesFromCheckToTheInstaller() throws Exception {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); Button b = a.findViewById(R.id.update_button); TextView s = a.findViewById(R.id.update_state), n = a.findViewById(R.id.update_notes); ShadowLooper main = ModeBarTest.shadowOf(android.os.Looper.getMainLooper()); java.time.Duration second = java.time.Duration.ofMillis(1100);
-        assertEquals("Установлена версия 2.9.", s.getText().toString()); assertEquals(View.GONE, n.getVisibility()); assertTrue(((Switch) a.findViewById(R.id.switch_update)).isChecked());
-        b.performClick(); ModeBarTest.waitFor(() -> u.state() == Updater.State.AVAILABLE); main.idleFor(second); assertTrue(s.getText().toString(), s.getText().toString().startsWith("Есть версия 9.9, установлена 2.9.")); assertEquals("Скачать и установить", b.getText().toString()); assertEquals("• Первое\n• Второе", n.getText().toString());
+        assertEquals("Установлена версия 2.10.", s.getText().toString()); assertEquals(View.GONE, n.getVisibility()); assertTrue(((Switch) a.findViewById(R.id.switch_update)).isChecked());
+        b.performClick(); ModeBarTest.waitFor(() -> u.state() == Updater.State.AVAILABLE); main.idleFor(second); assertTrue(s.getText().toString(), s.getText().toString().startsWith("Есть версия 9.9, установлена 2.10.")); assertEquals("Скачать и установить", b.getText().toString()); assertEquals("• Первое\n• Второе", n.getText().toString());
         ShadowPackageManager pm = (ShadowPackageManager) ModeBarTest.Shadow(app.getPackageManager()); pm.setCanRequestPackageInstalls(false);
         b.performClick(); ModeBarTest.waitFor(() -> u.state() == Updater.State.READY); main.idleFor(second); AlertDialog d = (AlertDialog) ShadowDialog.getLatestDialog(); assertTrue(d.isShowing()); ShadowActivity sa = Shadows.shadowOf(a); assertNull(sa.getNextStartedActivity());
         d.getButton(AlertDialog.BUTTON_POSITIVE).performClick(); main.idle(); Intent right = sa.getNextStartedActivity(); assertEquals(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, right.getAction()); assertEquals("package:com.haval.modebar", right.getDataString());

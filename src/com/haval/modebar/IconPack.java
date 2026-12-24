@@ -1,7 +1,7 @@
 package com.haval.modebar;
 
-/** The user's sets of mode icons, numbered as in the archive they came in, and seat icons made to match. */
-enum IconPack {
+/** The user's sets of mode icons, numbered as in the archive they came in. */
+enum IconPack implements IconSet {
     OUTLINE("01", R.string.pack_outline,
             R.drawable.ic_drive_01_standard, R.drawable.ic_drive_01_sport, R.drawable.ic_drive_01_eco,
             R.drawable.ic_drive_01_snow, R.drawable.ic_drive_01_sand, R.drawable.ic_drive_01_offroad),
@@ -22,16 +22,6 @@ enum IconPack {
     final int title;
     /** In the order of DriveMode. */
     private final int[] icons;
-    /** In the order of SeatSlot. */
-    private int[] seats;
-
-    static {
-        OUTLINE.seats = new int[] {R.drawable.ic_seat_01_1, R.drawable.ic_seat_01_2, R.drawable.ic_seat_01_3};
-        SILHOUETTE.seats = new int[] {R.drawable.ic_seat_02_1, R.drawable.ic_seat_02_2, R.drawable.ic_seat_02_3};
-        LETTERS.seats = new int[] {R.drawable.ic_seat_08_1, R.drawable.ic_seat_08_2, R.drawable.ic_seat_08_3};
-        HEXAGONS.seats = new int[] {R.drawable.ic_seat_09_1, R.drawable.ic_seat_09_2, R.drawable.ic_seat_09_3};
-        STROKES.seats = new int[] {R.drawable.ic_seat_10_1, R.drawable.ic_seat_10_2, R.drawable.ic_seat_10_3};
-    }
 
     IconPack(String number, int title, int... icons) {
         this.number = number;
@@ -43,13 +33,19 @@ enum IconPack {
         return icons[mode.ordinal()];
     }
 
-    int icon(SeatSlot slot) {
-        return seats[slot.ordinal()];
+    @Override
+    public String number() {
+        return number;
     }
 
-    /** The set's name beside the seat icons, where the letters are digits. */
-    int seatTitle() {
-        return this == LETTERS ? R.string.pack_digits : title;
+    @Override
+    public int title() {
+        return title;
+    }
+
+    @Override
+    public int[] icons() {
+        return icons;
     }
 
     static IconPack byNumber(String number) {

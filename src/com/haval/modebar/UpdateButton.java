@@ -3,7 +3,6 @@ package com.haval.modebar;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
@@ -27,7 +26,7 @@ final class UpdateButton {
         this.windows = windows;
         this.prefs = prefs;
         row = new ButtonRow(context);
-        row.addButton(R.string.update_button_title, this::open).setImageResource(R.drawable.ic_update);
+        row.addButton(R.string.update_button_title, this::open);
         params.gravity = ModeBarService.FROM_RIGHT;
         params.setTitle("UpdateBar");
         row.setVisibility(View.GONE);
@@ -63,11 +62,16 @@ final class UpdateButton {
                 left = Math.max(0, first - 2 * last.buttonWidth);
             }
         }
-        Object[] wanted = {last.buttonWidth, last.height, last.iconSize};
+        boolean dark = Prefs.flag(prefs, lastKeys.dark);
+        Object[] wanted = {last.buttonWidth, last.height, last.iconSize, dark};
         if (!Arrays.equals(wanted, look)) {
             look = wanted;
-            row.configure(last.buttonWidth, last.height, last.iconSize, 0, false);
-            row.button(0).setImageTintList(ColorStateList.valueOf(context.getColor(R.color.accent)));
+            row.configure(last.buttonWidth, last.height, last.iconSize, 0, dark);
+            row.button(0).setImageResource(dark ? R.drawable.ic_update_mono : R.drawable.ic_update);
+            if (!dark) {
+                // The dot has a colour of its own.
+                row.button(0).setImageTintList(null);
+            }
         }
         params.width = last.buttonWidth;
         params.height = last.height;

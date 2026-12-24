@@ -41,16 +41,17 @@
     <string name="permission_effect_title">На что влияет</string>
     <string name="permission_effect">• С правом: меню скрывается кнопкой в углу и в выбранных приложениях, служба кнопок включается сама.\n• Без права: меню не скрывается, а службу нужно включить вручную. После этого режимы вождения и замена кнопок меню работают.</string>
     <string name="permission_steps_title">Как это происходит</string>
-    <string name="permission_steps">1. Нажмите «Дать право». Приложение подключится к отладке этого ГУ (adb) и выполнит одну команду, которая выдаёт право только ему.\n2. Если ГУ спросит, разрешить ли отладку, согласитесь. Отмечать «Всегда» не нужно.\n3. Соединение сразу закроется. Право сохранится до удаления приложения.\nОтладка по сети (adb) на ГУ должна быть включена. Её включают в инженерном меню: его откроет кнопка «Инженерное меню».</string>
+    <string name="permission_steps">1. Нажмите «Дать право». Приложение подключится к отладке этого ГУ (adb) и выполнит одну команду, которая выдаёт право только ему.\n2. Если ГУ спросит, разрешить ли отладку, согласитесь. Отмечать «Всегда» не нужно.\n3. Соединение сразу закроется. Право сохранится до удаления приложения.\nОтладка по сети (adb) на ГУ должна быть включена. Если она выключена, включите её:</string>
+    <string name="permission_adb_path">Инженерное меню → HUT related information → включить Network ADB mode port switch</string>
     <string name="permission_grant">Дать право</string>
     <string name="permission_engineer">Инженерное меню</string>
-    <string name="permission_no_engineer">Инженерное меню не открылось. Откройте его, как обычно, сами, включите отладку по сети и вернитесь сюда.</string>
+    <string name="permission_no_engineer">Инженерное меню не открылось. Откройте его, как обычно, сами: HUT related information → включить Network ADB mode port switch. Потом вернитесь сюда.</string>
     <string name="permission_cancel">Отменить</string>
     <string name="permission_retry">Повторить</string>
     <string name="permission_connecting">Подключаюсь к отладке ГУ…</string>
     <string name="permission_question">ГУ спрашивает, разрешить ли отладку. Согласитесь, чтобы продолжить.</string>
     <string name="permission_not_allowed">ГУ не разрешило отладку: запрос отклонён или остался без ответа.</string>
-    <string name="permission_no_adb">Не удалось подключиться к отладке ГУ. Возможно, отладка по сети выключена: включите её в инженерном меню и нажмите «Повторить».</string>
+    <string name="permission_no_adb">Не удалось подключиться к отладке ГУ. Возможно, отладка по сети выключена: инженерное меню → HUT related information → включить Network ADB mode port switch. Потом нажмите «Повторить».</string>
     <string name="permission_refused">ГУ выполнило команду, но право не выдало. %1$s</string>
     <string name="permission_by_hand">Право можно выдать и с телефона, например через AcAdbManager:\n%1$s</string>
     <string name="permission_done">Право выдано</string>
@@ -102,13 +103,17 @@
     <string name="wheel_no_service">Служба кнопок не запущена, нажатия не видны.</string>
 
     <string name="seat_visible">Показывать кнопки кресла на верхней панели</string>
-    <string name="seat_text">Кнопка ставит кресло водителя в положение, сохранённое в памяти машины. Сохраняют положения, как и раньше, в настройках машины. Кнопки работают только в P на стоящей машине. Отметьте положения, которые у вас сохранены.</string>
+    <string name="seat_text">Кнопка ставит кресло водителя в положение, сохранённое в памяти машины. Сохраняют положения, как и раньше, в настройках машины. Отметьте положения, которые у вас сохранены.</string>
     <string name="seat_one">Положение 1</string>
     <string name="seat_two">Положение 2</string>
     <string name="seat_three">Положение 3</string>
     <string name="seat_as_modes">Как режимы вождения</string>
     <string name="seat_as_modes_done">Вид кнопок взят из «Режимов вождения», положение осталось прежним</string>
     <string name="seat_not_parked">Кресло двигается только в P на стоящей машине</string>
+    <string name="seat_too_fast">По правилам ГУ кресло двигается на скорости ниже 7 км/ч</string>
+    <string name="seat_only_parked">Двигать кресло только в P на стоящей машине</string>
+    <string name="seat_only_parked_text">Если выключить, действует правило ГУ: любая передача, скорость ниже 7 км/ч. Тогда кресло может поехать и на ходу, а педали окажутся дальше или ближе.</string>
+    <string name="seat_state_car_rule">Кнопки работают по правилам ГУ: на скорости ниже 7 км/ч</string>
     <string name="seat_state_ready">Сейчас включена P, кнопки работают</string>
     <string name="seat_state_gear">Сейчас не P, кнопки не работают</string>
     <string name="seat_state_unknown">Передача не известна, кнопки не работают</string>
@@ -163,7 +168,12 @@
     <string name="settings_loaded">Настройки загружены: %1$d</string>
     <string name="settings_no_file">Нет файла %1$s</string>
     <string name="settings_bad_file">Файл не прочитан: %1$s</string>
-    <string name="storage_denied">Нет доступа к папке «Загрузки»</string>
+    <string name="storage_title">DrvMode F7 нужно право на запись</string>
+    <string name="storage_why">Файл настроек и журнал диагностики лежат в папке «Загрузки». Без права Android не даёт сохранять туда файлы и читать их оттуда.</string>
+    <string name="storage_effect">Право (WRITE_EXTERNAL_STORAGE) открывает приложению общую память ГУ. DrvMode F7 пользуется там только двумя своими файлами: DrvMode-F7-settings.json и DrvMode-F7-log.txt.</string>
+    <string name="storage_steps">1. Нажмите «Дать право» и согласитесь в системном окне. Действие, которое вы начали, продолжится само.\n2. Если ГУ не показало системное окно, появится кнопка «Дать через отладку». Приложение подключится к отладке этого ГУ (adb) и выдаст право только себе.\nДля второго способа отладка по сети (adb) должна быть включена:</string>
+    <string name="storage_no_prompt">Права пока нет: ГУ не показало системное окно или запрос отклонён. Право можно выдать через отладку ГУ, кнопка ниже.</string>
+    <string name="storage_by_adb">Дать через отладку</string>
     <string name="reset_all_title">Сброс</string>
     <string name="reset_all_text">Возвращает всё как после установки: кнопки режимов, ярлыки и скрытие бокового меню, кнопки и жесты, кнопки кресла и руля.</string>
     <string name="reset_all">Сбросить все настройки</string>
@@ -241,6 +251,9 @@
     <string name="pack_digits">Цифры 1 2 3</string>
     <string name="pack_hexagons">Шестигранники</string>
     <string name="pack_strokes">Крупные штрихи</string>
+    <string name="pack_seat_lines">Кресло</string>
+    <string name="pack_seat_solid">Плотное кресло</string>
+    <string name="pack_seat_circle">Номер в круге</string>
 
     <string name="slider_position">Положение</string>
     <string name="slider_gap">Расстояние между кнопками</string>

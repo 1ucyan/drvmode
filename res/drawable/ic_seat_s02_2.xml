@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The user's seat set 02, place 2. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M2 3Q1.6 1.5 3.3 1.5H5Q6 1.5 6.4 3L6.8 4.5Q7 6 5.7 6H4Q2.7 6 2.4 4.8ZM3.6 9Q3.3 7.7 4.8 7.7H6.4Q7.8 7.7 8.2 9.3L10 15H20Q22 15 22 17V18Q22 19 20.5 19H9Q6 19 5.5 16Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M8 22H19" android:strokeColor="#FFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+    <path android:pathData="M13.51 4.64C14.22 1.38 19.32 1.38 19.32 4.54C19.32 6.58 16.26 7.81 13.2 11.58H19.63" android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+</vector>

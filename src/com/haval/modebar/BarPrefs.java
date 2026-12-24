@@ -18,6 +18,11 @@ enum BarPrefs {
             return keys;
         }
 
+        @Override
+        IconSet pack(SharedPreferences prefs) {
+            return IconPack.byNumber(prefs.getString(iconPack, null));
+        }
+
         /** One button right of the seat buttons, if they are shown and stand at their own default place. */
         @Override
         int defaultLeft(Context context, SharedPreferences prefs, int screenWidth, int buttonWidth) {
@@ -38,6 +43,11 @@ enum BarPrefs {
                 keys.add(slot.shownKey());
             }
             return keys;
+        }
+
+        @Override
+        IconSet pack(SharedPreferences prefs) {
+            return SeatPack.byNumber(prefs.getString(iconPack, null));
         }
 
         /** First on the bar; right of the drive modes if the user has put those in the way. */
@@ -99,9 +109,8 @@ enum BarPrefs {
         return ModeBarService.defaultLeft(buttonWidth, ModeBarService.hasCornerButton(context, prefs));
     }
 
-    IconPack pack(SharedPreferences prefs) {
-        return IconPack.byNumber(prefs.getString(iconPack, null));
-    }
+    /** The chosen set of icons. */
+    abstract IconSet pack(SharedPreferences prefs);
 
     /** Gives this row the looks of the other one: everything but the place and which buttons there are. */
     void copyLook(SharedPreferences prefs, BarPrefs from) {
@@ -114,7 +123,7 @@ enum BarPrefs {
                 {from.hideCamera, hideCamera}}) {
             editor.putBoolean(pair[1], Prefs.flag(prefs, pair[0]));
         }
-        editor.putString(iconPack, from.pack(prefs).number).apply();
+        editor.putString(iconPack, from.pack(prefs).number()).apply();
     }
 
     Layout measure(Context context, SharedPreferences prefs, int screenWidth) {

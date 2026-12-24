@@ -49,9 +49,32 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:weightSum="5" />
+
+                <LinearLayout
+                    android:id="@+id/seat_packs_own"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:layout_marginBottom="10dp"
                     android:baselineAligned="false"
-                    android:orientation="horizontal" />
+                    android:orientation="horizontal"
+                    android:weightSum="5" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/seat_only_parked"
+                    style="@style/Row"
+                    android:text="@string/seat_only_parked" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/seat_only_parked_text" />
             </LinearLayout>
 
             <LinearLayout style="@style/Card">

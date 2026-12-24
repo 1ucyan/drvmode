@@ -46,8 +46,7 @@ final class ModeButtons {
     }
 
     void update(BarPrefs.Layout layout, boolean hidden, int frameRight) {
-        IconPack pack = BarPrefs.MODES.pack(prefs);
-        window.update(layout, i -> pack.icon(DriveMode.values()[i]), hidden, frameRight);
+        window.update(layout, i -> BarPrefs.MODES.pack(prefs).icons()[i], hidden, frameRight);
     }
 
     /** The car reported a mode, or none (null) when the link is gone. */

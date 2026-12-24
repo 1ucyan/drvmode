@@ -21,14 +21,16 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
-import java.util.function.ToIntFunction;
 
 /** Status, switches and sizes. Changes show on the panel at once. */
 public class MainActivity extends Activity {
     private static final long REFRESH_MS = 1000;
+    private static final int PACKS_IN_ROW = 5;
     private static final String OPEN_TAB = "tab";
     /** Extra: show the tab with the update. */
     static final String OPEN_UPDATE = "open_update";
@@ -88,11 +90,10 @@ public class MainActivity extends Activity {
         bindNavTab();
 
         fillModes();
-        fillPacks(findViewById(R.id.packs), BarPrefs.MODES, DriveMode.values().length,
-                (pack, i) -> pack.icon(DriveMode.values()[i]), pack -> pack.title, this::fillModes);
+        fillPacks(BarPrefs.MODES, IconPack.values(), this::fillModes, findViewById(R.id.packs));
         fillSeats();
-        fillPacks(findViewById(R.id.seat_packs), BarPrefs.SEATS, SeatSlot.values().length,
-                (pack, i) -> pack.icon(SeatSlot.values()[i]), IconPack::seatTitle, this::fillSeats);
+        fillPacks(BarPrefs.SEATS, SeatPack.values(), this::fillSeats,
+                findViewById(R.id.seat_packs), findViewById(R.id.seat_packs_own));
 
         menuTab = new MenuTab(this, prefs);
         appTab = new AppTab(this, prefs);
@@ -205,6 +206,7 @@ public class MainActivity extends Activity {
     private void bindSeatTab() {
         BarPrefs bar = BarPrefs.SEATS;
         bindSwitch(R.id.seat_visible, bar.visible);
+        bindSwitch(R.id.seat_only_parked, Prefs.SEAT_ONLY_PARKED);
         bindSwitch(R.id.seat_switch_fullscreen, bar.hideFullscreen);
         bindSwitch(R.id.seat_switch_camera, bar.hideCamera);
         bindSwitch(R.id.seat_switch_dark, bar.dark);
@@ -285,6 +287,7 @@ public class MainActivity extends Activity {
         showMemory(service);
         String gear = service == null ? null : service.gear();
         ((TextView) findViewById(R.id.seat_state)).setText(gear == null ? R.string.seat_state_unknown
+                : !Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED) ? R.string.seat_state_car_rule
                 : Vehicle.GEAR_PARK.equals(gear) ? R.string.seat_state_ready : R.string.seat_state_gear);
         handler.postDelayed(refresh, REFRESH_MS);
     }
@@ -389,23 +392,23 @@ public class MainActivity extends Activity {
 
     /** The modes on the status bar and those of the steering wheel buttons, with the chosen icons. */
     private void fillModes() {
-        IconPack pack = BarPrefs.MODES.pack(prefs);
+        int[] icons = BarPrefs.MODES.pack(prefs).icons();
         GridLayout shown = findViewById(R.id.modes);
         GridLayout wheel = findViewById(R.id.wheel_modes);
         shown.removeAllViews();
         wheel.removeAllViews();
         for (DriveMode mode : DriveMode.values()) {
-            addCheckBox(shown, pack.icon(mode), mode.title, mode.shownKey());
-            addCheckBox(wheel, pack.icon(mode), mode.title, mode.wheelKey());
+            addCheckBox(shown, icons[mode.ordinal()], mode.title, mode.shownKey());
+            addCheckBox(wheel, icons[mode.ordinal()], mode.title, mode.wheelKey());
         }
     }
 
     private void fillSeats() {
-        IconPack pack = BarPrefs.SEATS.pack(prefs);
+        int[] icons = BarPrefs.SEATS.pack(prefs).icons();
         GridLayout shown = findViewById(R.id.seat_slots);
         shown.removeAllViews();
         for (SeatSlot slot : SeatSlot.values()) {
-            addCheckBox(shown, pack.icon(slot), slot.title, slot.shownKey());
+            addCheckBox(shown, icons[slot.ordinal()], slot.title, slot.shownKey());
         }
     }
 
@@ -434,29 +437,28 @@ public class MainActivity extends Activity {
         grid.addView(box, cell);
     }
 
-    private interface PackIcon {
-        int of(IconPack pack, int index);
-    }
-
-    private void fillPacks(LinearLayout row, BarPrefs bar, int count, PackIcon icon,
-            ToIntFunction<IconPack> title, Runnable onChange) {
-        IconPack chosen = bar.pack(prefs);
-        for (IconPack pack : IconPack.values()) {
+    /** Fills the rows of tiles one after another, five in each. */
+    private void fillPacks(BarPrefs bar, IconSet[] packs, Runnable onChange, LinearLayout... rows) {
+        List<View> tiles = new ArrayList<>();
+        for (IconSet pack : packs) {
+            LinearLayout row = rows[tiles.size() / PACKS_IN_ROW];
             View tile = getLayoutInflater().inflate(R.layout.pack_tile, row, false);
-            ((TextView) tile.findViewById(R.id.pack_name)).setText(title.applyAsInt(pack));
+            ((TextView) tile.findViewById(R.id.pack_name)).setText(pack.title());
             GridLayout icons = tile.findViewById(R.id.pack_icons);
+            int count = pack.icons().length;
             icons.removeViews(count, icons.getChildCount() - count);
             for (int i = 0; i < count; i++) {
-                ((ImageView) icons.getChildAt(i)).setImageResource(icon.of(pack, i));
+                ((ImageView) icons.getChildAt(i)).setImageResource(pack.icons()[i]);
             }
-            tile.setSelected(pack == chosen);
+            tile.setSelected(pack == bar.pack(prefs));
             tile.setOnClickListener(view -> {
-                prefs.edit().putString(bar.iconPack, pack.number).apply();
-                for (int i = 0; i < row.getChildCount(); i++) {
-                    row.getChildAt(i).setSelected(row.getChildAt(i) == view);
+                prefs.edit().putString(bar.iconPack, pack.number()).apply();
+                for (View each : tiles) {
+                    each.setSelected(each == view);
                 }
                 onChange.run();
             });
+            tiles.add(tile);
             row.addView(tile);
         }
     }
