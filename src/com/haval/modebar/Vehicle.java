@@ -81,7 +81,7 @@ final class Vehicle {
     /** "1" while the media sound is muted; writing it mutes or unmutes. */
     static final String KEY_MUTE = "sys.settings.audio.media_mute_state";
 
-    /** "0" is closed. On the Tank 700 "1" is opened with a button, "3" by the reverse gear; "2" was not seen. */
+    /** "0" is closed. "1" is opened with a button, "3" by the reverse gear on some cars; "2" was not seen. */
     static boolean isCameraOn(String value) {
         return "1".equals(value) || "2".equals(value) || "3".equals(value);
     }

@@ -2,9 +2,9 @@ package com.haval.modebar;
 import static org.junit.Assert.*;
 import android.content.*; import android.view.*; import android.widget.*; import java.util.*; import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.annotation.*; import org.robolectric.shadows.*;
 
-/** The Tank 700: how it is told from the F7, its modes, its camera and the sizes of its screen. */
+/** The car of project 134: how it is told from the F7, its modes, its camera and the sizes of its screen. */
 @RunWith(RobolectricTestRunner.class) @Config(sdk = 28, qualifiers = "ru-w2880dp-h1080dp-land-mdpi", shadows = ModeBarTest.Services.class) @GraphicsMode(GraphicsMode.Mode.LEGACY)
-public class TankTest {
+public class WideTest {
     static final String PROJECT = "persist.vendor.gwm.cfg.project.code"; static final String[] CODES = {"0", "1", "2", "8", "3", "4", "5"}, NAMES = {"Обычный", "Спорт", "Эко", "Авто", "Снег", "Песок", "Грязь"};
     ModeBarTest t = new ModeBarTest();
     @Before public void up() throws Exception { forget(); ShadowSystemProperties.override(PROJECT, "134"); t.up(); }
@@ -18,15 +18,15 @@ public class TankTest {
     String lit() { StringBuilder b = new StringBuilder(); for (int i = 0; i < t.bar().getChildCount(); i++) if (t.bar().getChildAt(i).isSelected()) b.append(CODES[i]); return b.toString(); }
 
     @Test public void toldApart() throws Exception {
-        assertEquals(CarModel.TANK_700, CarModel.current()); assertEquals(CarModel.TANK_700, CarModel.of("", "TANK")); assertEquals("another project of the same make", CarModel.F7, CarModel.of("135", "TANK"));
-        assertEquals(CarModel.F7, CarModel.of("", "HAVAL")); assertEquals(CarModel.F7, CarModel.of("101", "F7")); assertEquals(CarModel.F7, CarModel.of("", null));
+        assertEquals(CarModel.P134, CarModel.current()); assertEquals(CarModel.P134, CarModel.of("134"));
+        for (String other : new String[] {"", "101", "135"}) assertEquals(CarModel.F7, CarModel.of(other));
         forget(); ShadowSystemProperties.override(PROJECT, "101"); assertEquals(CarModel.F7, CarModel.current()); assertTrue(CarModel.signs(), CarModel.signs().startsWith("проект 101, модель "));
     }
     @Test public void everyModeSendsItsCode() throws Exception {
         t.start(); assertEquals(7, t.bar().getChildCount()); assertEquals("0", lit());
         for (int i = 0; i < 7; i++) { assertEquals(NAMES[i], String.valueOf(t.bar().getChildAt(i).getContentDescription())); t.car.push(ModeBarTest.DM, "404"); t.settle(); assertEquals("", lit()); int n = t.car.sets.size(); t.tap(i); t.settle(); assertEquals(CODES[i], lit()); assertEquals(ModeBarTest.DM + "=" + CODES[i], t.car.sets.get(n)); }
         for (String none : new String[] {"6", "16", "404", "-1"}) { t.car.push(ModeBarTest.DM, none); t.settle(); assertEquals("no button for " + none, "", lit()); }
-        Set<Integer> all = new HashSet<>(); for (IconPack pack : IconPack.values()) { assertEquals(7, pack.icons().length); for (int i = 0; i < 7; i++) { int icon = pack.icons()[i]; assertEquals(pack.icon(CarModel.TANK_700.modes.get(i)), icon); assertNotNull(t.s.getDrawable(icon)); all.add(icon); } } assertEquals(35, all.size());
+        Set<Integer> all = new HashSet<>(); for (IconPack pack : IconPack.values()) { assertEquals(7, pack.icons().length); for (int i = 0; i < 7; i++) { int icon = pack.icons()[i]; assertEquals(pack.icon(CarModel.P134.modes.get(i)), icon); assertNotNull(t.s.getDrawable(icon)); all.add(icon); } } assertEquals(35, all.size());
     }
     @Test public void cameraByButtonAndByReverse() throws Exception {
         t.start(); for (String open : new String[] {"1", "3"}) { t.car.push(ModeBarTest.CAM, open); t.settle(); assertEquals("camera " + open, View.GONE, t.bar().getVisibility()); t.car.push(ModeBarTest.CAM, "0"); t.settle(); assertEquals(View.VISIBLE, t.bar().getVisibility()); }
@@ -45,6 +45,6 @@ public class TankTest {
         for (int i = 0; i < 7; i++) { assertEquals(NAMES[i], ((CheckBox) g.getChildAt(i)).getText().toString()); assertTrue(((CheckBox) g.getChildAt(i)).isChecked()); assertEquals("slippery ones only when asked for", i < 4, ((CheckBox) w.getChildAt(i)).isChecked()); }
         g.getChildAt(6).performClick(); t.settle(); assertEquals(View.GONE, t.bar().getChildAt(6).getVisibility()); assertFalse(Prefs.flag(p(), "show_5"));
         t.car.push(ModeBarTest.DM, "2"); t.settle(); ModeButtons modes = (ModeButtons) ModeBarTest.get(t.s, "modes"); modes.next(); t.settle(); assertEquals("8", lit()); modes.next(); t.settle(); assertEquals("0", lit());
-        t.car.push(ModeBarTest.DM, "5"); t.settle(); String text = AppTab.diagnosticsText(a); assertTrue(text, text.contains("Машина: Tank 700 (проект 134, модель ")); assertEquals("Грязь", a.getString(DriveMode.fromCode("5").title));
+        t.car.push(ModeBarTest.DM, "5"); t.settle(); String text = AppTab.diagnosticsText(a); assertTrue(text, text.contains("Машина: другая машина GWM (проект 134, модель ")); assertEquals("Грязь", a.getString(DriveMode.fromCode("5").title));
     }
 }

@@ -17,13 +17,12 @@ enum CarModel {
      * Read from a car on 25.12.2026. Its expert mode, 16, is not here: the car turns it on with a setting of its
      * own, which changes the stability control and the transfer case too.
      */
-    TANK_700("Tank 700", 144, 1.3f, DriveMode.NORMAL, DriveMode.SPORT, DriveMode.ECO, DriveMode.AUTO, DriveMode.SNOW,
-            DriveMode.SAND, DriveMode.MUD);
+    P134("другая машина GWM", 144, 1.3f, DriveMode.NORMAL, DriveMode.SPORT, DriveMode.ECO, DriveMode.AUTO,
+            DriveMode.SNOW, DriveMode.SAND, DriveMode.MUD);
 
-    /** The number GWM gives the car: 134 is the Tank 700. */
+    /** The number GWM gives the car. */
     private static final String PROJECT = "persist.vendor.gwm.cfg.project.code";
-    private static final String TANK_700_PROJECT = "134";
-    private static final String TANK_MODEL = "TANK";
+    private static final String P134_PROJECT = "134";
 
     /** Set by the tests. */
     static CarModel forced;
@@ -33,8 +32,8 @@ enum CarModel {
     /** Width of the side menu in px: car_left_navigation_bar_width of the car's SystemUI. */
     final int menuWidth;
     /**
-     * How much larger the settings are drawn than on the F7. GWM's own texts on the Tank 700 are 1.13 to 1.36 times
-     * as large, the clock on the status bar 1.31.
+     * How much larger the settings are drawn than on the F7. GWM's own texts on the wide screen are 1.13 to
+     * 1.36 times as large, the clock on the status bar 1.31.
      */
     final float settingsScale;
     /** The modes that have a button, in the order of the buttons. */
@@ -52,15 +51,14 @@ enum CarModel {
             return forced;
         }
         if (found == null) {
-            found = of(project(), Build.MODEL);
+            found = of(project());
         }
         return found;
     }
 
-    /** The name of the model counts only where the number cannot be read: other Tanks may have it too. */
-    static CarModel of(String project, String model) {
-        boolean tank = project.isEmpty() ? TANK_MODEL.equals(model) : TANK_700_PROJECT.equals(project);
-        return tank ? TANK_700 : F7;
+    /** Any project that is not known is treated as the F7. */
+    static CarModel of(String project) {
+        return P134_PROJECT.equals(project) ? P134 : F7;
     }
 
     /** What the choice was made by, for the diagnostics. */
