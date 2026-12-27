@@ -74,6 +74,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private SeatButtons seats;
     private SeatFour seatFour;
     private CarControls controls;
+    private SteerKeeper steerKeeper;
     private final Map<BarPrefs, CarBar> carBars = new EnumMap<>(BarPrefs.class);
     private UpdateButton updateButton;
     private Cruise cruise;
@@ -239,6 +240,8 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
                 line(text, getString(button.title), controls.describe(button));
             }
         }
+        line(text, "Сохранять усилие руля", !Prefs.flag(prefs, Prefs.STEER_KEEP) ? "выключено"
+                : "включено, " + prefs.getString(Prefs.STEER_KEPT, "ещё ничего"));
         line(text, "Перехват Mute", muteKey.state());
         line(text, "Высота верхней панели", seenPanelHeight > 0 ? seenPanelHeight + " px" : "не измерена");
         line(text, "Панель на экране", panelHidden ? "скрыта (полноэкранное приложение)" : "видна");
@@ -292,6 +295,12 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         seats = new SeatButtons(this, windows, prefs, this);
         seatFour = new SeatFour(this, this, handler);
         controls = new CarControls(this, this, handler, () -> carBars.values().forEach(CarBar::paint));
+        steerKeeper = new SteerKeeper(prefs, controls, handler);
+        controls.setOnTaken((button, value) -> {
+            if (button == CarButton.STEER) {
+                steerKeeper.onTap(value);
+            }
+        });
         for (BarPrefs row : BarPrefs.values()) {
             if (!CarButton.of(row).isEmpty()) {
                 carBars.put(row, new CarBar(this, windows, prefs, row, controls));
@@ -349,6 +358,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             modes.close();
             seats.close();
             controls.close();
+            steerKeeper.close();
             carBars.values().forEach(CarBar::close);
             carBars.clear();
             Updater.of(this).setListener(null);
@@ -410,7 +420,11 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences preferences, String key) {
-        if (Prefs.LAST_MODE.equals(key)) {
+        if (Prefs.LAST_MODE.equals(key) || Prefs.STEER_KEPT.equals(key)) {
+            return;
+        }
+        if (Prefs.STEER_KEEP.equals(key)) {
+            steerKeeper.onSwitch();
             return;
         }
         if (Prefs.MODE_MEMORY.equals(key)) {
@@ -627,6 +641,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         DiagLog.add(linked ? "Связь с машиной есть" : "Связь с машиной потеряна");
         memory.onLinkChanged(linked, linked && !everLinked);
         everLinked |= linked;
+        steerKeeper.onLink(linked);
         muteKey.setLinked(linked);
         if (!linked) {
             currentCode = null;
@@ -663,6 +678,9 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         }
         if (CarButton.keys().contains(key)) {
             controls.onValue(key, value);
+            if (CarButton.STEER.key.equals(key)) {
+                steerKeeper.onValue(value);
+            }
             return;
         }
         if (Vehicle.KEY_GEAR.equals(key)) {
@@ -690,8 +708,11 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             currentCode = value;
             DiagLog.add("Режим от машины: " + value);
             modes.onMode(value);
+            controls.onDriveMode();
+            steerKeeper.onMode(value);
         } else if (Vehicle.KEY_POWER.equals(key)) {
             DiagLog.add("Зажигание: " + value);
+            steerKeeper.onPower(value);
         }
         memory.onValue(key, value);
     }

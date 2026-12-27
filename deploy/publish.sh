@@ -1,5 +1,5 @@
 #!/bin/bash
-# Puts the built DrvMode-F7.apk on vnlab.ru/drvmode, from where installed copies update themselves:
+# Puts the built DrvMode-F7-<version>.apk on vnlab.ru/drvmode, from where installed copies update themselves:
 #   deploy/publish.sh
 # Where to put it is not in the repository: VNLAB_HOST (user@server), VNLAB_KEY (file of the ssh key) and VNLAB_DIR
 # (folder the site hands out) come from the environment or from ~/.config/drvmode/deploy.env.
@@ -18,13 +18,14 @@ LIBS=$(find "$TOOLS/deb/usr/lib" -name '*.so*' -printf '%h\n' | sort -u | paste 
 # Installed copies accept only this key (modebar.jks).
 SIGNER=5378440a
 SITE=https://vnlab.ru/drvmode
+APK=DrvMode-F7-$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml).apk
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-"$TOOLS/jdk/bin/java" -Xmx200m -jar "$SDK/apksigner.jar" verify --min-sdk-version 28 --print-certs DrvMode-F7.apk > "$WORK/certs"
+"$TOOLS/jdk/bin/java" -Xmx200m -jar "$SDK/apksigner.jar" verify --min-sdk-version 28 --print-certs "$APK" > "$WORK/certs"
 grep -q "SHA-256 digest: $SIGNER" "$WORK/certs" || { echo 'APK подписан другим ключом' >&2; exit 1; }
-LD_LIBRARY_PATH=$LIBS "$SDK/aapt2" dump badging DrvMode-F7.apk > "$WORK/badging"
-NAME=$(python3 -I - "$WORK" CHANGELOG.md DrvMode-F7.apk <<'PY'
+LD_LIBRARY_PATH=$LIBS "$SDK/aapt2" dump badging "$APK" > "$WORK/badging"
+NAME=$(python3 -I - "$WORK" CHANGELOG.md "$APK" <<'PY'
 import hashlib, json, re, sys
 work, changelog, apk = sys.argv[1:]
 code, version = re.search(r"name='com\.haval\.modebar' versionCode='(\d+)' versionName='([\d.]+)'", open(work + '/badging').read()).groups()
@@ -40,7 +41,7 @@ json.dump({'versionCode': int(code), 'versionName': version, 'file': name, 'size
 print(name)
 PY
 )
-cp DrvMode-F7.apk "$WORK/$NAME"
+cp "$APK" "$WORK/$NAME"
 tar -c -C "$WORK" "$NAME" latest.json | ssh -i "$KEY" -o IdentitiesOnly=yes "$HOST" "set -eu
 sudo mkdir -p $DIR/new
 sudo tar -x --no-same-owner -C $DIR/new
@@ -50,5 +51,5 @@ sudo mv $DIR/new/latest.json $DIR/latest.json
 sudo rmdir $DIR/new"
 # What the site really hands out.
 curl -fsS -m 30 "$SITE/latest.json" | cmp - "$WORK/latest.json"
-curl -fsS -m 60 "$SITE/$NAME" | cmp - DrvMode-F7.apk
+curl -fsS -m 60 "$SITE/$NAME" | cmp - "$APK"
 echo "Выложено: $SITE/$NAME"

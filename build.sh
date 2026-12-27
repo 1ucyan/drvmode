@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds and signs DrvMode-F7.apk without Gradle.
+# Builds and signs DrvMode-F7-<version>.apk without Gradle; the version is in AndroidManifest.xml.
 # By default without the Android SDK too:
 #   TOOLS: folder with jdk, jadx (its jar carries D8) and the unpacked Ubuntu packages aapt, zipalign, apksigner.
 #   FRAMEWORK: Robolectric's android-all jar for Android 9 (classes and resources of the platform).
@@ -9,6 +9,7 @@
 #   and a phone or head unit then refuses to update an installed DrvMode F7 signed with the old one.
 set -euo pipefail
 cd "$(dirname "$0")"
+APK=DrvMode-F7-$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml).apk
 TOOLS=${TOOLS:-$HOME/.cache/haval/tools}
 FRAMEWORK=${FRAMEWORK:-$HOME/.cache/haval/dl/android-all-9.jar}
 OUT=${OUT:-$HOME/.cache/haval/build}
@@ -47,7 +48,7 @@ if [ ! -f modebar.jks ]; then
         -keyalg RSA -keysize 2048 -validity 10000 -dname CN=ModeBar
 fi
 "$JAVA/java" -Xmx200m -jar "$SIGNER_JAR" sign --ks modebar.jks --ks-pass env:KS_PASS \
-    --min-sdk-version 28 --out DrvMode-F7.apk "$OUT/aligned.apk"
-rm -f DrvMode-F7.apk.idsig
-"$JAVA/java" -Xmx200m -jar "$SIGNER_JAR" verify --min-sdk-version 28 DrvMode-F7.apk
-ls -l DrvMode-F7.apk
+    --min-sdk-version 28 --out "$APK" "$OUT/aligned.apk"
+rm -f "$APK.idsig"
+"$JAVA/java" -Xmx200m -jar "$SIGNER_JAR" verify --min-sdk-version 28 "$APK"
+ls -l "$APK"

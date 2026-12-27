@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Car functions on the status bar: the thing is solid, what it does is a line. -->
+<!-- From the user's set "Haval F7 II": ic_climate_defrost. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M1.8 6.2C8.2 3 15.8 3 22.2 6.2L19.6 13.2C14.6 11.3 9.4 11.3 4.4 13.2Z" android:fillColor="#FFFFFFFF" />
-    <path android:pathData="M5.6 22.8V15.8M3.4999999999999996 17.900000000000002L5.6 15.8L7.699999999999999 17.900000000000002M12 22V15M9.9 17.1L12 15L14.1 17.1M18.4 22.8V15.8M16.299999999999997 17.900000000000002L18.4 15.8L20.5 17.900000000000002" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M1.3 7Q12 .6 22.7 7L18.6 19Q12 17.4 5.4 19Z" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M8 20q1.6 -2.7 0 -5.5q-1.6 -2.5 0 -5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M6.15 11.5l2 -4l1.5 4Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M12 20q1.6 -2.7 0 -5.5q-1.6 -2.5 0 -5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M10.15 11.5l2 -4l1.5 4Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M16 20q1.6 -2.7 0 -5.5q-1.6 -2.5 0 -5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M14.15 11.5l2 -4l1.5 4Z" android:fillColor="#FFFFFFFF"/>
 </vector>

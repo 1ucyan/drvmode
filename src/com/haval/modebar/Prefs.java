@@ -66,6 +66,10 @@ final class Prefs {
     static final String MODE_MEMORY = "mode_memory";
     /** Code of the mode the car last reported while driving, for the mode memory. */
     static final String LAST_MODE = "last_mode";
+    /** "Сохранять выбранный вручную режим усилия руля"; off by default. */
+    static final String STEER_KEEP = "steer_keep";
+    /** The value of CarButton.STEER that is kept. */
+    static final String STEER_KEPT = "steer_kept";
     /** The back/home buttons go away where the status bar does; off by default. */
     static final String NAV_HIDE_FULLSCREEN = "nav_hide_fullscreen";
     /** Pixels of the gesture handle's touch area above the line. */
@@ -96,7 +100,7 @@ final class Prefs {
         boolean off = key.endsWith(DARK_ICONS) || MENU_BUTTON.equals(key)
                 || (SEAT_PREFIX + VISIBLE).equals(key) || key.startsWith(CarButton.SHOWN)
                 || NAV_BUTTONS.equals(key) || GESTURES.equals(key)
-                || MODE_MEMORY.equals(key) || NAV_HIDE_FULLSCREEN.equals(key)
+                || MODE_MEMORY.equals(key) || STEER_KEEP.equals(key) || NAV_HIDE_FULLSCREEN.equals(key)
                 // The slippery road modes come into the wheel button's round only when asked for.
                 || DriveMode.SNOW.wheelKey().equals(key) || DriveMode.SAND.wheelKey().equals(key)
                 || DriveMode.OFF_ROAD.wheelKey().equals(key) || DriveMode.MUD.wheelKey().equals(key);

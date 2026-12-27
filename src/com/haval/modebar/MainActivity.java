@@ -24,6 +24,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -97,6 +98,7 @@ public class MainActivity extends Activity {
         bindSwitch(R.id.switch_camera, Prefs.HIDE_CAMERA);
         bindSwitch(R.id.switch_dark, Prefs.DARK_ICONS);
         bindSwitch(R.id.switch_memory, Prefs.MODE_MEMORY);
+        bindSwitch(R.id.steer_keep, Prefs.STEER_KEEP);
         bindSwitch(R.id.switch_cruise, Prefs.CRUISE_SHOW);
         bindSwitch(R.id.switch_update, Prefs.UPDATE_CHECK);
         memoryState = findViewById(R.id.memory_state);
@@ -343,6 +345,11 @@ public class MainActivity extends Activity {
                     : getString(R.string.status_link_off));
         }
         showMemory(service);
+        String kept = SteerKeeper.kept(prefs);
+        int place = Arrays.asList(CarButton.STEER.round).indexOf(kept);
+        ((TextView) findViewById(R.id.steer_keep_state)).setText(!Prefs.flag(prefs, Prefs.STEER_KEEP)
+                ? getString(R.string.memory_off) : getString(R.string.steer_kept, getString(
+                        place < 0 ? R.string.memory_none : CarButton.STEER.names[place])));
         String gear = service == null ? null : service.gear();
         ((TextView) findViewById(R.id.seat_state)).setText(gear == null ? R.string.seat_state_unknown
                 : !Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED) ? R.string.seat_state_car_rule

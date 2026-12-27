@@ -1,6 +1,7 @@
 package com.haval.modebar;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,10 +24,10 @@ enum CarButton {
     /** The climate screen writes both temperatures and the fan to keys of their own and the car answers in these. */
     TEMP_DRIVER(BarPrefs.CLIMATE, R.string.climate_temp_driver, "car.hvac.driver_temperature",
             "car.hvac.driver_temperature_stepless", 16, 32, 0.5f,
-            R.drawable.ic_car_temp_less, R.drawable.ic_car_mark_driver, R.drawable.ic_car_temp_more),
+            R.drawable.ic_car_temp_l_less, R.drawable.ic_car_mark_driver, R.drawable.ic_car_temp_l_more),
     TEMP_PASSENGER(BarPrefs.CLIMATE, R.string.climate_temp_passenger, "car.hvac.pass_temperature",
             "car.hvac.passenger_temperature_stepless", 16, 32, 0.5f,
-            R.drawable.ic_car_temp_less, R.drawable.ic_car_mark_passenger, R.drawable.ic_car_temp_more),
+            R.drawable.ic_car_temp_r_less, R.drawable.ic_car_mark_passenger, R.drawable.ic_car_temp_r_more),
     FRONT_BLOW(BarPrefs.CLIMATE, Kind.SWITCH, R.string.climate_front_blow, "car.hvac.front_defrost_enable", "1",
             R.drawable.ic_car_front_blow),
     FRONT_HEAT(BarPrefs.CLIMATE, Kind.SWITCH, R.string.climate_front_heat, "car.hvac.front_windshield_heat", "1",
@@ -72,7 +73,7 @@ enum CarButton {
         SWITCH,
         /** 0 to "on", a tap goes one up and from the last one to 0, as on the car's climate screen. */
         LEVEL,
-        /** One of the values after another, a tap takes the next; the dots tell which. */
+        /** One of the values after another, a tap takes the next; its name stands under the icon. */
         ROUND,
         /** A minus, the number and a plus. */
         STEP
@@ -128,6 +129,11 @@ enum CarButton {
 
     String shownKey() {
         return SHOWN + name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Whether a ROUND has this value. */
+    boolean has(String value) {
+        return Arrays.asList(round).contains(value);
     }
 
     /** The picture for the settings. */

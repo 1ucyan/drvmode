@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Car functions on the status bar: the thing is solid, what it does is a line. -->
+<!-- From the user's set "Haval F7 II": ic_climate_heat_l. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M1.8 5.8C1.4 3.6 5 3 5.5 5.2L8 16.4H15.4C17.6 16.4 18.8 17.6 18.8 19.4V20.6H6.6C5.4 20.6 4.8 19.9 4.6 19Z" android:fillColor="#FFFFFFFF" />
-    <path android:pathData="M10.8 3.4C8.8 6.57 12.8 9.03 10.8 12.2M15.2 3.4C13.2 6.57 17.2 9.03 15.2 12.2M19.6 3.4C17.6 6.57 21.6 9.03 19.6 12.2" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M2.5 3L3.1 5M4.2 8.5L6 16Q6.5 18 9 18H22M8 21.5H19" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.15" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M11 14.5c3 -5.5 -3 -5.5 0 -11" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.55" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M15 14.5c3 -5.5 -3 -5.5 0 -11" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.55" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M19 14.5c3 -5.5 -3 -5.5 0 -11" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.55" android:strokeLineCap="round" android:strokeLineJoin="round"/>
 </vector>

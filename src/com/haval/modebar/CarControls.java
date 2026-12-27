@@ -7,6 +7,7 @@ import android.widget.Toast;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * What the car functions on the status bar are at, and what a tap does. The new value shows at once and goes back
@@ -16,7 +17,7 @@ final class CarControls {
     /** How long the car has to confirm. It has answered in 0.1 to 0.3 s. */
     static final long CONFIRM_MS = 4000;
     /** What the adapter says about a thing the car does not have. */
-    private static final String ABSENT = "-1";
+    static final String ABSENT = "-1";
 
     interface Car {
         void set(String key, String value, Vehicle.SetCallback callback);
@@ -35,11 +36,16 @@ final class CarControls {
      */
     private final Map<String, String> sent = new HashMap<>();
     private Toast toast;
+    private BiConsumer<CarButton, String> onTaken = (button, value) -> {};
 
     private static final class Pending {
         String value;
         /** Holds for the whole time of the answer, whatever the car tells meanwhile. */
         boolean round;
+        /** The car has told this value since: what it tells next is a new change. */
+        boolean told;
+        /** Not a tap: a failure is only noted. */
+        boolean quiet;
         Runnable timeout;
     }
 
@@ -48,6 +54,11 @@ final class CarControls {
         this.car = car;
         this.handler = handler;
         this.onChange = onChange;
+    }
+
+    /** Hears of every tap the car has taken. */
+    void setOnTaken(BiConsumer<CarButton, String> onTaken) {
+        this.onTaken = onTaken;
     }
 
     void close() {
@@ -69,9 +80,21 @@ final class CarControls {
                 // Not an answer to a tap: it was changed elsewhere.
                 sent.remove(key);
             }
-        } else if (!asked.round && same(asked.value, value)) {
+        } else if (same(asked.value, value)) {
+            asked.told = true;
+            if (!asked.round) {
+                forget(key);
+            }
+        } else if (asked.told && !same(value, before)) {
+            // Taken, and then changed elsewhere.
             forget(key);
         }
+        onChange.run();
+    }
+
+    /** The car changes a ROUND of its own with the drive mode: from here on its word counts again. */
+    void onDriveMode() {
+        sent.clear();
         onChange.run();
     }
 
@@ -86,6 +109,15 @@ final class CarControls {
     String value(CarButton button) {
         Pending asked = pending.get(button.key);
         return asked != null ? asked.value : sent.containsKey(button.key) ? sent.get(button.key) : values.get(button.key);
+    }
+
+    /** The car's own last word, null if there was none. */
+    String told(CarButton button) {
+        return values.get(button.key);
+    }
+
+    boolean isAsked(CarButton button) {
+        return pending.containsKey(button.key);
     }
 
     boolean isBright(CarButton button) {
@@ -112,6 +144,12 @@ final class CarControls {
         }
         float level = number(value(button));
         return level > 0 ? Math.round(level) : 0;
+    }
+
+    /** Which of its values a ROUND is at, or null. */
+    String word(CarButton button) {
+        int place = level(button);
+        return place == 0 ? null : context.getString(button.names[place - 1]);
     }
 
     /** "21", "21.5" or a dash. */
@@ -147,8 +185,8 @@ final class CarControls {
                 break;
             case ROUND:
                 int next = level(button) % button.round.length;
-                // Three dots do not say which is which. Before the command: a refusal takes the place of the name.
-                toast(context.getString(button.names[next]));
+                // Before the command: a refusal takes the place of the name.
+                toast(title + ": " + context.getString(button.names[next]));
                 ask(button, button.round[next]);
                 break;
             default:
@@ -170,16 +208,29 @@ final class CarControls {
         }
     }
 
+    /** Sets a ROUND without a tap. */
+    void restore(CarButton button, String value) {
+        ask(button, value, true);
+    }
+
     private void ask(CarButton button, String value) {
+        ask(button, value, false);
+    }
+
+    private void ask(CarButton button, String value, boolean quiet) {
         forget(button.key);
         Pending asked = new Pending();
         asked.value = value;
+        asked.quiet = quiet;
         asked.round = button.kind == CarButton.Kind.ROUND;
         asked.timeout = asked.round ? () -> keep(button, asked)
                 : () -> giveUp(button, asked, R.string.car_not_applied);
         pending.put(button.key, asked);
         onChange.run();
         car.set(button.writeKey, value, result -> {
+            if (result == Vehicle.Result.ACCEPTED && !quiet) {
+                onTaken.accept(button, value);
+            }
             if (pending.get(button.key) != asked) {
                 return;
             }
@@ -199,8 +250,9 @@ final class CarControls {
             return;
         }
         forget(button.key);
-        sent.put(button.key, asked.value);
+        sent.remove(button.key);
         if (!same(asked.value, values.get(button.key))) {
+            sent.put(button.key, asked.value);
             DiagLog.add(button + " = " + asked.value + " принято, но машина сообщает " + values.get(button.key));
         }
         onChange.run();
@@ -213,7 +265,9 @@ final class CarControls {
         DiagLog.add(button + " = " + asked.value + " не вышло, у машины " + values.get(button.key));
         forget(button.key);
         onChange.run();
-        toast(context.getString(text, context.getString(button.title)));
+        if (!asked.quiet) {
+            toast(context.getString(text, context.getString(button.title)));
+        }
     }
 
     private void forget(String key) {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DrvMode v2.18</string>
+    <string name="app_name">DrvMode</string>
     <string name="service_description">Показывает на верхней панели кнопки режимов вождения и памяти кресла, кнопку, которая скрывает боковое меню, а по желанию – кнопки «Назад», «Домой» и полоску жестов. Следит, какое приложение открыто и где стоят кнопки бокового меню. Содержимое приложений не читает.</string>
 
     <string name="mode_normal">Обычный</string>
@@ -108,10 +108,13 @@
     <string name="wheel_no_service">Служба кнопок не запущена, нажатия не видны.</string>
 
     <string name="steer_title">Усилие руля</string>
-    <string name="steer_text">Одна кнопка сразу после режимов вождения. Касание переключает по кругу: Лёгкий, Комфорт, Спорт. Точки под рулём показывают, что включено: одна, две или три.</string>
-    <string name="steer_light">Руль: Лёгкий</string>
-    <string name="steer_comfort">Руль: Комфорт</string>
-    <string name="steer_sport">Руль: Спорт</string>
+    <string name="steer_text">Одна кнопка сразу после режимов вождения. Касание переключает по кругу: Лёгкий, Комфорт, Спорт. Под рулём написано, что включено сейчас. Если машина сменила режим сама, надпись тоже изменится.</string>
+    <string name="steer_keep">Сохранять выбранный вручную режим усилия руля</string>
+    <string name="steer_keep_text">Вместе с режимом вождения машина меняет и усилие руля. Если включить, приложение вернёт выбранное вами: примерно через секунду после смены режима и через несколько секунд после запуска двигателя. Выбирать можно кнопкой на панели или на экране машины.</string>
+    <string name="steer_kept">Сохраняется: %1$s</string>
+    <string name="steer_light">Лёгкий</string>
+    <string name="steer_comfort">Комфорт</string>
+    <string name="steer_sport">Спорт</string>
     <string name="climate_visible">Показывать кнопки климата на верхней панели</string>
     <string name="climate_text">Отметьте, что вынести на панель. Кнопка горит, пока функция включена. Температура и вентилятор занимают три места: минус, число и плюс.</string>
     <string name="climate_auto">Авто</string>

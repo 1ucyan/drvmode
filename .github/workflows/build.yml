@@ -1,4 +1,4 @@
-# Builds DrvMode-F7.apk and runs the tests on every push; a tag v* also makes a release with the APK.
+# Builds DrvMode-F7-<version>.apk and runs the tests on every push; a tag v* also makes a release with the APK.
 # Signing: secrets MODEBAR_JKS (modebar.jks in base64) and MODEBAR_KS_PASS. Without them the APK is signed
 # with a new key, cannot update an installed DrvMode F7 and no release is made.
 name: build
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: DrvMode-F7
-          path: DrvMode-F7.apk
+          path: DrvMode-F7-*.apk
 
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v') && env.HAS_KEY == '1'
@@ -78,4 +78,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes=$(awk -v v="## ${GITHUB_REF_NAME#v}" '$0 ~ "^## " {p = index($0, v) == 1} p' CHANGELOG.md)
-          gh release create "$GITHUB_REF_NAME" DrvMode-F7.apk --title "DrvMode F7 ${GITHUB_REF_NAME#v}" --notes "$notes"
+          gh release create "$GITHUB_REF_NAME" DrvMode-F7-*.apk --title "DrvMode F7 ${GITHUB_REF_NAME#v}" --notes "$notes"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cruise control: a speedometer with a mark at the set speed. -->
+<!-- From the user's set "Haval F7 II": ic_cruise_control. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M5.2 19.5A9.3 9.3 0 1 1 18.8 19.5M12 13.4L15.6 9.4" android:strokeColor="#FFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
-    <path android:pathData="M10.5 13.4A1.5 1.5 0 1 1 13.5 13.4A1.5 1.5 0 1 1 10.5 13.4Z" android:fillColor="#FFFFFF"/>
-    <path android:pathData="M19.6 2.2L22.4 4.6L18.9 5.6Z" android:strokeColor="#FFFFFF" android:strokeWidth="1" android:strokeLineJoin="round" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M6 20A9 9 0 1 1 19 20M13 4V6M4 13H6M20 13H22M18 8L19.5 6.7M13 13L8.7 8.7M2 2L5.5 5.5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M6.5 6.5L1 5L5 1Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M11.1 13a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0Z" android:fillColor="#FFFFFFFF"/>
 </vector>

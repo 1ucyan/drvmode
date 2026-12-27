@@ -59,6 +59,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:columnCount="3" />
+
+                <Switch
+                    android:id="@+id/steer_keep"
+                    style="@style/Row"
+                    android:text="@string/steer_keep" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/steer_keep_text" />
+
+                <TextView
+                    android:id="@+id/steer_keep_state"
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:textColor="@color/accent" />
             </LinearLayout>
 
             <LinearLayout style="@style/Card">

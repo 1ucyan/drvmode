@@ -9,17 +9,22 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.widget.ImageView;
 
-/** A button of the car functions: an icon, with dots for the steps of a heater, or a number with a small mark. */
+import java.util.Objects;
+
+/** A button of the car functions: an icon, with dots for the steps of a heater or a word under it, or a number with a small mark. */
 final class CarButtonView extends ImageView {
     private static final int DOTS = 3;
     /** Width to height of the word AUTO, in hundredths. */
-    private static final int WIDEST = 325;
+    private static final int WIDEST = 296;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean hasNumber;
     private String number;
     /** Lit dots; -1: no dots. */
     private int level = -1;
+    /** All the words that may stand under the icon, for one size of letters; null: this button has none. */
+    private String[] words;
+    private String word;
 
     CarButtonView(Context context) {
         super(context);
@@ -40,6 +45,19 @@ final class CarButtonView extends ImageView {
             this.level = level;
             invalidate();
         }
+    }
+
+    /** What the button is at, null when that is not known. */
+    void setWord(String word, String[] words) {
+        if (this.words == null || !Objects.equals(word, this.word)) {
+            this.words = words;
+            this.word = word;
+            invalidate();
+        }
+    }
+
+    String word() {
+        return word;
     }
 
     String number() {
@@ -71,6 +89,10 @@ final class CarButtonView extends ImageView {
             drawNumber(canvas, icon);
             return;
         }
+        if (words != null && word != null) {
+            drawWord(canvas, icon);
+            return;
+        }
         super.onDraw(canvas);
         if (level >= 0) {
             float radius = Math.max(1.5f, icon / 14f);
@@ -80,6 +102,31 @@ final class CarButtonView extends ImageView {
                 canvas.drawCircle(getWidth() / 2f + (i - 1) * radius * 3.6f, y, radius, paint);
             }
         }
+    }
+
+    /** The icon a little smaller and higher, the word under it. */
+    private void drawWord(Canvas canvas, int icon) {
+        paint.setTextSize(icon * 0.62f);
+        float wide = 0;
+        for (String any : words) {
+            wide = Math.max(wide, paint.measureText(any));
+        }
+        float room = getWidth() * 0.96f;
+        if (wide > room) {
+            paint.setTextSize(paint.getTextSize() * room / wide);
+        }
+        float letters = -paint.ascent() * 0.78f;
+        float gap = icon * 0.14f;
+        // The tails of the letters need a little room too.
+        float size = Math.min(icon * 0.86f, getHeight() - letters - gap - paint.descent() - 1);
+        float top = (getHeight() - letters - gap - size) / 2f;
+        canvas.save();
+        canvas.translate(getWidth() / 2f, top + size / 2);
+        canvas.scale(size / icon, size / icon);
+        canvas.translate(-getWidth() / 2f, -getHeight() / 2f);
+        super.onDraw(canvas);
+        canvas.restore();
+        canvas.drawText(word, getWidth() / 2f, top + size + gap + letters, paint);
     }
 
     private void drawNumber(Canvas canvas, int icon) {

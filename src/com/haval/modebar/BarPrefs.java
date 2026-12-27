@@ -58,6 +58,9 @@ enum BarPrefs {
         Layout measure(Context context, SharedPreferences prefs, int screenWidth) {
             Layout modes = MODES.measure(context, prefs, screenWidth);
             Layout layout = super.measure(context, prefs, screenWidth);
+            // The name of the mode stands under the icon.
+            layout.buttonWidth = layout.buttonWidth * 3 / 2;
+            layout.width = layout.buttonWidth * layout.shown;
             layout.left = modes.left + (modes.shown == 0 ? 0 : modes.width + layout.gap);
             if (prefs.contains(SEATS.position) && Prefs.flag(prefs, SEATS.visible)) {
                 // The user has put the seat right behind the modes.

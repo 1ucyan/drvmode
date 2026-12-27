@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Car functions on the status bar: the thing is solid, what it does is a line. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M14.2 4.6H14.8C19.4 4.6 22.6 7.6 22.6 12S19.4 19.4 14.8 19.4H14.2Q12.6 12 14.2 4.6Z" android:fillColor="#FFFFFFFF" />
-    <path android:pathData="M1.6 18L5.9 6L10.2 18M3.2 14.2H8.6" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+<!-- From the user's set "Haval F7 II": ic_light_auto. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="21.45dp" android:height="7.25dp" android:viewportWidth="21.45" android:viewportHeight="7.25">
+    <group android:translateX="-1.28" android:translateY="-8.38">
+    <group android:translateX="2.01" android:translateY="9.3" android:scaleX="0.54" android:scaleY="0.54">
+    <path android:pathData="M0 10L3.5 0L7 10M1.5 6.5H5.5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+    <group android:translateX="7.41" android:translateY="9.3" android:scaleX="0.54" android:scaleY="0.54">
+    <path android:pathData="M0 0V6.5Q0 10 3.5 10Q7 10 7 6.5V0" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+    <group android:translateX="12.81" android:translateY="9.3" android:scaleX="0.54" android:scaleY="0.54">
+    <path android:pathData="M0 0H7M3.5 0V10" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+    <group android:translateX="18.21" android:translateY="9.3" android:scaleX="0.54" android:scaleY="0.54">
+    <path android:pathData="M0 4Q0 0 3.5 0Q7 0 7 4V6Q7 10 3.5 10Q0 10 0 6Z" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+    </group>
 </vector>

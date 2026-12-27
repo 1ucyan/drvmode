@@ -52,6 +52,14 @@ final class CarBar {
         paint();
     }
 
+    private String[] words(CarButton button) {
+        String[] words = new String[button.names.length];
+        for (int i = 0; i < words.length; i++) {
+            words[i] = row.getContext().getString(button.names[i]);
+        }
+        return words;
+    }
+
     void paint() {
         int cell = 0;
         for (CarButton button : buttons) {
@@ -62,8 +70,13 @@ final class CarBar {
             CarButtonView last = (CarButtonView) row.button(cell + button.icons.length / 2);
             if (button.kind == CarButton.Kind.STEP) {
                 last.setNumber(controls.text(button));
-            } else if (button.kind == CarButton.Kind.LEVEL || button.kind == CarButton.Kind.ROUND) {
+            } else if (button.kind == CarButton.Kind.LEVEL) {
                 last.setLevel(controls.level(button));
+            } else if (button.kind == CarButton.Kind.ROUND) {
+                String word = controls.word(button);
+                last.setWord(word, words(button));
+                String title = row.getContext().getString(button.title);
+                last.setContentDescription(word == null ? title : title + ": " + word);
             }
             cell += button.icons.length;
         }
