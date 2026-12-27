@@ -8,13 +8,20 @@
 
     <!-- The tabs stand right next to the sections, and both together in the middle of the screen. -->
 
-    <com.haval.modebar.SideTabs
-        android:id="@+id/tabs"
+    <ScrollView
         android:layout_width="244dp"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <com.haval.modebar.SideTabs
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </ScrollView>
 
     <LinearLayout
-        android:layout_width="860dp"
+        android:layout_width="@dimen/sections_width"
         android:layout_height="match_parent"
         android:layout_marginStart="20dp"
         android:orientation="vertical"
@@ -47,9 +54,10 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:singleLine="true"
                         android:text="@string/app_name"
                         android:textColor="@color/text"
-                        android:textSize="24sp" />
+                        android:textSize="20sp" />
 
                     <TextView
                         android:id="@+id/version"
@@ -115,6 +123,21 @@
             <include
                 android:id="@+id/page_seats"
                 layout="@layout/seat_tab"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/page_climate"
+                layout="@layout/car_tab"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/page_heat"
+                layout="@layout/car_tab"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/page_light"
+                layout="@layout/car_tab"
                 android:visibility="gone" />
 
             <include

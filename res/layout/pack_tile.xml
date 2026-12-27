@@ -28,6 +28,8 @@
         <ImageView style="@style/PackIcon" />
 
         <ImageView style="@style/PackIcon" />
+
+        <ImageView style="@style/PackIcon" />
     </GridLayout>
 
     <TextView

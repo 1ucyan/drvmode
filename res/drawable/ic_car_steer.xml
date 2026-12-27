@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Car functions on the status bar: the thing is solid, what it does is a line. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M3.00 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M9.57 12a2.43 2.43 0 1 0 4.86 0a2.43 2.43 0 1 0 -4.86 0Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M3 11.28L9.57 12M21 11.28L14.43 12M12 14.43V21" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+</vector>

@@ -21,8 +21,11 @@ class ButtonRow extends LinearLayout {
     }
 
     ImageView addButton(int title, Runnable onClick) {
-        ImageView button = new ImageView(getContext());
-        button.setContentDescription(getContext().getString(title));
+        return addButton(new ImageView(getContext()), getContext().getString(title), onClick);
+    }
+
+    ImageView addButton(ImageView button, String title, Runnable onClick) {
+        button.setContentDescription(title);
         button.setOnClickListener(view -> onClick.run());
         addView(button);
         return button;

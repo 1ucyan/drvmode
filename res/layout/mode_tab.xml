@@ -44,6 +44,25 @@
 
             <LinearLayout style="@style/Card">
 
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/steer_title"
+                    android:textSize="17sp" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/steer_text" />
+
+                <GridLayout
+                    android:id="@+id/steer_buttons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="3" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
                 <include
                     android:id="@+id/slider_position"
                     layout="@layout/slider" />
@@ -93,6 +112,19 @@
                     android:id="@+id/switch_dark"
                     style="@style/Row"
                     android:text="@string/switch_dark" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/switch_cruise"
+                    style="@style/Row"
+                    android:text="@string/cruise_switch" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/cruise_text" />
             </LinearLayout>
 
             <LinearLayout style="@style/Card">

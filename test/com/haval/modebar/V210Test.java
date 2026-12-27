@@ -56,7 +56,7 @@ public class V210Test {
     }
     @Test public void storageCancelled() { ModeBarTest.shadowOf(app()).denyPermissions(RIGHT); MainActivity a = open(); a.findViewById(R.id.settings_export).performClick(); AlertDialog d = last(); d.getButton(-1).performClick(); d.getButton(-2).performClick(); idle(); a.onRequestPermissionsResult(7, new String[0], new int[0]); assertFalse(d.isShowing()); assertFalse(SettingsFile.file().exists()); a.onRequestPermissionsResult(8, new String[0], new int[0]); a.findViewById(R.id.settings_import).performClick(); assertNotSame("asked again next time", d, last()); }
     @Test public void fullPathInTheEngineeringMenu() {
-        MainActivity a = open(); ModeBarTest.tab(a, 3); a.findViewById(R.id.lock_menu_button).performClick(); AlertDialog d = last(); ArrayList<View> found = new ArrayList<>(); d.getWindow().getDecorView().findViewsWithText(found, "Инженерное меню → " + PATH, View.FIND_VIEWS_WITH_TEXT); assertEquals(1, found.size());
+        MainActivity a = open(); ModeBarTest.tab(a, 6); a.findViewById(R.id.lock_menu_button).performClick(); AlertDialog d = last(); ArrayList<View> found = new ArrayList<>(); d.getWindow().getDecorView().findViewsWithText(found, "Инженерное меню → " + PATH, View.FIND_VIEWS_WITH_TEXT); assertEquals(1, found.size());
         d.getButton(-3).performClick(); assertTrue(text(d, R.id.permission_progress).contains(PATH)); assertTrue(a.getString(R.string.permission_no_adb).contains(PATH));
     }
 }

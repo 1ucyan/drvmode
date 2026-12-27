@@ -7,7 +7,12 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.Parcel;
 import android.os.RemoteException;
+import android.os.SystemClock;
 import android.util.Log;
+
+import java.util.Arrays;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * Talks to the head unit's "gwm_adapter" system service.
@@ -17,7 +22,7 @@ import android.util.Log;
  */
 final class Vehicle {
     static final String KEY_DRIVE_MODE = "car.drive_setting.drive_mode";
-    /** "1" while the reversing or surround-view camera is on screen. */
+    /** The reversing or surround-view camera on screen, see isCameraOn. */
     static final String KEY_CAMERA = "sys.avm.preview_status";
     /** Ignition: "0" off, "1" accessories, "2" on, "3" starting, as the adapter's own code reads it. */
     static final String KEY_POWER = "car.basic.power_mode";
@@ -43,9 +48,43 @@ final class Vehicle {
      */
     private static final float SEAT_SPEED_LIMIT = 7;
     /** The driver's seat memory. Only the codes of SeatSlot may be written: 1, 2 and 3 save the place. */
-    private static final String KEY_SEAT = "car.comfort.setting.chair_mem_posn_set_swt";
+    static final String KEY_SEAT = "car.comfort.setting.chair_mem_posn_set_swt";
+    /** The place the car's I Space app uses for a rest: "1" saves it, "2" moves the seat there. */
+    static final String KEY_REST = "car.comfort.setting.chair_rest_set_swt";
+    /** The seat's answer to a save: "1" done, "-1" not done, then "0" again. A recall has no answer. */
+    static final String KEY_REST_ANSWER = "car.comfort.setting.chair_rest_set_swt_fb";
+    private static final String REST_SAVE = "1";
+    /**
+     * I Space tells the car that its rest mode is open, "1", and closed, "2", and uses KEY_REST only in between.
+     * Seen on the car on 25.12.2026: without this neither command works, and with the ignition off they do not
+     * work even with it. The car locks its doors at "1", 0.4 s later; nothing in the head unit can unlock them.
+     */
+    static final String KEY_REST_MODE = "car.basic.app_mode_fb";
+    private static final String REST_MODE_ON = "1";
+    private static final String REST_MODE_OFF = "2";
+    /** Between a change of the rest mode and the command for the seat. */
+    static final long REST_MODE_MS = 500;
+    /**
+     * The same for a recall: half a second after the mode was opened the seat often did not move, but it did at
+     * a second tap, some two seconds later. 2.5 s worked; a second is what the user asked for.
+     */
+    static final long REST_RECALL_MS = 1000;
+    /**
+     * How long the rest mode stays on after a save. After a recall it is not closed by time: at "2" the seat goes
+     * back to where it was before the recall (seen on the car on 26.12.2026, no other command was on the bus).
+     * It is closed when another place is chosen and, as I Space does it, when the ignition goes off. I Space also
+     * closes it when the car leaves P; here it stays, for the seat would then move under a driver setting off.
+     */
+    static final long REST_AFTER_SAVE_MS = 3000;
+    /** The adaptive cruise control, see Cruise. */
+    static final String KEY_CRUISE = "car.intelligent_driving_info.acc_state";
     /** "1" while the media sound is muted; writing it mutes or unmutes. */
     static final String KEY_MUTE = "sys.settings.audio.media_mute_state";
+
+    /** "0" is closed. On the Tank 700 "1" is opened with a button, "3" by the reverse gear; "2" was not seen. */
+    static boolean isCameraOn(String value) {
+        return "1".equals(value) || "2".equals(value) || "3".equals(value);
+    }
 
     interface Listener {
         void onLinkChanged(boolean linked);
@@ -61,9 +100,18 @@ final class Vehicle {
         REFUSED,
         /** The seat was not asked to move: the car is not in P or does not stand. */
         NOT_PARKED,
+        /** Place 4 was not asked for: the car takes that only with the ignition on. */
+        IGNITION_OFF,
         /** The seat was not asked to move: the car goes faster than the head unit's own screen allows. */
         TOO_FAST,
         ACCEPTED
+    }
+
+    /** Remembers over a restart of the app that the seat is held in place 4. */
+    interface RestMemory {
+        boolean isHeld();
+
+        void setHeld(boolean held);
     }
 
     interface SetCallback {
@@ -92,20 +140,32 @@ final class Vehicle {
      * drive mode, the camera or the others.
      */
     private static final String[] EXTRA_KEYS = {KEY_POWER, KEY_MODE_MEMORY, KEY_MODE_MEMORY_OTHER, KEY_WHEEL,
-            KEY_GEAR, KEY_MUTE};
+            KEY_GEAR, KEY_MUTE, KEY_REST_ANSWER, KEY_CRUISE};
+    private static final String[] SINGLE_KEYS = Stream.concat(Arrays.stream(EXTRA_KEYS), CarButton.keys().stream())
+            .toArray(String[]::new);
     private static final long RETRY_MS = 3000;
 
     private final String packageName;
     private final Listener listener;
+    private final RestMemory memory;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final HandlerThread thread = new HandlerThread("vehicle");
     private final Runnable connect = this::connect;
+    private final Runnable endRest = this::endRest;
     private final IBinder.DeathRecipient death = this::onAdapterDied;
     private Handler worker;
     private IBinder adapter;
+    /** The car has been told that the rest mode is open. Worker thread only. */
+    private boolean resting;
+    /** The seat was sent to place 4 and stays there for as long as the mode is open. Worker thread only. */
+    private boolean held;
+    /** From when on the seat takes a recall of place 4, uptime. Worker thread only. */
+    private long restReady;
+    /** A recall that is waiting for that; the next request takes its place. Worker thread only. */
+    private Runnable waiting;
 
     private final Binder changes = new Changes();
-    private final Binder[] extraChanges = new Binder[EXTRA_KEYS.length];
+    private final Binder[] extraChanges = new Binder[SINGLE_KEYS.length];
 
     private final class Changes extends Binder {
         @Override
@@ -123,9 +183,12 @@ final class Vehicle {
         }
     }
 
-    Vehicle(String packageName, Listener listener) {
+    Vehicle(String packageName, Listener listener, RestMemory memory) {
         this.packageName = packageName;
         this.listener = listener;
+        this.memory = memory;
+        held = memory.isHeld();
+        resting = held;
     }
 
     void start() {
@@ -138,6 +201,10 @@ final class Vehicle {
         worker.removeCallbacks(connect);
         worker.post(() -> {
             if (adapter != null) {
+                // An update of the app must not move the seat.
+                if (resting && !held) {
+                    endRest();
+                }
                 adapter.unlinkToDeath(death, 0);
                 try {
                     unsubscribe(changes);
@@ -180,29 +247,162 @@ final class Vehicle {
 
     /**
      * Moves the seat to a saved place, if the car says at this moment that it is in P and stands or, without
-     * onlyParked, that it is slow enough for the head unit's own rule.
+     * onlyParked, that it is slow enough for the head unit's own rule. Place 4 also needs the ignition.
      */
     void recallSeat(SeatSlot slot, boolean onlyParked, SetCallback callback) {
+        askSeat(slot.key, slot.recallCode, onlyParked, callback);
+    }
+
+    /** Saves the seat's present place as place 4. The seat does not move, but in motion nobody should be doing this. */
+    void saveRest(SetCallback callback) {
+        askSeat(KEY_REST, REST_SAVE, true, callback);
+    }
+
+    /** The car's speed at this moment, NaN if it does not tell. */
+    void readSpeed(Consumer<Float> callback) {
         worker.post(() -> {
-            Result result = Result.NO_LINK;
-            String state = "";
+            float speed = Float.NaN;
             if (adapter != null) {
                 try {
-                    String[] now = read(new String[] {KEY_GEAR, KEY_SPEED});
-                    state = now == null ? "нет данных" : String.join(", ", now);
-                    result = onlyParked && !isParked(now) ? Result.NOT_PARKED
-                            : !onlyParked && !isSlow(now) ? Result.TOO_FAST
-                            : write(KEY_SEAT, slot.recallCode) ? Result.ACCEPTED : Result.REFUSED;
+                    speed = speed(read(new String[] {KEY_GEAR, KEY_SPEED}));
                 } catch (RemoteException | RuntimeException e) {
-                    Log.e(TAG, "recallSeat failed", e);
-                    state = e.toString();
+                    Log.w(TAG, "readSpeed failed", e);
                 }
             }
-            DiagLog.add("Память кресла, код " + slot.recallCode + ": " + result
-                    + " (передача и скорость: " + state + (onlyParked ? "" : "; по правилам ГУ") + ")");
-            Result done = result;
-            main.post(() -> callback.onResult(done));
+            float now = speed;
+            main.post(() -> callback.accept(now));
         });
+    }
+
+    private void askSeat(String key, String code, boolean onlyParked, SetCallback callback) {
+        worker.post(() -> {
+            if (waiting != null) {
+                worker.removeCallbacks(waiting);
+                waiting = null;
+                // The request that takes its place may fail, and then nobody else closes the mode.
+                if (!held) {
+                    worker.postDelayed(endRest, REST_AFTER_SAVE_MS);
+                }
+            }
+            boolean rest = KEY_REST.equals(key);
+            // Nothing is said to the car if the seat may not be asked now; sendSeat then tells why.
+            if (!rest && !resting || seatCheck(rest, onlyParked).result != Result.ACCEPTED) {
+                sendSeat(key, code, onlyParked, callback);
+                return;
+            }
+            Runnable send = () -> sendSeat(key, code, onlyParked, callback);
+            if (!rest) {
+                endRest();
+                worker.postDelayed(send, REST_MODE_MS);
+                return;
+            }
+            long now = SystemClock.uptimeMillis();
+            worker.removeCallbacks(endRest);
+            if (!resting) {
+                resting = true;
+                restReady = now + REST_RECALL_MS;
+                sayRestMode(REST_MODE_ON);
+            }
+            if (REST_SAVE.equals(code)) {
+                worker.postDelayed(send, REST_MODE_MS);
+            } else {
+                waiting = () -> {
+                    waiting = null;
+                    send.run();
+                };
+                worker.postAtTime(waiting, Math.max(now, restReady));
+            }
+        });
+    }
+
+    private void sendSeat(String key, String code, boolean onlyParked, SetCallback callback) {
+        boolean rest = KEY_REST.equals(key);
+        SeatCheck check = seatCheck(rest, onlyParked);
+        Result result = check.result;
+        if (result == Result.ACCEPTED) {
+            try {
+                result = write(key, code) ? Result.ACCEPTED : Result.REFUSED;
+            } catch (RemoteException | RuntimeException e) {
+                Log.e(TAG, "sendSeat failed", e);
+                result = Result.NO_LINK;
+            }
+        }
+        if (rest && resting) {
+            worker.removeCallbacks(endRest);
+            if (!REST_SAVE.equals(code) && result == Result.ACCEPTED) {
+                setHeld(true);
+            } else if (!held) {
+                worker.postDelayed(endRest, REST_AFTER_SAVE_MS);
+            }
+        }
+        DiagLog.add("Память кресла, " + (rest ? "положение 4, " : "") + "код " + code + ": " + result
+                + " (передача и скорость: " + check.state + (onlyParked ? "" : "; по правилам ГУ") + ")");
+        Result done = result;
+        main.post(() -> callback.onResult(done));
+    }
+
+    private static final class SeatCheck {
+        final Result result;
+        /** Gear and speed as the car gave them, for the log. */
+        final String state;
+
+        SeatCheck(Result result, String state) {
+            this.result = result;
+            this.state = state;
+        }
+    }
+
+    /** Whether the seat may be asked to move at this moment: ACCEPTED, or what is in the way. */
+    private SeatCheck seatCheck(boolean rest, boolean onlyParked) {
+        if (adapter == null) {
+            return new SeatCheck(Result.NO_LINK, "");
+        }
+        try {
+            if (rest) {
+                String[] power = read(new String[] {KEY_POWER});
+                // An unknown state is left to the car.
+                if (power != null && power.length > 0 && power[0] != null && power[0].matches("[013]")) {
+                    return new SeatCheck(Result.IGNITION_OFF, "зажигание " + power[0]);
+                }
+            }
+            String[] now = read(new String[] {KEY_GEAR, KEY_SPEED});
+            return new SeatCheck(onlyParked && !isParked(now) ? Result.NOT_PARKED
+                    : !onlyParked && !isSlow(now) ? Result.TOO_FAST : Result.ACCEPTED,
+                    now == null ? "нет данных" : String.join(", ", now));
+        } catch (RemoteException | RuntimeException e) {
+            Log.e(TAG, "seatCheck failed", e);
+            return new SeatCheck(Result.NO_LINK, e.toString());
+        }
+    }
+
+    private void endRest() {
+        worker.removeCallbacks(endRest);
+        if (adapter == null) {
+            worker.postDelayed(endRest, RETRY_MS);
+            return;
+        }
+        resting = false;
+        setHeld(false);
+        sayRestMode(REST_MODE_OFF);
+    }
+
+    private void setHeld(boolean now) {
+        if (held != now) {
+            held = now;
+            memory.setHeld(now);
+        }
+    }
+
+    /** A refusal is only noted: the seat may still take the command. */
+    private void sayRestMode(String value) {
+        String result;
+        try {
+            result = write(KEY_REST_MODE, value) ? "принят" : "отклонён";
+        } catch (RemoteException | RuntimeException e) {
+            Log.w(TAG, "sayRestMode failed", e);
+            result = e.toString();
+        }
+        DiagLog.add("Режим отдыха, код " + value + ": " + result);
     }
 
     private static boolean isParked(String[] gearAndSpeed) {
@@ -240,8 +440,8 @@ final class Vehicle {
                 }
                 main.post(() -> listener.onLinkChanged(true));
                 publishAll(KEYS);
-                for (int i = 0; i < EXTRA_KEYS.length; i++) {
-                    String[] one = {EXTRA_KEYS[i]};
+                for (int i = 0; i < SINGLE_KEYS.length; i++) {
+                    String[] one = {SINGLE_KEYS[i]};
                     try {
                         if (extraChanges[i] == null) {
                             extraChanges[i] = new Changes();
@@ -291,6 +491,9 @@ final class Vehicle {
 
     private void publish(String key, String value) {
         Log.i(TAG, key + "=" + value);
+        if (KEY_POWER.equals(key) && "0".equals(value) && held) {
+            endRest();
+        }
         main.post(() -> listener.onValue(key, value));
     }
 

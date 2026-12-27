@@ -37,30 +37,14 @@ final class UpdateButton {
         windows.removeViewImmediate(row);
     }
 
-    void update(int screenWidth, int frameRight, boolean shade, boolean fullscreen, boolean camera) {
-        BarPrefs.Layout last = null;
-        BarPrefs lastKeys = BarPrefs.MODES;
-        int first = screenWidth;
-        for (BarPrefs keys : BarPrefs.values()) {
-            BarPrefs.Layout layout = keys.measure(context, prefs, screenWidth);
-            if (!Prefs.flag(prefs, keys.visible) || layout.shown == 0) {
-                continue;
-            }
-            first = Math.min(first, layout.left);
-            if (last == null || layout.left + layout.width > last.left + last.width) {
-                last = layout;
-                lastKeys = keys;
-            }
-        }
-        int left;
-        if (last == null) {
-            last = lastKeys.measure(context, prefs, screenWidth);
-            left = BarPrefs.firstLeft(context, prefs, last.buttonWidth);
-        } else {
-            left = last.left + last.width + last.buttonWidth;
-            if (left + last.buttonWidth > screenWidth) {
-                left = Math.max(0, first - 2 * last.buttonWidth);
-            }
+    /** Returns whether the sign is there to be seen. */
+    boolean update(BarPrefs.End end, int screenWidth, int frameRight, boolean shade, boolean fullscreen,
+            boolean camera) {
+        BarPrefs.Layout last = end.last;
+        BarPrefs lastKeys = end.keys;
+        int left = end.right + last.buttonWidth;
+        if (left + last.buttonWidth > screenWidth) {
+            left = Math.max(0, end.first - 2 * last.buttonWidth);
         }
         boolean dark = Prefs.flag(prefs, lastKeys.dark);
         Object[] wanted = {last.buttonWidth, last.height, last.iconSize, dark};
@@ -81,6 +65,7 @@ final class UpdateButton {
                 || (camera && Prefs.flag(prefs, lastKeys.hideCamera));
         row.setVisibility(hidden ? View.GONE : View.VISIBLE);
         windows.updateViewLayout(row, params);
+        return !hidden;
     }
 
     private void open() {

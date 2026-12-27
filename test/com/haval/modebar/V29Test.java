@@ -40,7 +40,7 @@ public class V29Test {
     @Test public void signOfAnUpdate() throws Exception {
         t.start(); assertEquals("no news, no sign", View.GONE, sign().getVisibility()); int one = t.lp().width / 6;
         release(); p().edit().putBoolean("seat_visible", true).apply(); t.settle(); assertEquals(View.VISIBLE, sign().getVisibility()); assertEquals("right of the modes, one button away", ModeBarTest.x(t.lp()) + 7 * one, ModeBarTest.x(at())); assertEquals(one, at().width); assertEquals(t.lp().height, at().height);
-        p().edit().putInt("seat_position", 900).apply(); t.settle(); WindowManager.LayoutParams s = V27Test.seatParams(t); assertEquals("right of whichever is last", ModeBarTest.x(s) + 4 * one, ModeBarTest.x(at()));
+        p().edit().putInt("seat_position", 900).apply(); t.settle(); WindowManager.LayoutParams s = V27Test.seatParams(t); assertEquals("right of whichever is last", ModeBarTest.x(s) + 5 * one, ModeBarTest.x(at()));
         p().edit().putInt("seat_position", 1000).apply(); t.settle(); assertEquals("no room on the right", ModeBarTest.x(t.lp()) - 2 * one, ModeBarTest.x(at()));
         p().edit().remove("seat_position").putBoolean("seat_visible", false).putBoolean("visible", false).apply(); t.settle(); assertEquals("alone", 128 + one, ModeBarTest.x(at())); assertEquals(View.VISIBLE, sign().getVisibility());
         t.car.push(ModeBarTest.CAM, "1"); t.settle(); assertEquals("not over the camera", View.GONE, sign().getVisibility()); t.car.push(ModeBarTest.CAM, "0"); t.settle(); assertEquals(View.VISIBLE, sign().getVisibility());
@@ -60,7 +60,7 @@ public class V29Test {
         Settings.Secure.putString(app().getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, "a/b"); ModeBarTest.allow(); open(); assertNull(last()); t.start(); open(); assertNull(last());
     }
     @Test public void engineeringMenu() throws Exception {
-        assertEquals("не установлено", EngineerMenu.describe(app())); MainActivity a = open(); ModeBarTest.tab(a, 3); a.findViewById(R.id.lock_menu_button).performClick(); AlertDialog d = last(); Button b = d.getButton(AlertDialog.BUTTON_NEUTRAL); assertEquals("Инженерное меню", b.getText().toString());
+        assertEquals("не установлено", EngineerMenu.describe(app())); MainActivity a = open(); ModeBarTest.tab(a, 6); a.findViewById(R.id.lock_menu_button).performClick(); AlertDialog d = last(); Button b = d.getButton(AlertDialog.BUTTON_NEUTRAL); assertEquals("Инженерное меню", b.getText().toString());
         b.performClick(); assertNull(next()); assertTrue(((TextView) d.findViewById(R.id.permission_progress)).getText().toString().startsWith("Инженерное меню не открылось"));
         ComponentName closed = new ComponentName(EngineerMenu.PACKAGE, "x.Closed"), main = new ComponentName(EngineerMenu.PACKAGE, "x.Main"); screen(closed, false); assertFalse(EngineerMenu.open(app())); screen(main, true); b.performClick(); assertEquals(main, next().getComponent()); assertTrue("the window waits", d.isShowing());
         String s = AppTab.diagnosticsText(a); assertTrue(s, s.contains("главный экран x.Main; открытые экраны: x.Main")); assertTrue(s, s.contains("Отладка (adb): выключена, порт сейчас 0"));

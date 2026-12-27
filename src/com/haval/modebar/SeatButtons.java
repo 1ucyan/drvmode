@@ -14,6 +14,8 @@ import android.widget.Toast;
 final class SeatButtons {
     interface Car {
         void recallSeat(SeatSlot slot, boolean onlyParked, Vehicle.SetCallback callback);
+
+        void saveSeatFour();
     }
 
     private final Context context;
@@ -22,6 +24,7 @@ final class SeatButtons {
     private final ButtonRow bar;
     private final BarWindow window;
     private String gear;
+    private Toast toast;
 
     SeatButtons(Context context, WindowManager windows, SharedPreferences prefs, Car car) {
         this.context = context;
@@ -31,6 +34,11 @@ final class SeatButtons {
         for (SeatSlot slot : SeatSlot.values()) {
             bar.addButton(slot.title, () -> onClick(slot));
         }
+        // As on the car's own screen: a tap moves the seat, a long press saves its place.
+        bar.button(SeatSlot.FOUR.ordinal()).setOnLongClickListener(view -> {
+            car.saveSeatFour();
+            return true;
+        });
         window = new BarWindow(windows, prefs, BarPrefs.SEATS, bar, "SeatBar");
         paint();
     }
@@ -53,9 +61,14 @@ final class SeatButtons {
     private void onClick(SeatSlot slot) {
         String title = context.getString(slot.title);
         DiagLog.add("Кресло: " + title);
+        if (slot == SeatSlot.FOUR) {
+            // Else people tap again: nothing is to be seen until the seat moves.
+            toast(context.getString(R.string.seat_four_wait));
+        }
         car.recallSeat(slot, Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED), result -> {
             if (result != Vehicle.Result.ACCEPTED) {
                 toast(result == Vehicle.Result.NOT_PARKED ? context.getString(R.string.seat_not_parked)
+                        : result == Vehicle.Result.IGNITION_OFF ? context.getString(R.string.seat_four_ignition)
                         : result == Vehicle.Result.TOO_FAST ? context.getString(R.string.seat_too_fast)
                         : result == Vehicle.Result.NO_LINK ? context.getString(R.string.toast_no_link)
                         : context.getString(R.string.toast_refused, title));
@@ -71,6 +84,11 @@ final class SeatButtons {
     }
 
     private void toast(String text) {
-        Toast.makeText(context, text, Toast.LENGTH_LONG).show();
+        // The word that the seat will move must not hold up the word that it will not.
+        if (toast != null) {
+            toast.cancel();
+        }
+        toast = Toast.makeText(context, text, Toast.LENGTH_LONG);
+        toast.show();
     }
 }

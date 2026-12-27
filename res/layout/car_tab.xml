@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A section of car functions on the status bar: "Климат", "Подогрев" and "Свет" each have a copy of this page. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <LinearLayout style="@style/Column">
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/car_visible"
+                    style="@style/Row" />
+
+                <TextView
+                    android:id="@+id/car_text"
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp" />
+
+                <GridLayout
+                    android:id="@+id/car_buttons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/car_place" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <include
+                    android:id="@+id/car_slider_position"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/car_slider_gap"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/car_slider_width"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/car_slider_icon"
+                    layout="@layout/slider" />
+
+                <include
+                    android:id="@+id/car_slider_height"
+                    layout="@layout/slider" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/car_as_modes"
+                        style="@style/SmallButton"
+                        android:text="@string/seat_as_modes" />
+
+                    <Button
+                        android:id="@+id/car_reset"
+                        style="@style/SmallButton"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/reset" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/car_switch_fullscreen"
+                    style="@style/Row"
+                    android:text="@string/switch_fullscreen" />
+
+                <Switch
+                    android:id="@+id/car_switch_camera"
+                    style="@style/Row"
+                    android:text="@string/switch_camera" />
+
+                <Switch
+                    android:id="@+id/car_switch_dark"
+                    style="@style/Row"
+                    android:text="@string/switch_dark" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

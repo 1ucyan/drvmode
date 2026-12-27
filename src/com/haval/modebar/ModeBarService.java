@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.database.ContentObserver;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
@@ -36,10 +37,8 @@ import java.util.Map;
  */
 public class ModeBarService extends AccessibilityService implements Vehicle.Listener,
         SharedPreferences.OnSharedPreferenceChangeListener, ScreenProbes.Listener, ModeButtons.Car,
-        ModeMemory.Car, SeatButtons.Car, WheelKey.Listener, StarWindow.Screen {
+        ModeMemory.Car, SeatButtons.Car, SeatFour.Car, CarControls.Car, WheelKey.Listener, StarWindow.Screen {
     private static final int FALLBACK_HEIGHT = 60;
-    /** The side menu's width; the corner button stands right of it, off the engineering menu's corner. */
-    static final int DOCK_WIDTH = 128;
 
     /**
      * Gravity of the windows that must not move when the side menu hides or comes back. The system counts
@@ -73,7 +72,12 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private Vehicle vehicle;
     private ModeButtons modes;
     private SeatButtons seats;
+    private SeatFour seatFour;
+    private CarControls controls;
+    private final Map<BarPrefs, CarBar> carBars = new EnumMap<>(BarPrefs.class);
     private UpdateButton updateButton;
+    private Cruise cruise;
+    private CruiseBar cruiseBar;
     private CornerButton corner;
     private ScreenProbes probes;
     private SideMenu menu;
@@ -107,14 +111,17 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         if (running != null && running.seenPanelHeight > 0) {
             return running.seenPanelHeight;
         }
-        int id = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
-        int height = id == 0 ? 0 : context.getResources().getDimensionPixelSize(id);
+        // Not those of the settings screen, which may be drawn larger than the system is.
+        Resources resources = context.getApplicationContext().getResources();
+        int id = resources.getIdentifier("status_bar_height", "dimen", "android");
+        int height = id == 0 ? 0 : resources.getDimensionPixelSize(id);
         return height > 0 ? height : FALLBACK_HEIGHT;
     }
 
     /** One button away from the corner button, or from the side menu when there is none. */
     static int defaultLeft(int buttonWidth, boolean cornerButton) {
-        return DOCK_WIDTH + (cornerButton ? CornerButton.WIDTH : 0) + buttonWidth;
+        int menu = CarModel.current().menuWidth;
+        return menu + (cornerButton ? menu : 0) + buttonWidth;
     }
 
     /** The corner button is shown only where it can do its work. */
@@ -197,6 +204,16 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     }
 
     @Override
+    public void saveRest(Vehicle.SetCallback callback) {
+        vehicle.saveRest(callback);
+    }
+
+    @Override
+    public void saveSeatFour() {
+        seatFour.save();
+    }
+
+    @Override
     public void set(String key, String value, Vehicle.SetCallback callback) {
         vehicle.set(key, value, callback);
     }
@@ -204,6 +221,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     /** What the diagnostics screen shows about the service, one fact a line. */
     String diagnostics() {
         StringBuilder text = new StringBuilder();
+        line(text, "Машина", CarModel.current().title + " (" + CarModel.signs() + ")");
         line(text, "Связь с машиной", linked ? "есть" : "нет");
         line(text, "Код режима", currentCode == null ? "не получен" : currentCode);
         line(text, "Камера", cameraOn ? "включена" : "выключена");
@@ -214,6 +232,13 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         line(text, "Передача (3 – это P)", gear == null ? "не получена" : gear);
         line(text, "Занятые места памяти кресла", String.valueOf(Settings.Global.getString(
                 getContentResolver(), "custom_car.comfort.setting.chair_mem_posn_record")));
+        line(text, "Круиз (acc_state)", cruise.code() == null ? "не получен"
+                : cruise.code() + ", показываю " + cruise.look() + " " + cruise.speed());
+        for (CarButton button : CarButton.values()) {
+            if (Prefs.flag(prefs, button.shownKey())) {
+                line(text, getString(button.title), controls.describe(button));
+            }
+        }
         line(text, "Перехват Mute", muteKey.state());
         line(text, "Высота верхней панели", seenPanelHeight > 0 ? seenPanelHeight + " px" : "не измерена");
         line(text, "Панель на экране", panelHidden ? "скрыта (полноэкранное приложение)" : "видна");
@@ -265,7 +290,17 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
 
         modes = new ModeButtons(this, windows, prefs, this, handler);
         seats = new SeatButtons(this, windows, prefs, this);
+        seatFour = new SeatFour(this, this, handler);
+        controls = new CarControls(this, this, handler, () -> carBars.values().forEach(CarBar::paint));
+        for (BarPrefs row : BarPrefs.values()) {
+            if (!CarButton.of(row).isEmpty()) {
+                carBars.put(row, new CarBar(this, windows, prefs, row, controls));
+            }
+        }
         updateButton = new UpdateButton(this, windows, prefs);
+        cruiseBar = new CruiseBar(this, windows, prefs);
+        cruise = new Cruise(callback -> vehicle.readSpeed(callback), handler,
+                () -> cruiseBar.show(cruise.look(), cruise.speed()));
         corner = new CornerButton(this, windows, prefs, this::onMenuClick);
         probes = new ScreenProbes(this, windows, this);
 
@@ -287,7 +322,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         prefs.registerOnSharedPreferenceChangeListener(this);
         getContentResolver().registerContentObserver(
                 Settings.System.getUriFor(PANEL_ICONS_SHOWN), false, shadeObserver);
-        vehicle = new Vehicle(getPackageName(), this);
+        vehicle = new Vehicle(getPackageName(), this, SeatFour.restMemory(this));
         vehicle.start();
         Updater.of(this).setListener(() -> handler.post(() -> {
             if (modes != null) {
@@ -313,8 +348,14 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             navControls.close();
             modes.close();
             seats.close();
+            controls.close();
+            carBars.values().forEach(CarBar::close);
+            carBars.clear();
             Updater.of(this).setListener(null);
             updateButton.close();
+            seatFour.close();
+            cruise.close();
+            cruiseBar.close();
             corner.close();
             probes.close();
             modes = null;
@@ -410,7 +451,11 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
                 frameRight);
         seats.update(BarPrefs.SEATS.measure(this, prefs, screen.x),
                 shadeOpen || BarWindow.shouldHide(prefs, BarPrefs.SEATS, panelHidden, cameraOn), frameRight);
-        updateButton.update(screen.x, frameRight, shadeOpen, panelHidden, cameraOn);
+        carBars.forEach((row, bar) -> bar.update(row.measure(this, prefs, screen.x),
+                shadeOpen || BarWindow.shouldHide(prefs, row, panelHidden, cameraOn), frameRight));
+        BarPrefs.End end = BarPrefs.end(this, prefs, screen.x);
+        boolean updateShown = updateButton.update(end, screen.x, frameRight, shadeOpen, panelHidden, cameraOn);
+        cruiseBar.update(end, updateShown, screen.x, frameRight, shadeOpen, panelHidden, cameraOn);
 
         boolean camera = cameraOn && Prefs.flag(prefs, Prefs.HIDE_CAMERA);
         boolean fullscreen = panelHidden && Prefs.flag(prefs, Prefs.HIDE_FULLSCREEN);
@@ -587,6 +632,8 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             currentCode = null;
             gear = null;
             seats.onGear(null);
+            controls.onLinkLost();
+            cruise.onState(null);
             for (WheelKey key : wheel.values()) {
                 key.reset();
             }
@@ -604,6 +651,9 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         }
         if (Vehicle.KEY_WHEEL.equals(key)) {
             int[] press = WheelKey.parse(value);
+            if (press != null) {
+                cruise.onWheel(press[0], press[1]);
+            }
             for (WheelButton button : WheelButton.values()) {
                 if (press != null && press[0] == button.code) {
                     wheel.get(button).onAction(press[1]);
@@ -611,9 +661,21 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             }
             return;
         }
+        if (CarButton.keys().contains(key)) {
+            controls.onValue(key, value);
+            return;
+        }
         if (Vehicle.KEY_GEAR.equals(key)) {
             gear = value;
             seats.onGear(value);
+            return;
+        }
+        if (Vehicle.KEY_REST_ANSWER.equals(key)) {
+            seatFour.onAnswer(value);
+            return;
+        }
+        if (Vehicle.KEY_CRUISE.equals(key)) {
+            cruise.onState(value);
             return;
         }
         if (Vehicle.KEY_MUTE.equals(key)) {
@@ -621,7 +683,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             return;
         }
         if (Vehicle.KEY_CAMERA.equals(key)) {
-            cameraOn = "1".equals(value);
+            cameraOn = Vehicle.isCameraOn(value);
             menuButtons.setCameraOn(cameraOn);
             updateBar();
         } else if (Vehicle.KEY_DRIVE_MODE.equals(key)) {

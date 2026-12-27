@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Tank 700: with the tabs the same share of the screen as on the F7. -->
+<resources>
+    <dimen name="sections_width">1040dp</dimen>
+    <!-- Everything is 1.3 times as large there, but the screen is no higher: the list of tabs scrolls. -->
+    <dimen name="tab_height">52dp</dimen>
+</resources>

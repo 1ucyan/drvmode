@@ -11,8 +11,8 @@ import android.widget.ImageView;
 
 /** The button in the top left corner that hides the side menu and brings it back. */
 final class CornerButton {
-    /** As wide as the side menu: there both the menu and the status bar leave the corner empty. */
-    static final int WIDTH = 128;
+    /** As wide as the side menu and right of it, off the engineering menu's corner. */
+    private final int width = CarModel.current().menuWidth;
 
     private final Context context;
     private final WindowManager windows;
@@ -26,7 +26,7 @@ final class CornerButton {
         this.prefs = prefs;
         button = new ImageView(context);
         button.setOnClickListener(view -> onClick.run());
-        params = ModeBarService.overlay(WIDTH, 0);
+        params = ModeBarService.overlay(width, 0);
         params.gravity = ModeBarService.FROM_RIGHT;
         params.setTitle("SideMenuButton");
         windows.addView(button, params);
@@ -39,7 +39,7 @@ final class CornerButton {
     void update(int height, int iconSize, boolean menuHidden, boolean hidden, int frameRight) {
         // The menu itself is always dark.
         int color = menuHidden && Prefs.flag(prefs, Prefs.DARK_ICONS) ? Color.BLACK : Color.WHITE;
-        int padX = Math.max(0, (WIDTH - iconSize) / 2);
+        int padX = Math.max(0, (width - iconSize) / 2);
         int padY = Math.max(0, (height - iconSize) / 2);
         button.setImageResource(menuHidden ? R.drawable.ic_menu_show : R.drawable.ic_menu_hide);
         button.setContentDescription(context.getString(menuHidden ? R.string.menu_show : R.string.menu_hide));
@@ -49,7 +49,7 @@ final class CornerButton {
             button.setTag(color + "/" + height);
             button.setBackground(ButtonRow.ripple(color, height));
         }
-        params.x = ModeBarService.fromRight(ModeBarService.DOCK_WIDTH, WIDTH, frameRight);
+        params.x = ModeBarService.fromRight(width, width, frameRight);
         params.height = height;
         button.setVisibility(hidden ? View.GONE : View.VISIBLE);
         windows.updateViewLayout(button, params);

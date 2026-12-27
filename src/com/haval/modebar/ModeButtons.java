@@ -5,9 +5,10 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.view.WindowManager;
 import android.widget.Toast;
+import java.util.List;
 
 /**
- * The window with the six drive mode buttons on the status bar, and what a tap on one of them does:
+ * The window with the drive mode buttons on the status bar, and what a tap on one of them does:
  * the button lights at once and goes back if the car does not confirm the mode.
  */
 final class ModeButtons {
@@ -67,10 +68,10 @@ final class ModeButtons {
             showNext(context.getString(R.string.toast_no_link));
             return;
         }
-        DriveMode[] all = DriveMode.values();
-        int start = from == null ? all.length - 1 : from.ordinal();
-        for (int i = 1; i <= all.length; i++) {
-            DriveMode mode = all[(start + i) % all.length];
+        List<DriveMode> all = CarModel.current().modes;
+        int start = from == null ? all.size() - 1 : all.indexOf(from);
+        for (int i = 1; i <= all.size(); i++) {
+            DriveMode mode = all.get((start + i) % all.size());
             if (Prefs.flag(prefs, mode.wheelKey())) {
                 showNext(context.getString(R.string.wheel_mode_toast, context.getString(mode.title)));
                 if (mode != from) {

@@ -15,6 +15,13 @@
     <color name="tab_name">#FFC3CFDD</color>
     <color name="tab_open">#FF26405C</color>
     <color name="dialog">#FF1B2738</color>
+    <!-- The cruise control on the status bar; the dark ones go with dark icons on a light bar. -->
+    <color name="cruise_number">#FFFFFFFF</color>
+    <color name="cruise_holds">#FF00F5D2</color>
+    <color name="cruise_gas">#FFFFB547</color>
+    <color name="cruise_number_dark">#FF000000</color>
+    <color name="cruise_holds_dark">#FF00766A</color>
+    <color name="cruise_gas_dark">#FFA85A00</color>
 
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/accent</item>
@@ -35,7 +42,7 @@
     </style>
 
     <style name="Column">
-        <item name="android:layout_width">860dp</item>
+        <item name="android:layout_width">@dimen/sections_width</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_gravity">center_horizontal</item>
         <item name="android:orientation">vertical</item>

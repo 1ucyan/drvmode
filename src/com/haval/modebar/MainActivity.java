@@ -2,9 +2,11 @@ package com.haval.modebar;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Point;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -41,8 +43,10 @@ public class MainActivity extends Activity {
     private final Runnable refresh = this::refreshStatus;
     private SharedPreferences prefs;
     private static final int[] PAGES =
-            {R.id.page_modes, R.id.page_seats, R.id.page_shortcuts, R.id.page_dock, R.id.page_nav,
-                    R.id.page_wheel, R.id.page_app};
+            {R.id.page_modes, R.id.page_seats, R.id.page_climate, R.id.page_heat, R.id.page_light,
+                    R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_wheel, R.id.page_app};
+    /** "Приложение" in PAGES. */
+    private static final int APP_PAGE = 9;
 
     private TextView statusService;
     private TextView statusLink;
@@ -61,6 +65,18 @@ public class MainActivity extends Activity {
             bar.setProgress(Prefs.number(changed, key));
         }
     };
+
+    /** Everything in the settings is in dp and sp, so a higher density makes all of it larger. */
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        float scale = CarModel.current().settingsScale;
+        if (scale != 1) {
+            Configuration larger = new Configuration();
+            larger.densityDpi = Math.round(base.getResources().getConfiguration().densityDpi * scale);
+            applyOverrideConfiguration(larger);
+        }
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -81,12 +97,17 @@ public class MainActivity extends Activity {
         bindSwitch(R.id.switch_camera, Prefs.HIDE_CAMERA);
         bindSwitch(R.id.switch_dark, Prefs.DARK_ICONS);
         bindSwitch(R.id.switch_memory, Prefs.MODE_MEMORY);
+        bindSwitch(R.id.switch_cruise, Prefs.CRUISE_SHOW);
         bindSwitch(R.id.switch_update, Prefs.UPDATE_CHECK);
         memoryState = findViewById(R.id.memory_state);
 
         bindBar(BarPrefs.MODES, R.id.slider_position, R.id.slider_gap, R.id.slider_width, R.id.slider_icon,
                 R.id.slider_height, R.id.reset);
         bindSeatTab();
+        fillCarButtons(findViewById(R.id.steer_buttons), BarPrefs.STEER);
+        bindCarTab(findViewById(R.id.page_climate), BarPrefs.CLIMATE, R.string.climate_visible, R.string.climate_text);
+        bindCarTab(findViewById(R.id.page_heat), BarPrefs.HEAT, R.string.heat_visible, R.string.heat_text);
+        bindCarTab(findViewById(R.id.page_light), BarPrefs.LIGHT, R.string.light_visible, R.string.light_text);
         bindNavTab();
 
         fillModes();
@@ -102,6 +123,9 @@ public class MainActivity extends Activity {
         tabs.addGroup(R.string.group_top_bar);
         tabs.add(R.drawable.ic_tab_modes, R.string.tab_modes);
         tabs.add(R.drawable.ic_tab_seat, R.string.tab_seats);
+        tabs.add(R.drawable.ic_tab_climate, R.string.tab_climate);
+        tabs.add(R.drawable.ic_tab_heat, R.string.tab_heat);
+        tabs.add(R.drawable.ic_tab_light, R.string.tab_light);
         tabs.addGroup(R.string.group_side_menu);
         tabs.add(R.drawable.ic_tab_shortcuts, R.string.tab_shortcuts);
         tabs.add(R.drawable.ic_tab_dock, R.string.tab_dock);
@@ -113,7 +137,7 @@ public class MainActivity extends Activity {
         tabs.add(R.drawable.ic_tab_app, R.string.tab_app);
         tabs.setOnSelect(this::showTab);
         tabs.select(state != null ? state.getInt(OPEN_TAB)
-                : getIntent().getBooleanExtra(OPEN_UPDATE, false) ? PAGES.length - 1 : 0);
+                : getIntent().getBooleanExtra(OPEN_UPDATE, false) ? APP_PAGE : 0);
         askForService();
     }
 
@@ -121,7 +145,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (intent.getBooleanExtra(OPEN_UPDATE, false)) {
-            tabs.select(PAGES.length - 1);
+            tabs.select(APP_PAGE);
         }
     }
 
@@ -186,12 +210,17 @@ public class MainActivity extends Activity {
 
     /** The sliders of a row of buttons on the status bar. */
     private void bindBar(BarPrefs bar, int position, int gap, int width, int icon, int height, int reset) {
-        bindSlider(position, R.string.slider_position, bar.position, 0, 1000, 5, value -> value / 10 + "%");
-        bindSlider(gap, R.string.slider_gap, bar.gap, 0, 100, 1, value -> value + " px");
-        bindSlider(width, R.string.slider_width, bar.buttonWidth, 50, 250, 5, value -> value + "%");
-        bindSlider(icon, R.string.slider_icon, bar.iconSize, 30, 80, 2, value -> value + "%");
-        bindSlider(height, R.string.slider_height, bar.height, 24, 160, 1, value -> value + " px");
-        findViewById(reset).setOnClickListener(view -> {
+        bindBar(getWindow().getDecorView(), bar, position, gap, width, icon, height, reset);
+    }
+
+    private void bindBar(View page, BarPrefs bar, int position, int gap, int width, int icon, int height, int reset) {
+        bindSlider(page.findViewById(position), R.string.slider_position, bar.position, 0, 1000, 5,
+                value -> value / 10 + "%");
+        bindSlider(page.findViewById(gap), R.string.slider_gap, bar.gap, 0, 100, 1, value -> value + " px");
+        bindSlider(page.findViewById(width), R.string.slider_width, bar.buttonWidth, 50, 250, 5, value -> value + "%");
+        bindSlider(page.findViewById(icon), R.string.slider_icon, bar.iconSize, 30, 80, 2, value -> value + "%");
+        bindSlider(page.findViewById(height), R.string.slider_height, bar.height, 24, 160, 1, value -> value + " px");
+        page.findViewById(reset).setOnClickListener(view -> {
             prefs.edit()
                     .remove(bar.position)
                     .remove(bar.gap)
@@ -203,20 +232,49 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** A section of car functions: the same page for each, so everything is looked up inside its own one. */
+    private void bindCarTab(View page, BarPrefs bar, int visible, int text) {
+        ((TextView) page.findViewById(R.id.car_visible)).setText(visible);
+        ((TextView) page.findViewById(R.id.car_text)).setText(text);
+        bindSwitch(page.findViewById(R.id.car_visible), bar.visible);
+        bindSwitch(page.findViewById(R.id.car_switch_fullscreen), bar.hideFullscreen);
+        bindSwitch(page.findViewById(R.id.car_switch_camera), bar.hideCamera);
+        bindSwitch(page.findViewById(R.id.car_switch_dark), bar.dark);
+        fillCarButtons(page.findViewById(R.id.car_buttons), bar);
+        bindBar(page, bar, R.id.car_slider_position, R.id.car_slider_gap, R.id.car_slider_width, R.id.car_slider_icon,
+                R.id.car_slider_height, R.id.car_reset);
+        page.findViewById(R.id.car_as_modes).setOnClickListener(view -> copyModesLook(bar));
+    }
+
+    private void copyModesLook(BarPrefs bar) {
+        bar.copyLook(prefs, BarPrefs.MODES);
+        Toast.makeText(this, R.string.seat_as_modes_done, Toast.LENGTH_LONG).show();
+        recreate();
+    }
+
+    private void fillCarButtons(GridLayout grid, BarPrefs bar) {
+        for (CarButton button : CarButton.of(bar)) {
+            addCheckBox(grid, button.icon(), button.title, button.shownKey());
+        }
+    }
+
     private void bindSeatTab() {
         BarPrefs bar = BarPrefs.SEATS;
         bindSwitch(R.id.seat_visible, bar.visible);
         bindSwitch(R.id.seat_only_parked, Prefs.SEAT_ONLY_PARKED);
+        findViewById(R.id.seat_four_save).setOnClickListener(view -> {
+            if (ModeBarService.running() == null) {
+                Toast.makeText(this, R.string.seat_four_no_service, Toast.LENGTH_LONG).show();
+            } else {
+                ModeBarService.running().saveSeatFour();
+            }
+        });
         bindSwitch(R.id.seat_switch_fullscreen, bar.hideFullscreen);
         bindSwitch(R.id.seat_switch_camera, bar.hideCamera);
         bindSwitch(R.id.seat_switch_dark, bar.dark);
         bindBar(bar, R.id.seat_slider_position, R.id.seat_slider_gap, R.id.seat_slider_width,
                 R.id.seat_slider_icon, R.id.seat_slider_height, R.id.seat_reset);
-        findViewById(R.id.seat_as_modes).setOnClickListener(view -> {
-            bar.copyLook(prefs, BarPrefs.MODES);
-            Toast.makeText(this, R.string.seat_as_modes_done, Toast.LENGTH_LONG).show();
-            recreate();
-        });
+        findViewById(R.id.seat_as_modes).setOnClickListener(view -> copyModesLook(bar));
     }
 
     private void bindNavTab() {
@@ -272,7 +330,7 @@ public class MainActivity extends Activity {
         menuTab.refresh(service);
         wheelTab.refresh(service);
         appTab.refresh();
-        tabs.mark(PAGES.length - 1, Updater.of(this).hasNewer());
+        tabs.mark(APP_PAGE, Updater.of(this).hasNewer());
         boolean needsUser = service == null && !ServiceSwitch.isAllowed(this);
         enable.setVisibility(needsUser ? View.VISIBLE : View.GONE);
         if (service == null) {
@@ -333,7 +391,10 @@ public class MainActivity extends Activity {
     }
 
     private void bindSwitch(int id, String key) {
-        Switch view = findViewById(id);
+        bindSwitch((Switch) findViewById(id), key);
+    }
+
+    private void bindSwitch(Switch view, String key) {
         view.setSaveEnabled(false);
         view.setChecked(Prefs.flag(prefs, key));
         view.setOnCheckedChangeListener(
@@ -342,7 +403,11 @@ public class MainActivity extends Activity {
 
     private void bindSlider(
             int id, int title, String key, int min, int max, int step, IntFunction<String> format) {
-        View view = findViewById(id);
+        bindSlider(findViewById(id), title, key, min, max, step, format);
+    }
+
+    private void bindSlider(
+            View view, int title, String key, int min, int max, int step, IntFunction<String> format) {
         SeekBar bar = view.findViewById(R.id.slider_bar);
         TextView value = view.findViewById(R.id.slider_value);
         ((TextView) view.findViewById(R.id.slider_title)).setText(title);
@@ -352,7 +417,7 @@ public class MainActivity extends Activity {
             if (current == 0 && row.height.equals(key)) {
                 current = ModeBarService.autoHeight(this);
             }
-            if (row.position.equals(key) && !prefs.contains(key)) {
+            if (row != BarPrefs.STEER && row.position.equals(key) && !prefs.contains(key)) {
                 current = defaultPosition(row);
             }
         }
@@ -386,7 +451,7 @@ public class MainActivity extends Activity {
         Point screen = new Point();
         getWindowManager().getDefaultDisplay().getRealSize(screen);
         BarPrefs.Layout layout = bar.measure(this, prefs, screen.x);
-        int row = layout.buttonWidth * bar.shownKeys().size();
+        int row = CarButton.of(bar).isEmpty() ? layout.buttonWidth * bar.shownKeys().size() : layout.width;
         return layout.left * 1000 / Math.max(1, screen.x - row);
     }
 
@@ -397,9 +462,11 @@ public class MainActivity extends Activity {
         GridLayout wheel = findViewById(R.id.wheel_modes);
         shown.removeAllViews();
         wheel.removeAllViews();
-        for (DriveMode mode : DriveMode.values()) {
-            addCheckBox(shown, icons[mode.ordinal()], mode.title, mode.shownKey());
-            addCheckBox(wheel, icons[mode.ordinal()], mode.title, mode.wheelKey());
+        List<DriveMode> modes = CarModel.current().modes;
+        for (int i = 0; i < icons.length; i++) {
+            DriveMode mode = modes.get(i);
+            addCheckBox(shown, icons[i], mode.title, mode.shownKey());
+            addCheckBox(wheel, icons[i], mode.title, mode.wheelKey());
         }
     }
 
@@ -417,7 +484,8 @@ public class MainActivity extends Activity {
         int size = Math.round(28 * density);
         int gap = Math.round(12 * density);
         Drawable image = getDrawable(icon);
-        image.setBounds(0, 0, size, size);
+        // The words AUTO, A/C and SYNC are wider than they are high.
+        image.setBounds(0, 0, size, size * image.getIntrinsicHeight() / image.getIntrinsicWidth());
         CheckBox box = new CheckBox(this);
         box.setText(title);
         box.setTextColor(getColor(R.color.text));
@@ -447,6 +515,7 @@ public class MainActivity extends Activity {
             GridLayout icons = tile.findViewById(R.id.pack_icons);
             int count = pack.icons().length;
             icons.removeViews(count, icons.getChildCount() - count);
+            icons.setColumnCount((count + 1) / 2);
             for (int i = 0; i < count; i++) {
                 ((ImageView) icons.getChildAt(i)).setImageResource(pack.icons()[i]);
             }

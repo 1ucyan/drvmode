@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DrvMode F7</string>
+    <string name="app_name">DrvMode v2.17</string>
     <string name="service_description">Показывает на верхней панели кнопки режимов вождения и памяти кресла, кнопку, которая скрывает боковое меню, а по желанию – кнопки «Назад», «Домой» и полоску жестов. Следит, какое приложение открыто и где стоят кнопки бокового меню. Содержимое приложений не читает.</string>
 
     <string name="mode_normal">Обычный</string>
@@ -9,6 +9,8 @@
     <string name="mode_snow">Снег</string>
     <string name="mode_sand">Песок</string>
     <string name="mode_off_road">Бездорожье</string>
+    <string name="mode_mud">Грязь</string>
+    <string name="mode_auto">Авто</string>
 
     <string name="toast_no_link">Нет связи с автомобилем</string>
     <string name="toast_refused">Автомобиль не принял команду «%1$s»</string>
@@ -19,7 +21,7 @@
     <string name="menu_show">Показать боковое меню</string>
 
     <string name="service_ask_title">Включите службу DrvMode F7</string>
-    <string name="service_ask_text">Кнопки на верхней панели, ярлыки меню и кнопки руля работают через службу специальных возможностей. Android разрешает включить её только в своих настройках.\n\n1. Нажмите «Открыть настройки».\n2. Найдите в списке DrvMode F7 и включите.\n3. Согласитесь с вопросом Android и вернитесь назад.</string>
+    <string name="service_ask_text">Кнопки на верхней панели, ярлыки меню и кнопки руля работают через службу специальных возможностей. Android разрешает включить её только в своих настройках.\n\n1. Нажмите «Открыть настройки».\n2. Найдите в списке DrvMode и включите.\n3. Согласитесь с вопросом Android и вернитесь назад.</string>
     <string name="service_ask_open">Открыть настройки</string>
     <string name="service_ask_later">Позже</string>
     <string name="toast_no_android_settings">Настройки Android не открылись</string>
@@ -66,6 +68,9 @@
     <string name="group_wheel">Руль</string>
     <string name="tab_modes">Режимы вождения</string>
     <string name="tab_seats">Режимы кресла</string>
+    <string name="tab_climate">Климат</string>
+    <string name="tab_heat">Подогрев и обдув</string>
+    <string name="tab_light">Свет</string>
     <string name="tab_shortcuts">Ярлыки меню</string>
     <string name="tab_dock">Скрытие меню</string>
     <string name="tab_nav">Кнопки и жесты</string>
@@ -102,11 +107,66 @@
     <string name="wheel_never">Нажмите любую из этих кнопок на руле: здесь появится её название и время.</string>
     <string name="wheel_no_service">Служба кнопок не запущена, нажатия не видны.</string>
 
+    <string name="steer_title">Усилие руля</string>
+    <string name="steer_text">Одна кнопка сразу после режимов вождения. Касание переключает по кругу: Лёгкий, Комфорт, Спорт. Точки под рулём показывают, что включено: одна, две или три.</string>
+    <string name="steer_light">Руль: Лёгкий</string>
+    <string name="steer_comfort">Руль: Комфорт</string>
+    <string name="steer_sport">Руль: Спорт</string>
+    <string name="climate_visible">Показывать кнопки климата на верхней панели</string>
+    <string name="climate_text">Отметьте, что вынести на панель. Кнопка горит, пока функция включена. Температура и вентилятор занимают три места: минус, число и плюс.</string>
+    <string name="climate_auto">Авто</string>
+    <string name="climate_auto_on">Авто уже включён. Машина выключит его сама, когда вы поменяете вентилятор или обдув</string>
+    <string name="climate_temp_driver">Температура водителя</string>
+    <string name="climate_temp_passenger">Температура пассажира</string>
+    <string name="climate_front_blow">Обдув лобового стекла</string>
+    <string name="climate_front_heat">Обогрев лобового стекла</string>
+    <string name="climate_rear_heat">Обогрев заднего стекла</string>
+    <string name="climate_fan">Вентилятор</string>
+    <string name="climate_ac">Кондиционер A/C</string>
+    <string name="climate_recirculation">Рециркуляция</string>
+    <string name="climate_sync">Одна температура на всех, SYNC</string>
+    <string name="climate_power">Климат: включить и выключить</string>
+    <string name="heat_visible">Показывать кнопки подогрева и обдува на верхней панели</string>
+    <string name="heat_text">Касание прибавляет ступень: 1, 2, 3, выключено. Ступень видна точками под значком. Кресло водителя на значке смотрит вправо, пассажира – влево.</string>
+    <string name="heat_driver">Подогрев кресла водителя</string>
+    <string name="vent_driver">Обдув кресла водителя</string>
+    <string name="heat_passenger">Подогрев кресла пассажира</string>
+    <string name="vent_passenger">Обдув кресла пассажира</string>
+    <string name="heat_wheel">Подогрев руля</string>
+    <string name="light_visible">Показывать кнопки света на верхней панели</string>
+    <string name="light_text">Каждый вариант фар – отдельная кнопка, горит тот, что включён в машине.</string>
+    <string name="light_off">Фары: выключены</string>
+    <string name="light_position">Фары: габариты</string>
+    <string name="light_low">Фары: ближний</string>
+    <string name="light_auto">Фары: авто</string>
+    <string name="light_fog">Задний противотуманный</string>
+    <string name="light_ambient">Подсветка салона</string>
+    <string name="car_place">Ряды кнопок встают друг за другом слева направо. Примерно с середины панели начинаются значки самой машины: если кнопок много, сдвиньте или уменьшите их ползунками ниже.</string>
+    <string name="car_less">%1$s: меньше</string>
+    <string name="car_more">%1$s: больше</string>
+    <string name="car_absent">«%1$s»: в этой машине такого нет</string>
+    <string name="car_not_applied">Машина не подтвердила «%1$s»</string>
     <string name="seat_visible">Показывать кнопки кресла на верхней панели</string>
-    <string name="seat_text">Кнопка ставит кресло водителя в положение, сохранённое в памяти машины. Сохраняют положения, как и раньше, в настройках машины. Отметьте положения, которые у вас сохранены.</string>
+    <string name="seat_text">Кнопка ставит кресло водителя в положение, сохранённое в памяти машины. Положения 1–3 сохраняют, как и раньше, в настройках машины. Положение 4 сохраняет удержание кнопки 4. Отметьте положения, которые у вас сохранены.</string>
     <string name="seat_one">Положение 1</string>
     <string name="seat_two">Положение 2</string>
     <string name="seat_three">Положение 3</string>
+    <string name="seat_four">Положение 4</string>
+    <string name="seat_four_title">Положение 4</string>
+    <string name="seat_four_text">Отдельная ячейка машины, положения 1–3 она не меняет. Её же использует отдых в I Space: что сохранено последним, то и останется. Поставьте кресло как нужно и нажмите «Сохранить» или удерживайте кнопку 4 на верхней панели. Работает только при включённом зажигании, машина при этом запирает двери. После касания кресло едет через секунду и стоит в этом положении, пока вы не выберете другое или не выключите зажигание.</string>
+    <string name="seat_four_save">Сохранить кресло как положение 4</string>
+    <string name="seat_four_wait">Положение 4: кресло поедет через секунду</string>
+    <string name="seat_four_ignition">Положение 4 работает только при включённом зажигании</string>
+    <string name="seat_four_saved">Положение 4 сохранено</string>
+    <string name="seat_four_failed">Кресло не сохранило положение 4</string>
+    <string name="seat_four_no_answer">Кресло не подтвердило сохранение положения 4</string>
+    <string name="seat_four_not_parked">Положение 4 сохраняется только в P на стоящей машине</string>
+    <string name="seat_four_no_service">Служба кнопок не запущена</string>
+
+
+    <string name="cruise_switch">Показывать круиз</string>
+    <string name="cruise_text">Правее кнопок. Бледный значок – круиз готов, бирюзовый – держит скорость, янтарный – вы прибавили газом. Число – заданная скорость. Машина её не сообщает, поэтому приложение считает её само: сверяйте с приборами.</string>
+
     <string name="seat_as_modes">Как режимы вождения</string>
     <string name="seat_as_modes_done">Вид кнопок взят из «Режимов вождения», положение осталось прежним</string>
     <string name="seat_not_parked">Кресло двигается только в P на стоящей машине</string>

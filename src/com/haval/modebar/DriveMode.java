@@ -1,13 +1,18 @@
 package com.haval.modebar;
 
-/** The six modes and the codes the car uses for them in car.drive_setting.drive_mode. */
+/**
+ * The modes and the codes the cars use for them in car.drive_setting.drive_mode. No car has all of them:
+ * CarModel says which.
+ */
 enum DriveMode {
     NORMAL("0", R.string.mode_normal),
     SPORT("1", R.string.mode_sport),
     ECO("2", R.string.mode_eco),
     SNOW("3", R.string.mode_snow),
     SAND("4", R.string.mode_sand),
-    OFF_ROAD("6", R.string.mode_off_road);
+    OFF_ROAD("6", R.string.mode_off_road),
+    MUD("5", R.string.mode_mud),
+    AUTO("8", R.string.mode_auto);
 
     final String code;
     final int title;
@@ -27,9 +32,9 @@ enum DriveMode {
         return "wheel_mode_" + code;
     }
 
-    /** Null for codes that have no button (the car also reports "404", "-1" and so on). */
+    /** Null for codes that have no button on this car (the car also reports "404", "-1" and so on). */
     static DriveMode fromCode(String code) {
-        for (DriveMode mode : values()) {
+        for (DriveMode mode : CarModel.current().modes) {
             if (mode.code.equals(code)) {
                 return mode;
             }

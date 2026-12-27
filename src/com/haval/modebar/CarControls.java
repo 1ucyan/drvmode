@@ -1,0 +1,224 @@
+package com.haval.modebar;
+
+import android.content.Context;
+import android.os.Handler;
+import android.widget.Toast;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * What the car functions on the status bar are at, and what a tap does. The new value shows at once and goes back
+ * if the car does not confirm it, as with the drive modes.
+ */
+final class CarControls {
+    /** How long the car has to confirm. It has answered in 0.1 to 0.3 s. */
+    static final long CONFIRM_MS = 4000;
+    /** What the adapter says about a thing the car does not have. */
+    private static final String ABSENT = "-1";
+
+    interface Car {
+        void set(String key, String value, Vehicle.SetCallback callback);
+    }
+
+    private final Context context;
+    private final Car car;
+    private final Handler handler;
+    private final Runnable onChange;
+    private final Map<String, String> values = new HashMap<>();
+    /** What has been asked for and is not confirmed yet. */
+    private final Map<String, Pending> pending = new HashMap<>();
+    private Toast toast;
+
+    private static final class Pending {
+        String value;
+        Runnable timeout;
+    }
+
+    CarControls(Context context, Car car, Handler handler, Runnable onChange) {
+        this.context = context;
+        this.car = car;
+        this.handler = handler;
+        this.onChange = onChange;
+    }
+
+    void close() {
+        for (Pending asked : pending.values()) {
+            handler.removeCallbacks(asked.timeout);
+        }
+        pending.clear();
+    }
+
+    void onValue(String key, String value) {
+        values.put(key, value);
+        Pending asked = pending.get(key);
+        if (asked != null && same(asked.value, value)) {
+            forget(key);
+        }
+        onChange.run();
+    }
+
+    void onLinkLost() {
+        close();
+        values.clear();
+        onChange.run();
+    }
+
+    /** The value to show, null while the car has told none. */
+    String value(CarButton button) {
+        Pending asked = pending.get(button.key);
+        return asked != null ? asked.value : values.get(button.key);
+    }
+
+    boolean isBright(CarButton button) {
+        String value = value(button);
+        switch (button.kind) {
+            case STEP:
+                return !Float.isNaN(number(value));
+            case LEVEL:
+            case ROUND:
+                return level(button) > 0;
+            default:
+                return same(button.on, value);
+        }
+    }
+
+    /** Lit dots under the button, 0 to 3. */
+    int level(CarButton button) {
+        if (button.kind == CarButton.Kind.ROUND) {
+            int place = 0;
+            for (int i = 0; i < button.round.length; i++) {
+                place = same(button.round[i], value(button)) ? i + 1 : place;
+            }
+            return place;
+        }
+        float level = number(value(button));
+        return level > 0 ? Math.round(level) : 0;
+    }
+
+    /** "21", "21.5" or a dash. */
+    String text(CarButton button) {
+        float number = number(value(button));
+        return Float.isNaN(number) ? "–" : number == Math.rint(number) ? String.valueOf(Math.round(number))
+                : String.format(Locale.ROOT, "%.1f", number);
+    }
+
+    /** A tap; the direction is -1 for a minus, 1 for a plus and does not matter for the others. */
+    void tap(CarButton button, int direction) {
+        String now = value(button);
+        String title = context.getString(button.title);
+        if (ABSENT.equals(now)) {
+            toast(context.getString(R.string.car_absent, title));
+            return;
+        }
+        switch (button.kind) {
+            case CHOICE:
+                if (button == CarButton.AUTO && same(button.on, now)) {
+                    // The climate screen never switches it off either: the car does when the air is changed by hand.
+                    toast(context.getString(R.string.climate_auto_on));
+                    return;
+                }
+                ask(button, button.on);
+                break;
+            case SWITCH:
+                ask(button, same(button.on, now) ? "1".equals(button.on) ? "0" : "1" : button.on);
+                break;
+            case LEVEL:
+                int level = level(button);
+                ask(button, level >= Integer.parseInt(button.on) ? "0" : String.valueOf(level + 1));
+                break;
+            case ROUND:
+                if (now == null) {
+                    toast(context.getString(R.string.toast_no_link));
+                    return;
+                }
+                int next = level(button) % button.round.length;
+                ask(button, button.round[next]);
+                // Three dots do not say which is which.
+                toast(context.getString(button.names[next]));
+                break;
+            default:
+                step(button, number(now), direction);
+                break;
+        }
+    }
+
+    private void step(CarButton button, float now, int direction) {
+        if (Float.isNaN(now)) {
+            // Nothing to count from.
+            toast(context.getString(R.string.toast_no_link));
+            return;
+        }
+        float next = Math.max(button.min, Math.min(button.max, now + direction * button.step));
+        // Past the end already, as with the climate off: a step back into the range, none further out.
+        if (direction > 0 ? next > now : next < now) {
+            ask(button, button.step < 1 ? String.format(Locale.ROOT, "%.1f", next) : String.valueOf(Math.round(next)));
+        }
+    }
+
+    private void ask(CarButton button, String value) {
+        forget(button.key);
+        Pending asked = new Pending();
+        asked.value = value;
+        asked.timeout = () -> giveUp(button, asked, R.string.car_not_applied);
+        pending.put(button.key, asked);
+        onChange.run();
+        car.set(button.writeKey, value, result -> {
+            if (pending.get(button.key) != asked) {
+                return;
+            }
+            if (result != Vehicle.Result.ACCEPTED) {
+                giveUp(button, asked, result == Vehicle.Result.NO_LINK ? R.string.toast_no_link : R.string.toast_refused);
+            } else if (same(value, values.get(button.key))) {
+                forget(button.key);
+            } else {
+                handler.postDelayed(asked.timeout, CONFIRM_MS);
+            }
+        });
+    }
+
+    private void giveUp(CarButton button, Pending asked, int text) {
+        if (pending.get(button.key) != asked) {
+            return;
+        }
+        DiagLog.add(button + " = " + asked.value + " не вышло, у машины " + values.get(button.key));
+        forget(button.key);
+        onChange.run();
+        toast(context.getString(text, context.getString(button.title)));
+    }
+
+    private void forget(String key) {
+        Pending asked = pending.remove(key);
+        if (asked != null) {
+            handler.removeCallbacks(asked.timeout);
+        }
+    }
+
+    /** For the diagnostics: only what has a button. */
+    String describe(CarButton button) {
+        return button.key + " = " + values.get(button.key);
+    }
+
+    private static boolean same(String one, String other) {
+        float a = number(one);
+        return Float.isNaN(a) ? one != null && one.equals(other) : a == number(other);
+    }
+
+    private static float number(String value) {
+        try {
+            return value == null ? Float.NaN : Float.parseFloat(value);
+        } catch (NumberFormatException e) {
+            return Float.NaN;
+        }
+    }
+
+    /** Quick taps: each word takes the place of the last. */
+    private void toast(String text) {
+        if (toast != null) {
+            toast.cancel();
+        }
+        toast = Toast.makeText(context, text, Toast.LENGTH_LONG);
+        toast.show();
+    }
+}

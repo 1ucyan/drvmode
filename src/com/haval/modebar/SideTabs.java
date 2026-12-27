@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.function.IntConsumer;
 
 /**
- * The menu of the settings: sections in groups with small headings, the last one at the bottom below
+ * The menu of the settings: sections in groups with small headings, the last two at the bottom below
  * a line. The open section has a blue plate with a bright mark on its left.
  */
 final class SideTabs extends LinearLayout {
@@ -88,7 +88,8 @@ final class SideTabs extends LinearLayout {
         int index = tabs.size();
         tab.setOnClickListener(view -> select(index));
         tabs.add(tab);
-        LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, dp(66));
+        LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT,
+                getResources().getDimensionPixelSize(R.dimen.tab_height));
         params.bottomMargin = dp(6);
         addView(tab, params);
         paintTabs();

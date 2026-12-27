@@ -35,6 +35,9 @@ final class Prefs {
     /** The seat moves only in P while the car stands; on by default. Off: the head unit's own rule. */
     static final String SEAT_ONLY_PARKED = "seat_only_parked";
 
+    /** The cruise control right of the buttons on the status bar; on by default. */
+    static final String CRUISE_SHOW = "cruise_show";
+
     /** The three navigation buttons on screen; off by default. */
     static final String NAV_BUTTONS = "nav_buttons";
     /** Number of the set of navigation buttons. */
@@ -90,13 +93,13 @@ final class Prefs {
     }
 
     static boolean flag(SharedPreferences prefs, String key) {
-        boolean off = DARK_ICONS.equals(key) || MENU_BUTTON.equals(key)
-                || (SEAT_PREFIX + VISIBLE).equals(key) || (SEAT_PREFIX + DARK_ICONS).equals(key)
+        boolean off = key.endsWith(DARK_ICONS) || MENU_BUTTON.equals(key)
+                || (SEAT_PREFIX + VISIBLE).equals(key) || key.startsWith(CarButton.SHOWN)
                 || NAV_BUTTONS.equals(key) || GESTURES.equals(key)
                 || MODE_MEMORY.equals(key) || NAV_HIDE_FULLSCREEN.equals(key)
                 // The slippery road modes come into the wheel button's round only when asked for.
                 || DriveMode.SNOW.wheelKey().equals(key) || DriveMode.SAND.wheelKey().equals(key)
-                || DriveMode.OFF_ROAD.wheelKey().equals(key);
+                || DriveMode.OFF_ROAD.wheelKey().equals(key) || DriveMode.MUD.wheelKey().equals(key);
         return prefs.getBoolean(key, !off);
     }
 
@@ -136,6 +139,11 @@ final class Prefs {
     }
 
     static int number(SharedPreferences prefs, String key) {
+        for (BarPrefs row : BarPrefs.CAR_SECTIONS) {
+            if (key.equals(row.buttonWidth) || key.equals(row.iconSize)) {
+                return prefs.getInt(key, defaultNumber(key.equals(row.iconSize) ? ICON_SIZE : BUTTON_WIDTH));
+            }
+        }
         return prefs.getInt(key, defaultNumber(key));
     }
 

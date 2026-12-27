@@ -36,7 +36,7 @@
                     android:id="@+id/seat_slots"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="3" />
+                    android:columnCount="4" />
 
                 <TextView
                     style="@style/CardTitle"
@@ -75,6 +75,23 @@
                     style="@style/Hint"
                     android:layout_marginTop="0dp"
                     android:text="@string/seat_only_parked_text" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/seat_four_title"
+                    android:textSize="17sp" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/seat_four_text" />
+
+                <Button
+                    android:id="@+id/seat_four_save"
+                    style="@style/SmallButton"
+                    android:text="@string/seat_four_save" />
             </LinearLayout>
 
             <LinearLayout style="@style/Card">
