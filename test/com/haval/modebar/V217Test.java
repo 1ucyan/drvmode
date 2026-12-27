@@ -67,6 +67,11 @@ public class V217Test {
         push(STEER, "-1"); assertFalse(lit(steer)); tap(steer); assertTrue(v.sets().isEmpty());
         push(LAMPS, "1"); assertTrue("changed on the car's screen", lit(CarButton.LIGHT_POSITION)); assertFalse(lit(CarButton.LIGHT_AUTO));
     }
+    @Test public void steeringGoesRoundWhateverTheCarTells() throws Exception {
+        t.start(); CarButton steer = CarButton.STEER; show(steer); t.car.carObeys = false; ShadowToast.reset(); int[] turn = {1, 2, 0, 1, 2}; for (int i = 0; i < 5; i++) { tap(steer); assertEquals("the old value all the time", list(STEER + "=" + turn[i]), v.sets()); push(STEER, "0"); wait(4500); assertEquals(new int[] {2, 3, 1}[turn[i]], cell(steer, 0).level()); assertTrue(V27Test.toast(), V27Test.toast().startsWith("Руль: ")); }
+        for (int i : new int[] {0, 1, 2}) { tap(steer); assertEquals("quick taps", list(STEER + "=" + i), v.sets()); } wait(4500); push(STEER, "1"); assertEquals("changed elsewhere", 3, cell(steer, 0).level()); tap(steer); assertEquals(list(STEER + "=2"), v.sets()); wait(4500); push(STEER, "-1"); assertFalse(lit(steer)); push(STEER, "0"); assertEquals(2, cell(steer, 0).level());
+        t.car.carObeys = true; t.car.denyWrite = true; tap(steer); assertEquals("Автомобиль не принял команду «Усилие руля»", V27Test.toast()); assertEquals(2, cell(steer, 0).level()); t.car.denyWrite = false; v.sets(); t.car.death.binderDied(); v.settle(); tap(steer); assertEquals("Нет связи с автомобилем", V27Test.toast()); assertTrue(v.sets().isEmpty());
+    }
     @Test public void refusalAndNoLink() throws Exception {
         t.start(); show(CarButton.LIGHT_LOW, CarButton.LIGHT_AUTO, CarButton.TEMP_DRIVER); t.car.denyWrite = true; tap(CarButton.LIGHT_LOW); assertEquals("Автомобиль не принял команду «Фары: ближний»", V27Test.toast()); assertTrue(lit(CarButton.LIGHT_AUTO)); assertFalse(lit(CarButton.LIGHT_LOW));
         t.car.death.binderDied(); v.settle(); assertFalse(lit(CarButton.LIGHT_AUTO)); assertEquals("–", cell(CarButton.TEMP_DRIVER, 1).number()); tap(CarButton.LIGHT_LOW); assertEquals("Нет связи с автомобилем", V27Test.toast()); tap(CarButton.TEMP_DRIVER, 2); assertTrue(v.sets().isEmpty()); wait(3100); assertTrue("back with the link", lit(CarButton.LIGHT_AUTO)); assertEquals("21", cell(CarButton.TEMP_DRIVER, 1).number());

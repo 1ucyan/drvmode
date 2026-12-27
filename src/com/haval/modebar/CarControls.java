@@ -29,10 +29,17 @@ final class CarControls {
     private final Map<String, String> values = new HashMap<>();
     /** What has been asked for and is not confirmed yet. */
     private final Map<String, Pending> pending = new HashMap<>();
+    /**
+     * What a ROUND was last set to. The next one is counted from here and not from the car's word: if the car obeys
+     * but goes on telling the old value, every tap would send the same command.
+     */
+    private final Map<String, String> sent = new HashMap<>();
     private Toast toast;
 
     private static final class Pending {
         String value;
+        /** Holds for the whole time of the answer, whatever the car tells meanwhile. */
+        boolean round;
         Runnable timeout;
     }
 
@@ -51,9 +58,18 @@ final class CarControls {
     }
 
     void onValue(String key, String value) {
-        values.put(key, value);
+        String before = values.put(key, value);
         Pending asked = pending.get(key);
-        if (asked != null && same(asked.value, value)) {
+        if (ABSENT.equals(value)) {
+            // As with the ignition off: there is nothing to wait for.
+            forget(key);
+            sent.remove(key);
+        } else if (asked == null) {
+            if (!same(value, before)) {
+                // Not an answer to a tap: it was changed elsewhere.
+                sent.remove(key);
+            }
+        } else if (!asked.round && same(asked.value, value)) {
             forget(key);
         }
         onChange.run();
@@ -62,13 +78,14 @@ final class CarControls {
     void onLinkLost() {
         close();
         values.clear();
+        sent.clear();
         onChange.run();
     }
 
     /** The value to show, null while the car has told none. */
     String value(CarButton button) {
         Pending asked = pending.get(button.key);
-        return asked != null ? asked.value : values.get(button.key);
+        return asked != null ? asked.value : sent.containsKey(button.key) ? sent.get(button.key) : values.get(button.key);
     }
 
     boolean isBright(CarButton button) {
@@ -129,14 +146,10 @@ final class CarControls {
                 ask(button, level >= Integer.parseInt(button.on) ? "0" : String.valueOf(level + 1));
                 break;
             case ROUND:
-                if (now == null) {
-                    toast(context.getString(R.string.toast_no_link));
-                    return;
-                }
                 int next = level(button) % button.round.length;
-                ask(button, button.round[next]);
-                // Three dots do not say which is which.
+                // Three dots do not say which is which. Before the command: a refusal takes the place of the name.
                 toast(context.getString(button.names[next]));
+                ask(button, button.round[next]);
                 break;
             default:
                 step(button, number(now), direction);
@@ -161,7 +174,9 @@ final class CarControls {
         forget(button.key);
         Pending asked = new Pending();
         asked.value = value;
-        asked.timeout = () -> giveUp(button, asked, R.string.car_not_applied);
+        asked.round = button.kind == CarButton.Kind.ROUND;
+        asked.timeout = asked.round ? () -> keep(button, asked)
+                : () -> giveUp(button, asked, R.string.car_not_applied);
         pending.put(button.key, asked);
         onChange.run();
         car.set(button.writeKey, value, result -> {
@@ -170,12 +185,25 @@ final class CarControls {
             }
             if (result != Vehicle.Result.ACCEPTED) {
                 giveUp(button, asked, result == Vehicle.Result.NO_LINK ? R.string.toast_no_link : R.string.toast_refused);
-            } else if (same(value, values.get(button.key))) {
+            } else if (!asked.round && same(value, values.get(button.key))) {
                 forget(button.key);
             } else {
                 handler.postDelayed(asked.timeout, CONFIRM_MS);
             }
         });
+    }
+
+    /** The car has taken the command; what it tells about it may be late or never come. */
+    private void keep(CarButton button, Pending asked) {
+        if (pending.get(button.key) != asked) {
+            return;
+        }
+        forget(button.key);
+        sent.put(button.key, asked.value);
+        if (!same(asked.value, values.get(button.key))) {
+            DiagLog.add(button + " = " + asked.value + " принято, но машина сообщает " + values.get(button.key));
+        }
+        onChange.run();
     }
 
     private void giveUp(CarButton button, Pending asked, int text) {
