@@ -5,8 +5,8 @@
 
 <h1>OneTap</h1>
 
-[![Latest release](https://img.shields.io/github/v/release/1ucyan/drvmode?style=flat-square)](https://github.com/1ucyan/drvmode/releases)
-![build](https://github.com/1ucyan/drvmode/workflows/build/badge.svg)
+[![Latest release](https://img.shields.io/github/v/release/1ucyan/onetap?style=flat-square)](https://github.com/1ucyan/onetap/releases)
+![build](https://github.com/1ucyan/onetap/workflows/build/badge.svg)
 
 </div>
 
@@ -19,7 +19,7 @@
 
 ## Установка
 
-Скачайте APK из [выпусков](https://github.com/1ucyan/drvmode/releases) и подключите ГУ по adb. В Windows положите рядом с APK файл [`install.bat`](install.bat) и запустите его. Он выполняет три команды, их можно ввести и вручную:
+Скачайте APK из [выпусков](https://github.com/1ucyan/onetap/releases) и подключите ГУ по adb. В Windows положите рядом с APK файл [`install.bat`](install.bat) и запустите его. Он выполняет три команды, их можно ввести и вручную:
 
 ```
 adb install -r -g OneTap-v3.0.apk
@@ -64,7 +64,7 @@ adb shell am start -n com.haval.modebar/.MainActivity
 
 ### С DrvMode F7
 
-OneTap ставится поверх DrvMode F7: пакет и ключ подписи те же. Настройки, места кнопок и выданное право сохраняются. DrvMode F7 ищет обновления только на сайте; если `vnlab.ru` у вас не открывается, поставьте APK из [выпусков](https://github.com/1ucyan/drvmode/releases).
+OneTap ставится поверх DrvMode F7: пакет и ключ подписи те же. Настройки, места кнопок и выданное право сохраняются. DrvMode F7 ищет обновления только на сайте; если `vnlab.ru` у вас не открывается, поставьте APK из [выпусков](https://github.com/1ucyan/onetap/releases).
 
 > [!WARNING]
 > Вернуться на прежнюю версию можно только через удаление, настройки при этом пропадут. Перед обновлением сохраните их: «Приложение» → «Сохранить в файл».
