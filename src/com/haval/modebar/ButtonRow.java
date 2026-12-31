@@ -43,6 +43,14 @@ class ButtonRow extends LinearLayout {
         button(index).setImageAlpha(bright ? ALPHA_BRIGHT : ALPHA_DIM);
     }
 
+    /** Until the next configure(). */
+    void setColour(int index, int colour) {
+        ColorStateList now = button(index).getImageTintList();
+        if (now == null || now.getDefaultColor() != colour) {
+            button(index).setImageTintList(ColorStateList.valueOf(colour));
+        }
+    }
+
     void configure(int buttonWidth, int height, int iconSize, int gap, boolean dark) {
         GradientDrawable space = new GradientDrawable();
         space.setSize(gap, height);

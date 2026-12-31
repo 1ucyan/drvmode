@@ -1,7 +1,8 @@
 package com.haval.modebar;
 
-import android.app.Activity;
+import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
@@ -19,7 +20,7 @@ import java.util.Set;
 
 /** Apps with icon, name and package, narrowed by text and by origin. */
 final class AppListAdapter extends BaseAdapter {
-    private final Activity activity;
+    private final Context context;
     /** Null when the list is for picking one app and has no check marks. */
     private final Set<String> checked;
     private final Map<String, Drawable> icons = new HashMap<>();
@@ -30,8 +31,8 @@ final class AppListAdapter extends BaseAdapter {
     private boolean onlyUser;
     private boolean enabled = true;
 
-    AppListAdapter(Activity activity, Set<String> checked) {
-        this.activity = activity;
+    AppListAdapter(Context context, Set<String> checked) {
+        this.context = context;
         this.checked = checked;
     }
 
@@ -102,12 +103,12 @@ final class AppListAdapter extends BaseAdapter {
     @Override
     public View getView(int position, View recycled, ViewGroup parent) {
         View row = recycled != null
-                ? recycled : activity.getLayoutInflater().inflate(R.layout.app_row, parent, false);
+                ? recycled : LayoutInflater.from(context).inflate(R.layout.app_row, parent, false);
         Apps.App app = getItem(position);
         ((TextView) row.findViewById(R.id.app_name)).setText(app.label);
         ((TextView) row.findViewById(R.id.app_package)).setText(app.packageName);
         ((ImageView) row.findViewById(R.id.app_icon)).setImageDrawable(
-                icons.computeIfAbsent(app.packageName, name -> Apps.icon(activity, name)));
+                icons.computeIfAbsent(app.packageName, name -> Apps.icon(context, name)));
         CheckBox check = row.findViewById(R.id.app_check);
         check.setVisibility(checked == null ? View.GONE : View.VISIBLE);
         check.setChecked(checked != null && checked.contains(app.packageName));

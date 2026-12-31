@@ -25,7 +25,9 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Toast;
 
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -37,7 +39,7 @@ import java.util.Map;
  */
 public class ModeBarService extends AccessibilityService implements Vehicle.Listener,
         SharedPreferences.OnSharedPreferenceChangeListener, ScreenProbes.Listener, ModeButtons.Car,
-        ModeMemory.Car, SeatButtons.Car, SeatFour.Car, CarControls.Car, WheelKey.Listener, StarWindow.Screen {
+        ModeMemory.Car, SeatButtons.Car, SeatFour.Car, ComfortSeat.Car, CarControls.Car, WheelKey.Listener, StarWindow.Screen {
     private static final int FALLBACK_HEIGHT = 60;
 
     /**
@@ -54,6 +56,8 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private static final String CLIMATE_PACKAGE = "com.gwm.app.hvac";
     private static final String CLIMATE_TOGGLE = "com.gwm.intent.action.TOGGLE_HVAC_CONTROLS";
 
+    private static final List<String> RADIO_KEYS = Arrays.asList(Radio.KEYS);
+
     private static ModeBarService running;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -67,14 +71,26 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             }
         }
     };
+    private final ContentObserver seatObserver = new ContentObserver(handler) {
+        @Override
+        public void onChange(boolean selfChange) {
+            if (comfort != null) {
+                comfort.onCarSlot();
+            }
+        }
+    };
     private SharedPreferences prefs;
     private WindowManager windows;
     private Vehicle vehicle;
     private ModeButtons modes;
     private SeatButtons seats;
     private SeatFour seatFour;
+    private ComfortSeat comfort;
     private CarControls controls;
-    private SteerKeeper steerKeeper;
+    private final Map<ChoiceKeeper.What, ChoiceKeeper> keepers = new EnumMap<>(ChoiceKeeper.What.class);
+    /** The drive mode this app has asked for last and when: the log tells whose change it was. */
+    private String askedMode;
+    private long askedAt;
     private final Map<BarPrefs, CarBar> carBars = new EnumMap<>(BarPrefs.class);
     private UpdateButton updateButton;
     private Cruise cruise;
@@ -84,6 +100,9 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private SideMenu menu;
     private SideMenuButtons menuButtons;
     private NavControls navControls;
+    private FloatMenu floatMenu;
+    private CarHome carHome;
+    private Radio radio;
     private ModeMemory memory;
     private final Map<WheelButton, WheelKey> wheel = new EnumMap<>(WheelButton.class);
     private MuteKey muteKey;
@@ -119,10 +138,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         return height > 0 ? height : FALLBACK_HEIGHT;
     }
 
-    /** One button away from the corner button, or from the side menu when there is none. */
-    static int defaultLeft(int buttonWidth, boolean cornerButton) {
+    /** Where the status bar is free from: the right edge of the corner button or, when there is none, of the side menu. */
+    static int barStart(boolean cornerButton) {
         int menu = CarModel.current().menuWidth;
-        return menu + (cornerButton ? menu : 0) + buttonWidth;
+        return menu + (cornerButton ? menu : 0);
     }
 
     /** The corner button is shown only where it can do its work. */
@@ -137,6 +156,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
 
     NavControls navControls() {
         return navControls;
+    }
+
+    FloatMenu floatMenu() {
+        return floatMenu;
     }
 
     ModeMemory memory() {
@@ -163,6 +186,18 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     /** The gear as the car reports it (Vehicle.GEAR_PARK is P), or null. */
     String gear() {
         return gear;
+    }
+
+    CarControls controls() {
+        return controls;
+    }
+
+    Radio radio() {
+        return radio;
+    }
+
+    ComfortSeat comfort() {
+        return comfort;
     }
 
     boolean menuHas(MenuButton button) {
@@ -196,6 +231,8 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
 
     @Override
     public void setMode(DriveMode mode, Vehicle.SetCallback callback) {
+        askedMode = mode.code;
+        askedAt = SystemClock.uptimeMillis();
         vehicle.setMode(mode, callback);
     }
 
@@ -207,6 +244,11 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     @Override
     public void saveRest(Vehicle.SetCallback callback) {
         vehicle.saveRest(callback);
+    }
+
+    @Override
+    public void onSeatRecalled(SeatSlot slot) {
+        comfort.onRecalled(slot);
     }
 
     @Override
@@ -233,6 +275,11 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         line(text, "Передача (3 – это P)", gear == null ? "не получена" : gear);
         line(text, "Занятые места памяти кресла", String.valueOf(Settings.Global.getString(
                 getContentResolver(), "custom_car.comfort.setting.chair_mem_posn_record")));
+        line(text, "Заводская комфортная посадка", comfort.factoryValue() == null ? "не получена" : comfort.factoryValue());
+        SeatSlot back = comfort.backSlot();
+        line(text, "Своя комфортная посадка", (Prefs.flag(prefs, Prefs.SEAT_COMFORT) ? "включена" : "выключена")
+                + ", возврат: " + (back == null ? "нет" : getString(back.title))
+                + (comfort.isAway() ? ", кресло отведено" : ""));
         line(text, "Круиз (acc_state)", cruise.code() == null ? "не получен"
                 : cruise.code() + ", показываю " + cruise.look() + " " + cruise.speed());
         for (CarButton button : CarButton.values()) {
@@ -240,8 +287,12 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
                 line(text, getString(button.title), controls.describe(button));
             }
         }
+        line(text, "Плавающее меню", !Prefs.flag(prefs, Prefs.FLOAT_MENU) ? "выключено"
+                : floatMenu.isOpen() ? "открыто" : "включено");
+        line(text, "Радио", radio.describe());
         line(text, "Сохранять усилие руля", !Prefs.flag(prefs, Prefs.STEER_KEEP) ? "выключено"
                 : "включено, " + prefs.getString(Prefs.STEER_KEPT, "ещё ничего"));
+        line(text, "Дворники после омывателя, выбрано", prefs.getString(Prefs.WIPER_KEPT, "ещё ничего"));
         line(text, "Перехват Mute", muteKey.state());
         line(text, "Высота верхней панели", seenPanelHeight > 0 ? seenPanelHeight + " px" : "не измерена");
         line(text, "Панель на экране", panelHidden ? "скрыта (полноэкранное приложение)" : "видна");
@@ -294,11 +345,19 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         modes = new ModeButtons(this, windows, prefs, this, handler);
         seats = new SeatButtons(this, windows, prefs, this);
         seatFour = new SeatFour(this, this, handler);
-        controls = new CarControls(this, this, handler, () -> carBars.values().forEach(CarBar::paint));
-        steerKeeper = new SteerKeeper(prefs, controls, handler);
+        comfort = new ComfortSeat(this, prefs, this, handler);
+        controls = new CarControls(this, this, handler, () -> {
+            carBars.values().forEach(CarBar::paint);
+            refreshFloat();
+        });
+        for (ChoiceKeeper.What what : ChoiceKeeper.What.values()) {
+            keepers.put(what, new ChoiceKeeper(what, prefs, controls, handler));
+        }
         controls.setOnTaken((button, value) -> {
-            if (button == CarButton.STEER) {
-                steerKeeper.onTap(value);
+            for (Map.Entry<ChoiceKeeper.What, ChoiceKeeper> keeper : keepers.entrySet()) {
+                if (keeper.getKey().button.key.equals(button.key)) {
+                    keeper.getValue().onTap(value);
+                }
             }
         });
         for (BarPrefs row : BarPrefs.values()) {
@@ -320,6 +379,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         menuButtons = new SideMenuButtons(this, windows, prefs);
         menuButtons.refresh(false);
         navControls = new NavControls(this, windows, prefs);
+        carHome = new CarHome(this, windows, handler, () -> menu.foreground());
+        radio = new Radio(this, prefs, this, new RadioLink(this, handler), handler, this::refreshFloat);
+        floatMenu = new FloatMenu(this, windows, prefs, handler, controls, modes, seats, radio, () -> carHome.go());
+        modes.setOnChange(this::refreshFloat);
         memory = new ModeMemory(prefs, this, handler);
         for (WheelButton button : WheelButton.values()) {
             wheel.put(button, new WheelKey(button, handler, this));
@@ -331,6 +394,8 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         prefs.registerOnSharedPreferenceChangeListener(this);
         getContentResolver().registerContentObserver(
                 Settings.System.getUriFor(PANEL_ICONS_SHOWN), false, shadeObserver);
+        getContentResolver().registerContentObserver(
+                Settings.Global.getUriFor(ComfortSeat.CAR_LAST_SLOT), false, seatObserver);
         vehicle = new Vehicle(getPackageName(), this, SeatFour.restMemory(this));
         vehicle.start();
         Updater.of(this).setListener(() -> handler.post(() -> {
@@ -347,6 +412,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             DiagLog.add("Служба остановлена");
             prefs.unregisterOnSharedPreferenceChangeListener(this);
             getContentResolver().unregisterContentObserver(shadeObserver);
+            getContentResolver().unregisterContentObserver(seatObserver);
             handler.removeCallbacksAndMessages(null);
             muteKey.close();
             starWindow.close();
@@ -355,15 +421,19 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             menu.release();
             menuButtons.close();
             navControls.close();
+            floatMenu.removeAll();
+            carHome.close();
+            radio.close();
             modes.close();
             seats.close();
             controls.close();
-            steerKeeper.close();
+            keepers.values().forEach(ChoiceKeeper::close);
             carBars.values().forEach(CarBar::close);
             carBars.clear();
             Updater.of(this).setListener(null);
             updateButton.close();
             seatFour.close();
+            comfort.close();
             cruise.close();
             cruiseBar.close();
             corner.close();
@@ -420,11 +490,11 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences preferences, String key) {
-        if (Prefs.LAST_MODE.equals(key) || Prefs.STEER_KEPT.equals(key)) {
+        if (Prefs.LAST_MODE.equals(key) || Prefs.STEER_KEPT.equals(key) || Prefs.WIPER_KEPT.equals(key)) {
             return;
         }
         if (Prefs.STEER_KEEP.equals(key)) {
-            steerKeeper.onSwitch();
+            keepers.get(ChoiceKeeper.What.STEER).onSwitch();
             return;
         }
         if (Prefs.MODE_MEMORY.equals(key)) {
@@ -435,6 +505,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             menu.forgetButton();
         }
         muteKey.setWanted(Prefs.wheelAction(prefs, Prefs.WHEEL_DOUBLE) != WheelAction.NONE);
+        comfort.apply();
         menu.apply();
         menuButtons.refresh(false);
         updateBar();
@@ -460,6 +531,10 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
     private void updateBar() {
         Point screen = new Point();
         windows.getDefaultDisplay().getRealSize(screen);
+        if (seenPanelHeight > 0) {
+            // The old places depend on the size of the buttons, and that on the height of the panel.
+            BarPrefs.migrate(this, prefs, screen.x);
+        }
         BarPrefs.Layout layout = BarPrefs.MODES.measure(this, prefs, screen.x);
         modes.update(layout, shadeOpen || BarWindow.shouldHide(prefs, BarPrefs.MODES, panelHidden, cameraOn),
                 frameRight);
@@ -468,7 +543,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         carBars.forEach((row, bar) -> bar.update(row.measure(this, prefs, screen.x),
                 shadeOpen || BarWindow.shouldHide(prefs, row, panelHidden, cameraOn), frameRight));
         BarPrefs.End end = BarPrefs.end(this, prefs, screen.x);
-        boolean updateShown = updateButton.update(end, screen.x, frameRight, shadeOpen, panelHidden, cameraOn);
+        boolean updateShown = updateButton.update(end, frameRight, shadeOpen, panelHidden, cameraOn);
         cruiseBar.update(end, updateShown, screen.x, frameRight, shadeOpen, panelHidden, cameraOn);
 
         boolean camera = cameraOn && Prefs.flag(prefs, Prefs.HIDE_CAMERA);
@@ -478,6 +553,13 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         corner.update(layout.height, layout.iconSize, menuHidden,
                 !hasCornerButton(this, prefs) || shadeOpen || (menuHidden && fullscreen) || camera, frameRight);
         navControls.update(shadeOpen || camera, panelHidden, menu.foreground(), frameRight);
+        floatMenu.update(shadeOpen || cameraOn, menu.foreground(), frameLeft, frameRight);
+    }
+
+    private void refreshFloat() {
+        if (floatMenu != null) {
+            floatMenu.refresh();
+        }
     }
 
     private void onMenuClick() {
@@ -621,6 +703,7 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         if (modes != null && left != frameLeft) {
             frameLeft = left;
             menuButtons.setFrameLeft(left);
+            updateBar();
         }
     }
 
@@ -641,13 +724,16 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         DiagLog.add(linked ? "Связь с машиной есть" : "Связь с машиной потеряна");
         memory.onLinkChanged(linked, linked && !everLinked);
         everLinked |= linked;
-        steerKeeper.onLink(linked);
+        keepers.values().forEach(keeper -> keeper.onLink(linked));
         muteKey.setLinked(linked);
         if (!linked) {
             currentCode = null;
             gear = null;
             seats.onGear(null);
+            refreshFloat();
+            comfort.onLinkLost();
             controls.onLinkLost();
+            radio.onLinkLost();
             cruise.onState(null);
             for (WheelKey key : wheel.values()) {
                 key.reset();
@@ -678,18 +764,29 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
         }
         if (CarButton.keys().contains(key)) {
             controls.onValue(key, value);
-            if (CarButton.STEER.key.equals(key)) {
-                steerKeeper.onValue(value);
+            for (Map.Entry<ChoiceKeeper.What, ChoiceKeeper> keeper : keepers.entrySet()) {
+                if (keeper.getKey().button.key.equals(key)) {
+                    keeper.getValue().onValue(value);
+                }
             }
+            return;
+        }
+        if (RADIO_KEYS.contains(key)) {
+            radio.onValue(key, value);
             return;
         }
         if (Vehicle.KEY_GEAR.equals(key)) {
             gear = value;
             seats.onGear(value);
+            refreshFloat();
             return;
         }
         if (Vehicle.KEY_REST_ANSWER.equals(key)) {
             seatFour.onAnswer(value);
+            return;
+        }
+        if (Vehicle.KEY_COMFORT.equals(key)) {
+            comfort.onFactory(value);
             return;
         }
         if (Vehicle.KEY_CRUISE.equals(key)) {
@@ -706,13 +803,19 @@ public class ModeBarService extends AccessibilityService implements Vehicle.List
             updateBar();
         } else if (Vehicle.KEY_DRIVE_MODE.equals(key)) {
             currentCode = value;
-            DiagLog.add("Режим от машины: " + value);
+            boolean ours = value != null && value.equals(askedMode)
+                    && SystemClock.uptimeMillis() - askedAt < ModeButtons.CONFIRM_MS;
+            DiagLog.add("Режим от машины: " + value + (ours ? ", по команде OneTap" : ", OneTap его не включал"));
+            if (ours) {
+                askedMode = null;
+            }
             modes.onMode(value);
             controls.onDriveMode();
-            steerKeeper.onMode(value);
+            keepers.get(ChoiceKeeper.What.STEER).onMode(value);
         } else if (Vehicle.KEY_POWER.equals(key)) {
             DiagLog.add("Зажигание: " + value);
-            steerKeeper.onPower(value);
+            keepers.values().forEach(keeper -> keeper.onPower(value));
+            comfort.onPower(value);
         }
         memory.onValue(key, value);
     }

@@ -2,7 +2,8 @@
 <!-- A steering wheel button without a double press: its drawing, its name and what a long press does. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="84dp"
+    android:layout_height="wrap_content"
+    android:minHeight="84dp"
     android:background="?android:attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal">
@@ -32,6 +33,16 @@
             android:layout_marginTop="2dp"
             android:textColor="@color/text_dim"
             android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/wheel_row_remark"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="8dp"
+            android:textColor="@color/text_dim"
+            android:textSize="15sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView

@@ -3,5 +3,5 @@
 <resources>
     <dimen name="sections_width">1040dp</dimen>
     <!-- Everything is 1.3 times as large there, but the screen is no higher: the list of tabs scrolls. -->
-    <dimen name="tab_height">52dp</dimen>
+    <dimen name="tab_height">46dp</dimen>
 </resources>

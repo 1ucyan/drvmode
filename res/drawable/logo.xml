@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The user's icon OneTap-07, whole. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="60dp" android:height="60dp" android:viewportWidth="296" android:viewportHeight="296">
+    <path android:pathData="M51 1H245A50 50 0 0 1 295 51V245A50 50 0 0 1 245 295H51A50 50 0 0 1 1 245V51A50 50 0 0 1 51 1Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="1" android:endX="0" android:endY="295">
+                <item android:offset="0" android:color="#FF96ACC1"/>
+                <item android:offset="0.055" android:color="#FF303B44"/>
+                <item android:offset="0.5" android:color="#FF0A0E12"/>
+                <item android:offset="0.94" android:color="#FF11171C"/>
+                <item android:offset="1" android:color="#FF263038"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M51 4H245A47 47 0 0 1 292 51V245A47 47 0 0 1 245 292H51A47 47 0 0 1 4 245V51A47 47 0 0 1 51 4Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="4" android:endX="0" android:endY="292">
+                <item android:offset="0" android:color="#FF293139"/>
+                <item android:offset="0.31" android:color="#FF11161A"/>
+                <item android:offset="0.7" android:color="#FF080B0E"/>
+                <item android:offset="1" android:color="#FF0D1115"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group>
+        <path android:pathData="M21 144Q35 125 91 116C99 115 126 86 149 83Q169 78 229 82L256 86Q262 87 258 92Q274 109 279 120L273 119C260 108 250 98 241 97Q208 89 161 91C141 91 128 103 110 120L169 123Z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M19 157Q19 148 24 147L57 143C52 150 32 154 30 159L27 178Q18 177 19 170Z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M57 166H225A5 5 0 0 1 230 171V171A5 5 0 0 1 225 176H57A5 5 0 0 1 52 171V171A5 5 0 0 1 57 166Z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M221 171a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M185.35 158A46.5 46.5 0 1 1 185.35 184H195.89A36.5 36.5 0 1 0 195.89 158Z M204.08 158A29 29 0 1 1 204.08 184H215.49A19.5 19.5 0 1 0 215.49 158Z" android:fillColor="#FF00F6FC"/>
+    </group>
+</vector>

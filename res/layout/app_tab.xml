@@ -22,13 +22,30 @@
                 android:textColor="@color/text"
                 android:visibility="gone" />
 
-            <Button
-                android:id="@+id/update_button"
-                style="@style/SmallButton"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:text="@string/update_check"
-                android:textSize="16sp" />
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/update_check_main"
+                    style="@style/SmallButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="@string/update_check_main"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/update_check_reserve"
+                    style="@style/SmallButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="@string/update_check_reserve"
+                    android:textSize="16sp" />
+            </LinearLayout>
 
             <Switch
                 android:id="@+id/switch_update"

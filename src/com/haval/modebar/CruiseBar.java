@@ -60,7 +60,7 @@ final class CruiseBar {
         paint();
     }
 
-    /** The place: half a button right of the last button, or of the sign of an update when there is one. */
+    /** The place: half a button right of the last button, or of the sign of an update when there is nothing else. */
     void update(BarPrefs.End end, boolean updateShown, int screenWidth, int frameRight, boolean shade,
             boolean fullscreen, boolean camera) {
         BarPrefs.Layout like = end.last;
@@ -72,9 +72,9 @@ final class CruiseBar {
         params.width = like.buttonWidth + 2 * size;
         params.height = like.height;
         int gap = like.buttonWidth / 2;
-        int left = end.right + gap + (updateShown ? 2 * like.buttonWidth : 0);
+        int left = end.right + gap + (updateShown && end.empty ? like.buttonWidth : 0);
         if (left + params.width > screenWidth) {
-            left = Math.max(0, end.first - gap - params.width - (updateShown ? 2 * like.buttonWidth : 0));
+            left = Math.max(0, end.first - gap - params.width - (updateShown ? like.buttonWidth : 0));
         }
         params.x = ModeBarService.fromRight(left, params.width, frameRight);
         dark = Prefs.flag(prefs, end.keys.dark);

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The name of a look of the floating menu. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="48dp"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/choice"
+    android:gravity="center"
+    android:minWidth="130dp"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:textColor="@color/text"
+    android:textSize="17sp" />

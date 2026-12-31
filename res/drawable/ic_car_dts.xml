@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three letters, as on A/C and SYNC. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="9.7dp" android:viewportWidth="20" android:viewportHeight="9.7">
+    <path android:pathData="M1.2 1.2V8.5H2.6Q6 8.5 6 4.85Q6 1.2 2.6 1.2ZM7.8 1.2H13M10.4 1.2V8.5M18.6 2.1Q17.6 1.2 16.6 1.2Q14.7 1.2 14.7 2.9Q14.7 4.4 16.7 4.85Q18.8 5.3 18.8 6.8Q18.8 8.5 16.7 8.5Q15.4 8.5 14.5 7.5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

@@ -15,6 +15,9 @@ final class SeatButtons {
     interface Car {
         void recallSeat(SeatSlot slot, boolean onlyParked, Vehicle.SetCallback callback);
 
+        /** The seat has been sent to a place by a button. */
+        void onSeatRecalled(SeatSlot slot);
+
         void saveSeatFour();
     }
 
@@ -32,7 +35,7 @@ final class SeatButtons {
         this.car = car;
         bar = new ButtonRow(context);
         for (SeatSlot slot : SeatSlot.values()) {
-            bar.addButton(slot.title, () -> onClick(slot));
+            bar.addButton(slot.title, () -> recall(slot));
         }
         // As on the car's own screen: a tap moves the seat, a long press saves its place.
         bar.button(SeatSlot.FOUR.ordinal()).setOnLongClickListener(view -> {
@@ -58,7 +61,7 @@ final class SeatButtons {
         paint();
     }
 
-    private void onClick(SeatSlot slot) {
+    void recall(SeatSlot slot) {
         String title = context.getString(slot.title);
         DiagLog.add("Кресло: " + title);
         if (slot == SeatSlot.FOUR) {
@@ -66,7 +69,9 @@ final class SeatButtons {
             toast(context.getString(R.string.seat_four_wait));
         }
         car.recallSeat(slot, Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED), result -> {
-            if (result != Vehicle.Result.ACCEPTED) {
+            if (result == Vehicle.Result.ACCEPTED) {
+                car.onSeatRecalled(slot);
+            } else {
                 toast(result == Vehicle.Result.NOT_PARKED ? context.getString(R.string.seat_not_parked)
                         : result == Vehicle.Result.IGNITION_OFF ? context.getString(R.string.seat_four_ignition)
                         : result == Vehicle.Result.TOO_FAST ? context.getString(R.string.seat_too_fast)
@@ -76,10 +81,14 @@ final class SeatButtons {
         });
     }
 
+    /** The seat may be moved now, as far as the gear goes. */
+    boolean isReady() {
+        return Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED) ? Vehicle.GEAR_PARK.equals(gear) : gear != null;
+    }
+
     private void paint() {
-        boolean ready = Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED) ? Vehicle.GEAR_PARK.equals(gear) : gear != null;
         for (SeatSlot slot : SeatSlot.values()) {
-            bar.setBright(slot.ordinal(), ready);
+            bar.setBright(slot.ordinal(), isReady());
         }
     }
 

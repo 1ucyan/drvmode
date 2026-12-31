@@ -43,7 +43,12 @@ enum MenuButton {
         return "menu_app_" + name();
     }
 
-    /** Preference that holds the package a long press starts; absent means nothing. */
+    /** What a long press starts until the user chooses: this app on the button "home", nothing on the others. */
+    String usualLongApp() {
+        return this == HOME ? MenuButton.class.getPackage().getName() : null;
+    }
+
+    /** Preference that holds the package a long press starts; absent means the usual one, "" none. */
     String longAppKey() {
         return "menu_long_app_" + name();
     }

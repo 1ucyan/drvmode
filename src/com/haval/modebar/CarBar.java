@@ -2,11 +2,12 @@ package com.haval.modebar;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.view.WindowManager;
 
 import java.util.List;
 
-/** One row of car functions on the status bar: the steering effort, the climate, the heaters or the lights. */
+/** One row of car functions on the status bar: the braking, the steering effort, the climate, the heaters, the lights or the sound. */
 final class CarBar {
     private final SharedPreferences prefs;
     private final BarPrefs keys;
@@ -28,12 +29,19 @@ final class CarBar {
                         () -> controls.tap(button, -1));
                 CarButtonView number = new CarButtonView(context);
                 number.setNumber("–");
+                number.setMark(button.mark() == 0 ? null : context.getString(button.mark()));
                 number.setContentDescription(title);
                 row.addView(number);
                 row.addButton(new CarButtonView(context), context.getString(R.string.car_more, title),
                         () -> controls.tap(button, 1));
             } else {
-                row.addButton(new CarButtonView(context), title, () -> controls.tap(button, 0));
+                row.addButton(new CarButtonView(context), title, () -> controls.touch(button, 0));
+                if (button == CarButton.BRAKE) {
+                    row.button(row.getChildCount() - 1).setOnLongClickListener(view -> {
+                        controls.holdBrake();
+                        return true;
+                    });
+                }
             }
         }
         window = new BarWindow(windows, prefs, keys, row, keys.name() + "Bar");
@@ -52,14 +60,6 @@ final class CarBar {
         paint();
     }
 
-    private String[] words(CarButton button) {
-        String[] words = new String[button.names.length];
-        for (int i = 0; i < words.length; i++) {
-            words[i] = row.getContext().getString(button.names[i]);
-        }
-        return words;
-    }
-
     void paint() {
         int cell = 0;
         for (CarButton button : buttons) {
@@ -74,9 +74,16 @@ final class CarBar {
                 last.setLevel(controls.level(button));
             } else if (button.kind == CarButton.Kind.ROUND) {
                 String word = controls.word(button);
-                last.setWord(word, words(button));
+                last.setLetter(LetterIcon.first(word));
                 String title = row.getContext().getString(button.title);
                 last.setContentDescription(word == null ? title : title + ": " + word);
+            }
+            if (button == CarButton.BRAKE) {
+                boolean off = controls.isBrakeOff();
+                boolean dark = Prefs.flag(prefs, keys.dark);
+                row.setBright(cell, bright || off);
+                row.setColour(cell, off ? row.getContext().getColor(dark ? R.color.warning_dark : R.color.warning)
+                        : dark ? Color.BLACK : Color.WHITE);
             }
             cell += button.icons.length;
         }

@@ -22,7 +22,7 @@ import java.util.List;
 
 /** The "Приложение" tab: updates, the settings file, the reset of everything and the diagnostics screen. */
 final class AppTab {
-    static final String LOG_NAME = "DrvMode-F7-log.txt";
+    static final String LOG_NAME = "OneTap-log.txt";
 
     private final Activity activity;
     private final SharedPreferences prefs;
@@ -31,9 +31,10 @@ final class AppTab {
     private final Updater updater;
     private final TextView updateState;
     private final TextView updateNotes;
-    private final Button updateButton;
-    /** The user asked for the update: open the installer as soon as the file is here. */
-    private boolean installWhenReady;
+    private final Button checkMain;
+    private final Button checkReserve;
+    /** The user asked for the update: what is found is downloaded, and then the installer opens. */
+    private boolean wanted;
 
     AppTab(Activity activity, SharedPreferences prefs) {
         this.activity = activity;
@@ -41,8 +42,10 @@ final class AppTab {
         updater = Updater.of(activity);
         updateState = activity.findViewById(R.id.update_state);
         updateNotes = activity.findViewById(R.id.update_notes);
-        updateButton = activity.findViewById(R.id.update_button);
-        updateButton.setOnClickListener(view -> onUpdateButton());
+        checkMain = activity.findViewById(R.id.update_check_main);
+        checkMain.setOnClickListener(view -> check(Updater.Source.MAIN));
+        checkReserve = activity.findViewById(R.id.update_check_reserve);
+        checkReserve.setOnClickListener(view -> check(Updater.Source.RESERVE));
         activity.findViewById(R.id.settings_export).setOnClickListener(view -> withStorage(this::export));
         activity.findViewById(R.id.settings_import).setOnClickListener(view -> withStorage(this::load));
         activity.findViewById(R.id.reset_all).setOnClickListener(view -> Dialogs.show(activity, Dialogs.builder(activity, activity.getString(R.string.reset_all_ask))
@@ -64,63 +67,70 @@ final class AppTab {
 
     /** Called every second while the settings are open. */
     void refresh() {
-        Updater.State state = updater.state();
-        if (installWhenReady && state != Updater.State.DOWNLOADING) {
-            installWhenReady = false;
-            if (state == Updater.State.READY) {
-                install();
-            }
+        if (wanted) {
+            goOn();
         }
+        Updater.State state = updater.state();
         Updater.Release release = updater.release();
         String own = BuildInfo.version(activity);
         String text;
-        int button = R.string.update_check;
         switch (state) {
             case CHECKING:
                 text = activity.getString(R.string.update_checking);
                 break;
             case LATEST:
-                text = activity.getString(R.string.update_latest, own);
+                text = activity.getString(updater.heard() == null ? R.string.update_none
+                        : updater.heard() == Updater.Source.MAIN ? R.string.update_none_main
+                        : R.string.update_none_reserve, own);
                 break;
             case AVAILABLE:
                 text = activity.getString(R.string.update_available, release.name, own);
-                button = R.string.update_get;
                 break;
             case DOWNLOADING:
                 text = activity.getString(R.string.update_downloading, updater.percent());
-                button = R.string.update_get;
                 break;
             case READY:
                 text = activity.getString(R.string.update_ready, release.name);
-                button = R.string.update_install;
                 break;
             case FAILED:
                 text = activity.getString(updater.error());
-                button = R.string.update_retry;
                 break;
             default:
                 text = activity.getString(R.string.update_unknown, own);
         }
         updateState.setText(text);
-        updateButton.setText(button);
-        updateButton.setEnabled(state != Updater.State.CHECKING && state != Updater.State.DOWNLOADING);
+        boolean busy = state == Updater.State.CHECKING || state == Updater.State.DOWNLOADING;
+        checkMain.setEnabled(!busy);
+        checkReserve.setEnabled(!busy);
         updateNotes.setVisibility(release == null ? View.GONE : View.VISIBLE);
         updateNotes.setText(release == null ? "" : release.notes);
     }
 
-    private void onUpdateButton() {
+    private void check(Updater.Source source) {
+        // A file that is here already needs no look first.
+        if (updater.state() != Updater.State.READY) {
+            updater.check(source);
+        }
+        wanted = true;
+        refresh();
+    }
+
+    /** From the look to the file, from the file to the installer. */
+    private void goOn() {
         switch (updater.state()) {
+            case CHECKING:
+            case DOWNLOADING:
+                break;
             case AVAILABLE:
-                installWhenReady = true;
                 updater.download();
                 break;
             case READY:
+                wanted = false;
                 install();
                 break;
             default:
-                updater.check(false);
+                wanted = false;
         }
-        refresh();
     }
 
     /** The system asks the user once more and shows the result; it restarts the app's service by itself. */
@@ -183,7 +193,7 @@ final class AppTab {
     }
 
     private void load() {
-        if (!SettingsFile.file().exists()) {
+        if (!SettingsFile.saved().exists()) {
             toast(activity.getString(R.string.settings_no_file, SettingsFile.file().getPath()));
             return;
         }
@@ -200,7 +210,7 @@ final class AppTab {
     /** Everything the app sees now, then the log, newest last. */
     static String diagnosticsText(Activity activity) {
         StringBuilder text = new StringBuilder();
-        text.append("DrvMode F7 ").append(BuildInfo.version(activity)).append('\n');
+        text.append("OneTap ").append(BuildInfo.version(activity)).append('\n');
         ModeBarService service = ModeBarService.running();
         text.append(service == null ? activity.getString(R.string.diag_service_off) + "\n" : service.diagnostics());
         text.append("Отладка (adb): ")

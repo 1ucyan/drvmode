@@ -171,8 +171,7 @@ final class SideMenuButtons {
                 // The factory button shows through and gets the short tap.
                 cover.set(null, place, found.menu, false);
                 cover.setContentDescription(service.getString(button.title));
-                cover.setOnClickListener(view -> DiagLog.add("Заводская кнопка " + button
-                        + (clickFactory(button.viewId) ? " нажата" : ": нажать не удалось")));
+                cover.setOnClickListener(view -> passOn(button));
                 continue;
             }
             if (Prefs.hasFactoryIcon(prefs, button)) {
@@ -184,6 +183,16 @@ final class SideMenuButtons {
             }
             cover.setContentDescription(Apps.label(service, app));
             cover.setOnClickListener(view -> Apps.launch(service, app));
+        }
+    }
+
+    /** A short tap on a clear cover. */
+    private void passOn(MenuButton button) {
+        boolean done = clickFactory(button.viewId);
+        DiagLog.add("Заводская кнопка " + button + (done ? " нажата" : ": нажать не удалось"));
+        if (!done && button == MenuButton.HOME) {
+            // Covered from the start, so it must work whatever SystemUI does.
+            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME);
         }
     }
 

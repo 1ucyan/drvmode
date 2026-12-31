@@ -4,13 +4,10 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
-import android.text.Editable;
 import android.view.Gravity;
-import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.ListView;
@@ -21,11 +18,9 @@ import android.widget.Toast;
 import android.widget.ToggleButton;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.function.Consumer;
 
 /** The side menu tabs: where the menu is hidden and what its buttons start on a tap and a long press. */
 final class MenuTab {
@@ -49,7 +44,7 @@ final class MenuTab {
         ListView list = activity.findViewById(R.id.apps_list);
         list.setAdapter(apps);
         list.setOnItemClickListener((parent, view, position, id) -> toggle(apps.getItem(position)));
-        onText(activity.findViewById(R.id.apps_search), apps::setQuery);
+        AppPicker.onText(activity.findViewById(R.id.apps_search), apps::setQuery);
         ToggleButton system = activity.findViewById(R.id.apps_system);
         ToggleButton user = activity.findViewById(R.id.apps_user);
         system.setOnCheckedChangeListener((view, on) -> apps.setOrigin(on, user.isChecked()));
@@ -68,7 +63,7 @@ final class MenuTab {
             Toast.makeText(activity, R.string.apps_show_everywhere_done, Toast.LENGTH_LONG).show();
         });
         showSummary();
-        load(activity, false, loaded -> {
+        AppPicker.load(activity, false, loaded -> {
             apps.setApps(loaded);
             activity.findViewById(R.id.apps_loading).setVisibility(View.GONE);
         });
@@ -164,12 +159,12 @@ final class MenuTab {
 
     /** The button does and shows what the factory made it to. */
     private void reset(MenuButton button) {
-        prefs.edit()
+        SharedPreferences.Editor editor = prefs.edit()
                 .remove(button.appKey())
-                .remove(button.longAppKey())
                 .remove(button.factoryIconKey())
-                .remove(button.iconKey())
-                .apply();
+                .remove(button.iconKey());
+        Prefs.putMenuLongApp(editor, button, null);
+        editor.apply();
         showApp(button);
         updateFactory();
     }
@@ -309,8 +304,8 @@ final class MenuTab {
         AppListAdapter choice = new AppListAdapter(activity, null);
         ListView list = view.findViewById(R.id.picker_list);
         list.setAdapter(choice);
-        onText(view.findViewById(R.id.picker_search), choice::setQuery);
-        load(activity, true, choice::setApps);
+        AppPicker.onText(view.findViewById(R.id.picker_search), choice::setQuery);
+        AppPicker.load(activity, true, choice::setApps);
 
         String name = activity.getString(button.title);
         AlertDialog dialog = Dialogs.builder(activity,
@@ -328,7 +323,13 @@ final class MenuTab {
     }
 
     private void assign(MenuButton button, String packageName, boolean held) {
-        prefs.edit().putString(held ? button.longAppKey() : button.appKey(), packageName).apply();
+        SharedPreferences.Editor editor = prefs.edit();
+        if (held) {
+            Prefs.putMenuLongApp(editor, button, packageName);
+        } else {
+            editor.putString(button.appKey(), packageName);
+        }
+        editor.apply();
         showApp(button);
         updateFactory();
     }
@@ -349,8 +350,8 @@ final class MenuTab {
             AppListAdapter choice = new AppListAdapter(activity, chosen);
             ListView list = view.findViewById(R.id.picker_list);
             list.setAdapter(choice);
-            onText(view.findViewById(R.id.picker_search), choice::setQuery);
-            load(activity, true, choice::setApps);
+            AppPicker.onText(view.findViewById(R.id.picker_search), choice::setQuery);
+            AppPicker.load(activity, true, choice::setApps);
             list.setOnItemClickListener((parent, row, position, id) -> {
                 String app = choice.getItem(position).packageName;
                 if (!chosen.remove(app)) {
@@ -364,51 +365,6 @@ final class MenuTab {
                     .setView(view)
                     .setPositiveButton(android.R.string.ok, null)
                     .create(), Dialogs.MEDIUM);
-        });
-    }
-
-    /** A list of apps to choose one from. */
-    static void pickOne(Activity activity, int title, Consumer<String> then) {
-        View view = activity.getLayoutInflater().inflate(R.layout.app_picker, null);
-        AppListAdapter choice = new AppListAdapter(activity, null);
-        ListView list = view.findViewById(R.id.picker_list);
-        list.setAdapter(choice);
-        onText(view.findViewById(R.id.picker_search), choice::setQuery);
-        load(activity, true, choice::setApps);
-        AlertDialog dialog = Dialogs.builder(activity, activity.getString(title))
-                .setView(view)
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
-        list.setOnItemClickListener((parent, row, position, id) -> {
-            dialog.dismiss();
-            then.accept(choice.getItem(position).packageName);
-        });
-        Dialogs.show(activity, dialog, Dialogs.MEDIUM);
-    }
-
-    private static void load(Activity activity, boolean onlyWithScreen, Consumer<List<Apps.App>> then) {
-        new Thread(() -> {
-            List<Apps.App> loaded = Apps.load(activity.getApplicationContext(), onlyWithScreen);
-            activity.runOnUiThread(() -> {
-                if (!activity.isDestroyed()) {
-                    then.accept(loaded);
-                }
-            });
-        }, "apps").start();
-    }
-
-    private static void onText(EditText field, Consumer<String> then) {
-        field.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence text, int start, int before, int count) {}
-
-            @Override
-            public void afterTextChanged(Editable text) {
-                then.accept(text.toString());
-            }
         });
     }
 }

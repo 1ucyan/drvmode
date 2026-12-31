@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Плавающее меню": the menu over other apps, what is on it, its look and its place. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout style="@style/Column">
+
+        <LinearLayout style="@style/Card">
+
+            <Switch
+                android:id="@+id/float_switch"
+                style="@style/Row"
+                android:text="@string/float_switch"
+                android:textSize="19sp" />
+
+            <TextView
+                style="@style/Hint"
+                android:layout_marginTop="0dp"
+                android:text="@string/float_text" />
+
+            <TextView
+                style="@style/SubTitle"
+                android:text="@string/float_themes" />
+
+            <LinearLayout
+                android:id="@+id/float_themes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/float_page_main"
+                    style="@style/Segment"
+                    android:text="@string/float_page_main" />
+
+                <TextView
+                    android:id="@+id/float_page_apps"
+                    style="@style/Segment"
+                    android:text="@string/float_page_apps" />
+
+                <TextView
+                    android:id="@+id/float_page_radio"
+                    style="@style/Segment"
+                    android:text="@string/float_page_radio" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/float_editor_hint"
+                style="@style/Hint" />
+
+            <!-- As dark as a map at night: the stones must be seen as they are over one. -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/float_ground"
+                android:padding="10dp">
+
+                <FrameLayout
+                    android:id="@+id/float_editor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/float_hidden"
+                    style="@style/SmallButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:maxLines="2"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp" />
+
+                <Button
+                    android:id="@+id/float_widget"
+                    style="@style/SmallButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:maxLines="2"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SubTitle"
+                android:text="@string/float_place" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/float_left"
+                    style="@style/Segment"
+                    android:text="@string/float_left" />
+
+                <TextView
+                    android:id="@+id/float_free"
+                    style="@style/Segment"
+                    android:text="@string/float_free" />
+
+                <TextView
+                    android:id="@+id/float_right"
+                    style="@style/Segment"
+                    android:text="@string/float_right" />
+            </LinearLayout>
+
+            <include
+                android:id="@+id/slider_float_y"
+                layout="@layout/slider" />
+
+            <include
+                android:id="@+id/slider_float_size"
+                layout="@layout/slider" />
+
+            <include
+                android:id="@+id/slider_float_close"
+                layout="@layout/slider" />
+
+            <Button
+                android:id="@+id/float_reset"
+                style="@style/SmallButton"
+                android:text="@string/reset" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

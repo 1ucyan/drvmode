@@ -23,7 +23,9 @@ import java.util.TreeSet;
  * Each value keeps its type: {"key": {"bool": true}}, {"int": 5}, {"text": "x"} or {"set": ["a", "b"]}.
  */
 final class SettingsFile {
-    static final String NAME = "DrvMode-F7-settings.json";
+    static final String NAME = "OneTap-settings.json";
+    /** Up to 2.26. */
+    static final String OLD_NAME = "DrvMode-F7-settings.json";
     /** What the car told while driving belongs to this head unit, not to the settings. */
     private static final Set<String> SKIPPED = java.util.Collections.singleton(Prefs.LAST_MODE);
 
@@ -35,6 +37,12 @@ final class SettingsFile {
 
     static File file() {
         return new File(folder(), NAME);
+    }
+
+    /** The one to load: that of an older version while there is no other. */
+    static File saved() {
+        File old = new File(folder(), OLD_NAME);
+        return !file().exists() && old.exists() ? old : file();
     }
 
     static String toJson(Context context, SharedPreferences prefs) throws JSONException {
@@ -63,7 +71,7 @@ final class SettingsFile {
             values.put(entry.getKey(), typed);
         }
         JSONObject root = new JSONObject();
-        root.put("app", "DrvMode F7");
+        root.put("app", "OneTap");
         root.put("version", BuildInfo.version(context));
         root.put("settings", values);
         return root.toString(2);
@@ -120,14 +128,16 @@ final class SettingsFile {
     }
 
     static int load(SharedPreferences prefs) throws IOException, JSONException {
-        return fromJson(prefs, new String(Files.readAllBytes(file().toPath()), StandardCharsets.UTF_8));
+        return fromJson(prefs, new String(Files.readAllBytes(saved().toPath()), StandardCharsets.UTF_8));
     }
 
     /** As after installing: the side menu is shown everywhere, no rule is left in the system. */
     static void resetAll(Context context, SharedPreferences prefs) {
         String lastMode = prefs.getString(Prefs.LAST_MODE, null);
         SharedPreferences.Editor editor = prefs.edit().clear()
-                .putStringSet(Prefs.MENU_HIDDEN_IN, new TreeSet<>());
+                .putStringSet(Prefs.MENU_HIDDEN_IN, new TreeSet<>())
+                // Nothing is left of an older version, see BarPrefs.migrate.
+                .putBoolean(Prefs.BAR_CLOSER, true);
         if (lastMode != null) {
             editor.putString(Prefs.LAST_MODE, lastMode);
         }

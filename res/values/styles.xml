@@ -8,6 +8,9 @@
     <color name="card_edge">#17FFFFFF</color>
     <color name="button">#FF30445B</color>
     <color name="accent">#FF63BAF5</color>
+    <color name="warning">#FFFF8A75</color>
+    <!-- The same on a light status bar. -->
+    <color name="warning_dark">#FFC62828</color>
     <color name="accent_dark">#FF235986</color>
     <color name="text">#FFEDF4FC</color>
     <color name="text_dim">#FFA6B5C8</color>
@@ -204,6 +207,18 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <!-- One of two pages to choose from. -->
+    <style name="Segment">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:background">@drawable/choice</item>
+        <item name="android:gravity">center</item>
         <item name="android:textColor">@color/text</item>
         <item name="android:textSize">17sp</item>
     </style>

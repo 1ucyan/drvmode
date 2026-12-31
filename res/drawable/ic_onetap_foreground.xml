@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The car and the tap of OneTap-07 on the 72 of 108 that are seen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.24324" android:scaleY="0.24324">
+        <path android:pathData="M21 144Q35 125 91 116C99 115 126 86 149 83Q169 78 229 82L256 86Q262 87 258 92Q274 109 279 120L273 119C260 108 250 98 241 97Q208 89 161 91C141 91 128 103 110 120L169 123Z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M19 157Q19 148 24 147L57 143C52 150 32 154 30 159L27 178Q18 177 19 170Z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M57 166H225A5 5 0 0 1 230 171V171A5 5 0 0 1 225 176H57A5 5 0 0 1 52 171V171A5 5 0 0 1 57 166Z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M221 171a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" android:fillColor="#FFFFFFFF"/>
+        <path android:pathData="M185.35 158A46.5 46.5 0 1 1 185.35 184H195.89A36.5 36.5 0 1 0 195.89 158Z M204.08 158A29 29 0 1 1 204.08 184H215.49A19.5 19.5 0 1 0 215.49 158Z" android:fillColor="#FF00F6FC"/>
+    </group>
+</vector>

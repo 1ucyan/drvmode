@@ -78,6 +78,70 @@
 
             <LinearLayout style="@style/Card">
 
+                <Switch
+                    android:id="@+id/brake_switch"
+                    style="@style/Row"
+                    android:text="@string/brake_title" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/brake_text" />
+
+                <GridLayout
+                    android:id="@+id/brake_buttons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="1" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/brake_bar_text" />
+
+                <Switch
+                    android:id="@+id/brake_tap"
+                    style="@style/Row"
+                    android:text="@string/brake_tap" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/brake_tap_text" />
+
+                <TextView
+                    android:id="@+id/brake_state"
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:textColor="@color/accent" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/wiper_title"
+                    android:textSize="17sp" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/wiper_text" />
+
+                <RadioGroup
+                    android:id="@+id/wiper_choice"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:id="@+id/wiper_state"
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:textColor="@color/accent" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
                 <include
                     android:id="@+id/slider_position"
                     layout="@layout/slider" />

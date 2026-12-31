@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A section of car functions on the status bar: "Климат", "Подогрев" and "Свет" each have a copy of this page. -->
+<!-- A section of car functions on the status bar: "Климат", "Подогрев", "Свет" and "Звук" each have a copy of this page. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">

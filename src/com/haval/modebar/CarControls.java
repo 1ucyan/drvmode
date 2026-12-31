@@ -16,8 +16,11 @@ import java.util.function.BiConsumer;
 final class CarControls {
     /** How long the car has to confirm. It has answered in 0.1 to 0.3 s. */
     static final long CONFIRM_MS = 4000;
+    /** Between two commands of one wheel; the car's own settings send one every half a second. */
+    static final long SLIDE_MS = 150;
     /** What the adapter says about a thing the car does not have. */
     static final String ABSENT = "-1";
+    static final String OFF = "off";
 
     interface Car {
         void set(String key, String value, Vehicle.SetCallback callback);
@@ -35,6 +38,8 @@ final class CarControls {
      * but goes on telling the old value, every tap would send the same command.
      */
     private final Map<String, String> sent = new HashMap<>();
+    /** Under a finger on a wheel: shown at once, sent every SLIDE_MS. */
+    private final Map<String, String> slid = new HashMap<>();
     private Toast toast;
     private BiConsumer<CarButton, String> onTaken = (button, value) -> {};
 
@@ -66,6 +71,8 @@ final class CarControls {
             handler.removeCallbacks(asked.timeout);
         }
         pending.clear();
+        // What is still to be sent finds nothing then.
+        slid.clear();
     }
 
     void onValue(String key, String value) {
@@ -107,8 +114,19 @@ final class CarControls {
 
     /** The value to show, null while the car has told none. */
     String value(CarButton button) {
+        if (button == CarButton.BRAKE) {
+            // Never what is only asked for.
+            return values.get(button.key);
+        }
+        if (slid.containsKey(button.key)) {
+            return slid.get(button.key);
+        }
         Pending asked = pending.get(button.key);
         return asked != null ? asked.value : sent.containsKey(button.key) ? sent.get(button.key) : values.get(button.key);
+    }
+
+    boolean isAbsent(CarButton button) {
+        return ABSENT.equals(value(button));
     }
 
     /** The car's own last word, null if there was none. */
@@ -124,7 +142,7 @@ final class CarControls {
         String value = value(button);
         switch (button.kind) {
             case STEP:
-                return !Float.isNaN(number(value));
+                return !Float.isNaN(number(value)) && !ABSENT.equals(value);
             case LEVEL:
             case ROUND:
                 return level(button) > 0;
@@ -152,11 +170,42 @@ final class CarControls {
         return place == 0 ? null : context.getString(button.names[place - 1]);
     }
 
-    /** "21", "21.5" or a dash. */
+    /** A temperature while the climate is off: the car tells 32.5 then, which means nothing. */
+    boolean isOff(CarButton button) {
+        return (button == CarButton.TEMP_DRIVER || button == CarButton.TEMP_PASSENGER)
+                && same("0", value(CarButton.CLIMATE_POWER));
+    }
+
+    /** "21", "21.5", "off" or a dash. */
     String text(CarButton button) {
         float number = number(value(button));
-        return Float.isNaN(number) ? "–" : number == Math.rint(number) ? String.valueOf(Math.round(number))
+        return Float.isNaN(number) || isAbsent(button) ? "–" : isOff(button) ? OFF : number == Math.rint(number) ? String.valueOf(Math.round(number))
                 : String.format(Locale.ROOT, "%.1f", number);
+    }
+
+    /** The car has said that the emergency braking is off. */
+    boolean isBrakeOff() {
+        return CarButton.BRAKE.has(value(CarButton.BRAKE)) && !isBright(CarButton.BRAKE);
+    }
+
+    /**
+     * A tap on a button or a stone. The emergency braking takes a finger held on it: always to switch it off, and to
+     * switch it on unless the user wants a tap for that.
+     */
+    void touch(CarButton button, int direction) {
+        boolean brake = button == CarButton.BRAKE && !isAbsent(button);
+        if (brake && isBright(button)) {
+            toast(context.getString(R.string.brake_hold));
+        } else if (brake && !Prefs.flag(Prefs.of(context), Prefs.BRAKE_TAP)) {
+            toast(context.getString(R.string.brake_hold_on));
+        } else {
+            tap(button, direction);
+        }
+    }
+
+    /** A finger held on the emergency braking: the other way than the car says it is. */
+    void holdBrake() {
+        tap(CarButton.BRAKE, 0);
     }
 
     /** A tap; the direction is -1 for a minus, 1 for a plus and does not matter for the others. */
@@ -177,7 +226,7 @@ final class CarControls {
                 ask(button, button.on);
                 break;
             case SWITCH:
-                ask(button, same(button.on, now) ? "1".equals(button.on) ? "0" : "1" : button.on);
+                ask(button, same(button.on, now) ? button.off() : button.on);
                 break;
             case LEVEL:
                 int level = level(button);
@@ -190,6 +239,11 @@ final class CarControls {
                 ask(button, button.round[next]);
                 break;
             default:
+                if (isOff(button)) {
+                    // One less than 32.5 would be 32.
+                    toast(context.getString(R.string.climate_is_off));
+                    return;
+                }
                 step(button, number(now), direction);
                 break;
         }
@@ -201,11 +255,56 @@ final class CarControls {
             toast(context.getString(R.string.toast_no_link));
             return;
         }
-        float next = Math.max(button.min, Math.min(button.max, now + direction * button.step));
+        float next = Math.max(end(button, 0), Math.min(end(button, 1), now + direction * button.step));
         // Past the end already, as with the climate off: a step back into the range, none further out.
         if (direction > 0 ? next > now : next < now) {
             ask(button, button.step < 1 ? String.format(Locale.ROOT, "%.1f", next) : String.valueOf(Math.round(next)));
         }
+    }
+
+    /** The least (0) or the most (1) a STEP can be: the car's own word where it gives one. */
+    private float end(CarButton button, int which) {
+        String range = button.rangeKey() == null ? null : values.get(button.rangeKey());
+        String[] ends = range == null ? new String[0] : range.replaceAll("[\\[\\] ]", "").split(",");
+        float end = ends.length == 2 ? number(ends[which]) : Float.NaN;
+        boolean told = !Float.isNaN(end) && number(ends[0]) < number(ends[1]);
+        return told ? end : which == 0 ? button.min : button.max;
+    }
+
+    int least(CarButton button) {
+        return Math.round(end(button, 0));
+    }
+
+    int most(CarButton button) {
+        return Math.round(end(button, 1));
+    }
+
+    /** What a STEP of whole numbers is at; its least while the car has told nothing. */
+    int whole(CarButton button) {
+        float number = number(value(button));
+        return Float.isNaN(number) ? least(button) : Math.max(least(button), Math.min(most(button), Math.round(number)));
+    }
+
+    /** A wheel under a finger, or one that is still rolling. */
+    void roll(CarButton button, int to) {
+        if (Float.isNaN(number(value(button))) || isAbsent(button)) {
+            toast(ABSENT.equals(value(button)) ? context.getString(R.string.car_absent, context.getString(button.title))
+                    : context.getString(R.string.toast_no_link));
+            return;
+        }
+        String next = String.valueOf(Math.max(least(button), Math.min(most(button), to)));
+        if (same(next, value(button))) {
+            return;
+        }
+        if (slid.put(button.key, next) == null) {
+            handler.postDelayed(() -> {
+                String last = slid.remove(button.key);
+                if (last != null) {
+                    ask(button, last);
+                }
+            }, SLIDE_MS);
+        }
+        onChange.run();
     }
 
     /** Sets a ROUND without a tap. */
@@ -296,7 +395,7 @@ final class CarControls {
     }
 
     /** Quick taps: each word takes the place of the last. */
-    private void toast(String text) {
+    void toast(String text) {
         if (toast != null) {
             toast.cancel();
         }

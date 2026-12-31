@@ -10,8 +10,8 @@ import android.view.WindowManager.LayoutParams;
 import java.util.Arrays;
 
 /**
- * The sign on the status bar that a new version is out. It stands right of all the other buttons, one
- * button away as the seat buttons are from the drive modes, and looks and hides like its neighbour.
+ * The sign on the status bar that a new version is out. It stands left of all the other buttons, next to the side
+ * menu (BarPrefs keeps the place free), and looks and hides like its neighbour.
  */
 final class UpdateButton {
     private final Context context;
@@ -38,31 +38,26 @@ final class UpdateButton {
     }
 
     /** Returns whether the sign is there to be seen. */
-    boolean update(BarPrefs.End end, int screenWidth, int frameRight, boolean shade, boolean fullscreen,
-            boolean camera) {
-        BarPrefs.Layout last = end.last;
-        BarPrefs lastKeys = end.keys;
-        int left = end.right + last.buttonWidth;
-        if (left + last.buttonWidth > screenWidth) {
-            left = Math.max(0, end.first - 2 * last.buttonWidth);
-        }
-        boolean dark = Prefs.flag(prefs, lastKeys.dark);
-        Object[] wanted = {last.buttonWidth, last.height, last.iconSize, dark};
+    boolean update(BarPrefs.End end, int frameRight, boolean shade, boolean fullscreen, boolean camera) {
+        BarPrefs.Layout next = end.begin;
+        BarPrefs nextKeys = end.beginKeys;
+        boolean dark = Prefs.flag(prefs, nextKeys.dark);
+        Object[] wanted = {next.buttonWidth, next.height, next.iconSize, dark};
         if (!Arrays.equals(wanted, look)) {
             look = wanted;
-            row.configure(last.buttonWidth, last.height, last.iconSize, 0, dark);
+            row.configure(next.buttonWidth, next.height, next.iconSize, 0, dark);
             row.button(0).setImageResource(dark ? R.drawable.ic_update_mono : R.drawable.ic_update);
             if (!dark) {
                 // The dot has a colour of its own.
                 row.button(0).setImageTintList(null);
             }
         }
-        params.width = last.buttonWidth;
-        params.height = last.height;
-        params.x = ModeBarService.fromRight(left, params.width, frameRight);
+        params.width = next.buttonWidth;
+        params.height = next.height;
+        params.x = ModeBarService.fromRight(end.start, params.width, frameRight);
         boolean hidden = shade || !Updater.of(context).hasNewer()
-                || (fullscreen && Prefs.flag(prefs, lastKeys.hideFullscreen))
-                || (camera && Prefs.flag(prefs, lastKeys.hideCamera));
+                || (fullscreen && Prefs.flag(prefs, nextKeys.hideFullscreen))
+                || (camera && Prefs.flag(prefs, nextKeys.hideCamera));
         row.setVisibility(hidden ? View.GONE : View.VISIBLE);
         windows.updateViewLayout(row, params);
         return !hidden;

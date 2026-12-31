@@ -31,14 +31,30 @@ final class ModeButtons {
     /** The mode that was tapped and is not confirmed by the car yet. */
     private DriveMode pending;
     private Toast nextToast;
+    private Runnable onChange = () -> {};
 
     ModeButtons(Context context, WindowManager windows, SharedPreferences prefs, Car car, Handler handler) {
         this.context = context;
         this.prefs = prefs;
         this.car = car;
         this.handler = handler;
-        bar = new ModeBarView(context, this::onModeClick);
+        bar = new ModeBarView(context, this::choose);
         window = new BarWindow(windows, prefs, BarPrefs.MODES, bar, "ModeBar");
+    }
+
+    /** Called when another mode lights up. */
+    void setOnChange(Runnable onChange) {
+        this.onChange = onChange;
+    }
+
+    /** The mode whose button is lit: the one asked for, else the car's; null if there is none. */
+    DriveMode shown() {
+        return pending != null ? pending : DriveMode.fromCode(car.currentCode());
+    }
+
+    private void light(DriveMode mode) {
+        bar.setActive(mode);
+        onChange.run();
     }
 
     void close() {
@@ -57,7 +73,7 @@ final class ModeButtons {
             handler.removeCallbacks(confirmTimeout);
         }
         if (pending == null) {
-            bar.setActive(DriveMode.fromCode(code));
+            light(DriveMode.fromCode(code));
         }
     }
 
@@ -75,7 +91,7 @@ final class ModeButtons {
             if (Prefs.flag(prefs, mode.wheelKey())) {
                 showNext(context.getString(R.string.wheel_mode_toast, context.getString(mode.title)));
                 if (mode != from) {
-                    onModeClick(mode);
+                    choose(mode);
                 }
                 return;
             }
@@ -92,9 +108,9 @@ final class ModeButtons {
         nextToast.show();
     }
 
-    private void onModeClick(DriveMode mode) {
+    void choose(DriveMode mode) {
         pending = mode;
-        bar.setActive(mode);
+        light(mode);
         handler.removeCallbacks(confirmTimeout);
         DiagLog.add("Нажат режим " + mode);
         car.setMode(mode, result -> {
@@ -103,7 +119,7 @@ final class ModeButtons {
             }
             if (result != Vehicle.Result.ACCEPTED) {
                 pending = null;
-                bar.setActive(DriveMode.fromCode(car.currentCode()));
+                light(DriveMode.fromCode(car.currentCode()));
                 toast(context.getString(result == Vehicle.Result.NO_LINK
                         ? R.string.toast_no_link : R.string.toast_refused, context.getString(mode.title)));
             } else if (mode.code.equals(car.currentCode())) {
@@ -121,7 +137,7 @@ final class ModeButtons {
         String title = context.getString(pending.title);
         DiagLog.add("Машина не подтвердила режим " + pending + " за " + CONFIRM_MS / 1000 + " с");
         pending = null;
-        bar.setActive(DriveMode.fromCode(car.currentCode()));
+        light(DriveMode.fromCode(car.currentCode()));
         toast(context.getString(R.string.toast_not_applied, title));
     }
 

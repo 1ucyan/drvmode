@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DrvMode</string>
+    <string name="app_name">OneTap</string>
     <string name="service_description">Показывает на верхней панели кнопки режимов вождения и памяти кресла, кнопку, которая скрывает боковое меню, а по желанию – кнопки «Назад», «Домой» и полоску жестов. Следит, какое приложение открыто и где стоят кнопки бокового меню. Содержимое приложений не читает.</string>
 
     <string name="mode_normal">Обычный</string>
@@ -16,30 +16,28 @@
     <string name="toast_refused">Автомобиль не принял команду «%1$s»</string>
     <string name="toast_not_applied">Режим «%1$s» не включился</string>
 
-    <string name="toast_menu_denied">Меню не скрыть: нет системного права. Выдать его можно в настройках DrvMode F7.</string>
+    <string name="toast_menu_denied">Меню не скрыть: нет системного права. Выдать его можно в настройках OneTap.</string>
     <string name="menu_hide">Скрыть боковое меню</string>
     <string name="menu_show">Показать боковое меню</string>
 
-    <string name="service_ask_title">Включите службу DrvMode F7</string>
-    <string name="service_ask_text">Кнопки на верхней панели, ярлыки меню и кнопки руля работают через службу специальных возможностей. Android разрешает включить её только в своих настройках.\n\n1. Нажмите «Открыть настройки».\n2. Найдите в списке DrvMode и включите.\n3. Согласитесь с вопросом Android и вернитесь назад.</string>
+    <string name="service_ask_title">Включите службу OneTap</string>
+    <string name="service_ask_text">Кнопки на верхней панели, ярлыки меню и кнопки руля работают через службу специальных возможностей. Android разрешает включить её только в своих настройках.\n\n1. Нажмите «Открыть настройки».\n2. Найдите в списке OneTap и включите.\n3. Согласитесь с вопросом Android и вернитесь назад.</string>
     <string name="service_ask_open">Открыть настройки</string>
     <string name="service_ask_later">Позже</string>
     <string name="toast_no_android_settings">Настройки Android не открылись</string>
-    <string name="toast_no_settings">Список служб не открылся. Включите DrvMode F7 в специальных возможностях ГУ.</string>
+    <string name="toast_no_settings">Список служб не открылся. Включите OneTap в специальных возможностях ГУ.</string>
 
     <string name="status_service_on">Включена</string>
     <string name="status_service_off">Не запущена</string>
     <string name="status_service_denied">Не запущена</string>
     <string name="enable">Включить</string>
-    <string name="status_link_on">На связи. Сейчас: %1$s</string>
-    <string name="status_link_off">Нет связи</string>
     <string name="status_mode_unknown">режим ещё не получен</string>
     <string name="status_mode_other">другой режим (код %1$s)</string>
 
     <string name="lock_badge">Нужно системное право</string>
-    <string name="permission_title">DrvMode F7 нужно системное право</string>
+    <string name="permission_title">OneTap нужно системное право</string>
     <string name="permission_why_title">Для чего</string>
-    <string name="permission_why">Боковое меню скрывает сама система, по записи в своих настройках. Право разрешает DrvMode F7 менять такие настройки (WRITE_SECURE_SETTINGS).</string>
+    <string name="permission_why">Боковое меню скрывает сама система, по записи в своих настройках. Право разрешает OneTap менять такие настройки (WRITE_SECURE_SETTINGS).</string>
     <string name="permission_effect_title">На что влияет</string>
     <string name="permission_effect">• С правом: меню скрывается кнопкой в углу и в выбранных приложениях, служба кнопок включается сама.\n• Без права: меню не скрывается, а службу нужно включить вручную. После этого режимы вождения и замена кнопок меню работают.</string>
     <string name="permission_steps_title">Как это происходит</string>
@@ -71,15 +69,87 @@
     <string name="tab_climate">Климат</string>
     <string name="tab_heat">Подогрев и обдув</string>
     <string name="tab_light">Свет</string>
+    <string name="tab_sound">Звук</string>
+    <string name="tab_float">Плавающее меню</string>
+    <string name="float_switch">Показывать плавающее меню</string>
+    <string name="float_text">На экране стоит камень с температурой или другим виджетом. Коснитесь его – откроется меню. Чтобы перенести камень, подержите на нём палец и ведите: он встанет в любом месте, а у левого или правого края приклеится к нему. Меню закрывается касанием мимо камней. Оно рассчитано на показ поверх Android Auto и CarPlay.</string>
+    <string name="float_themes">Вид меню</string>
+    <string name="menu_theme_stones">Камни</string>
+    <string name="float_place">Где стоит камень</string>
+    <string name="float_left">У левого края</string>
+    <string name="float_free">Свободно</string>
+    <string name="float_right">У правого края</string>
+    <string name="float_widget">Виджет на камне: %1$s</string>
+    <string name="widget_title">Что показывать на камне</string>
+    <string name="widget_common">Общее</string>
+    <string name="widget_clock">Часы</string>
+    <string name="widget_sign">Значок меню</string>
+    <string name="slider_float_y">Высота на экране</string>
+    <string name="slider_float_close">Закрывать само через</string>
+    <string name="float_page_main">Основное меню</string>
+    <string name="float_page_apps">Приложения</string>
+    <string name="float_page_radio">Радио</string>
+    <string name="float_editor_hint">Коснитесь камня и выберите, что на нём будет: раздел или функция. «Назад» и «Домой» стоят на одном месте во всех меню.</string>
+    <string name="float_apps_hint">Коснитесь камня, чтобы сменить или убрать приложение, пустого камня с плюсом – чтобы добавить. Чем больше приложений, тем меньше камни. Меню открывается камнем «Приложения».</string>
+    <string name="float_radio_hint">Коснитесь камня и выберите станцию. Меню открывается камнем «Радио»: поставьте его в основном меню. Сначала здесь то, что сохранено на экране радио машины.</string>
+    <string name="app_add">Добавить</string>
+    <string name="app_add_title">Какое приложение добавить</string>
+    <string name="app_remove">Убрать</string>
+    <string name="stone_title">Что на этом камне</string>
+    <string name="stone_app_title">Приложение на этом камне</string>
+    <string name="stone_pages">Разделы</string>
+    <string name="stone_functions">Функции</string>
+    <string name="stone_sound">Звук</string>
+    <string name="stone_none">Оставить пустым</string>
+    <string name="stone_fixed">«Назад» и «Домой» не меняются</string>
+    <string name="stone_seats">Кресла</string>
+    <string name="stone_apps">Приложения</string>
+    <string name="stone_volume">Звук</string>
+    <string name="stone_radio">Радио</string>
+    <string name="radio_seeking">ищу…</string>
+    <string name="radio_hold">держите: сохранить</string>
+    <string name="radio_saved">Сохранено: %1$s</string>
+    <string name="radio_saved_already">Уже на камне: %1$s</string>
+    <string name="radio_removed">Убрано с камня: %1$s</string>
+    <string name="radio_full">Свободных камней нет. Подержите палец на том, который заменить</string>
+    <string name="radio_nothing">Радио ещё не сообщило станцию</string>
+    <string name="radio_wait">Дождитесь конца поиска</string>
+    <string name="radio_no_answer">Радио не ответило</string>
+    <string name="radio_middle">Здесь станция, которую слышно. Стрелки листают ваши станции</string>
+    <string name="radio_buttons">Поиск и пауза не меняются</string>
+    <string name="station_title">Станция на этом камне</string>
+    <string name="station_freq">Частота, например 105,4</string>
+    <string name="station_name">Название</string>
+    <string name="station_found">Нашла машина</string>
+    <string name="station_none">Машина пока не сообщила ни одной станции. Впишите частоту.</string>
+    <string name="station_save">Сохранить</string>
+    <string name="station_wrong">Частота от 87,5 до 108,0</string>
+    <string name="stone_driver">водитель</string>
+    <string name="stone_passenger">пассажир</string>
+    <string name="volume_media">Громкость: медиа</string>
+    <string name="volume_navi">Громкость: навигация</string>
+    <string name="volume_voice">Громкость: голос</string>
+    <string name="volume_call">Громкость: вызов</string>
+    <string name="volume_ring">Громкость: звонок</string>
+    <string name="volume_media_short">Медиа</string>
+    <string name="volume_navi_short">Навигация</string>
+    <string name="volume_voice_short">Голос</string>
+    <string name="volume_call_short">Вызов</string>
+    <string name="volume_ring_short">Звонок</string>
+    <string name="float_hidden_title">Где не показывать меню</string>
+    <string name="float_hidden">Не показывать в приложениях: %1$d</string>
+    <string name="float_hidden_none">Показывать во всех приложениях</string>
     <string name="tab_shortcuts">Ярлыки меню</string>
     <string name="tab_dock">Скрытие меню</string>
     <string name="tab_nav">Кнопки и жесты</string>
     <string name="tab_wheel">Кнопки руля</string>
     <string name="tab_app">Приложение</string>
+    <string name="tab_debug">Отладка</string>
 
     <string name="wheel_text">Короткое нажатие, как обычно, выключает и включает звук. Если двойному нажатию назначено действие, звук при нём не прерывается, а одиночное нажатие срабатывает через полсекунды.</string>
     <string name="wheel_mute">Mute</string>
     <string name="wheel_lim">LIM</string>
+    <string name="wheel_lim_remark">При длительном нажатии сработает и основная функция кнопки: она отключит включённый ранее круиз.</string>
     <string name="wheel_distance">Дистанция до машины впереди</string>
     <string name="wheel_star">Звёздочка</string>
     <string name="wheel_others_title">Другие кнопки, длительное нажатие (1 с)</string>
@@ -108,7 +178,7 @@
     <string name="wheel_no_service">Служба кнопок не запущена, нажатия не видны.</string>
 
     <string name="steer_title">Усилие руля</string>
-    <string name="steer_text">Одна кнопка сразу после режимов вождения. Касание переключает по кругу: Лёгкий, Комфорт, Спорт. Под рулём написано, что включено сейчас. Если машина сменила режим сама, надпись тоже изменится.</string>
+    <string name="steer_text">Одна кнопка сразу после режимов вождения. Касание переключает по кругу: Лёгкий, Комфорт, Спорт. Буква на значке – что включено сейчас: Л, К или С. Если машина сменила режим сама, буква тоже изменится.</string>
     <string name="steer_keep">Сохранять выбранный вручную режим усилия руля</string>
     <string name="steer_keep_text">Вместе с режимом вождения машина меняет и усилие руля. Если включить, приложение вернёт выбранное вами: примерно через секунду после смены режима и через несколько секунд после запуска двигателя. Выбирать можно кнопкой на панели или на экране машины.</string>
     <string name="steer_kept">Сохраняется: %1$s</string>
@@ -118,9 +188,13 @@
     <string name="climate_visible">Показывать кнопки климата на верхней панели</string>
     <string name="climate_text">Отметьте, что вынести на панель. Кнопка горит, пока функция включена. Температура и вентилятор занимают три места: минус, число и плюс.</string>
     <string name="climate_auto">Авто</string>
+    <string name="climate_is_off">Климат выключен</string>
     <string name="climate_auto_on">Авто уже включён. Машина выключит его сама, когда вы поменяете вентилятор или обдув</string>
     <string name="climate_temp_driver">Температура водителя</string>
     <string name="climate_temp_passenger">Температура пассажира</string>
+    <!-- Under the number on the status bar. -->
+    <string name="mark_driver">вод</string>
+    <string name="mark_passenger">пас</string>
     <string name="climate_front_blow">Обдув лобового стекла</string>
     <string name="climate_front_heat">Обогрев лобового стекла</string>
     <string name="climate_rear_heat">Обогрев заднего стекла</string>
@@ -144,7 +218,36 @@
     <string name="light_auto">Фары: авто</string>
     <string name="light_fog">Задний противотуманный</string>
     <string name="light_ambient">Подсветка салона</string>
-    <string name="car_place">Ряды кнопок встают друг за другом слева направо. Примерно с середины панели начинаются значки самой машины: если кнопок много, сдвиньте или уменьшите их ползунками ниже.</string>
+    <string name="sound_visible">Показывать кнопки звука на верхней панели</string>
+    <string name="sound_text">Каждая громкость занимает три места: минус, число и плюс. Под числом значок, по которому видно, что это за громкость. Пока включён DTS, эквалайзер машины не работает. Выбор DTS приложение повторяет после каждого запуска.</string>
+    <string name="sound_dts">Звуковой эффект DTS</string>
+
+    <string name="brake_title">Экстренное торможение</string>
+    <string name="brake_short">Торможение</string>
+    <string name="brake_text">Автоматическое торможение перед машиной или препятствием на ходу. Это настройка самой машины. Торможение на малой скорости при маневрировании сюда не входит.</string>
+    <string name="brake_on">Сейчас в машине: включено</string>
+    <string name="brake_off">Сейчас в машине: отключено. Машина не предупредит о столкновении и не затормозит сама.</string>
+    <string name="brake_ask">Отключить экстренное торможение?</string>
+    <string name="brake_ask_text">Машина не будет предупреждать об опасности столкновения и тормозить сама. Включить его снова можно здесь, кнопкой на верхней панели или камнем «Экстренное торможение».</string>
+    <string name="brake_ask_yes">Отключить</string>
+    <string name="brake_hold">Чтобы отключить экстренное торможение, коснитесь и подержите</string>
+    <string name="brake_hold_on">Чтобы включить экстренное торможение, коснитесь и подержите</string>
+    <string name="brake_bar">Кнопка на верхней панели</string>
+    <string name="brake_bar_text">Стоит перед режимами вождения. Удержание отключает торможение и включает его. Пока оно отключено, кнопка красная.</string>
+    <string name="brake_tap">Включать одиночным нажатием</string>
+    <string name="brake_tap_text">Отключённое торможение включится и от простого касания кнопки или камня. Отключается оно всегда только удержанием.</string>
+
+    <string name="wiper_title">Дворники после омывателя</string>
+    <string name="wiper_text">Пауза между омывателем и дворниками. Это настройка самой машины, приложение передаёт ей выбор и повторяет его после каждого запуска.</string>
+    <string name="wiper_fast">Быстро</string>
+    <string name="wiper_normal">Обычно</string>
+    <string name="wiper_slow">С задержкой</string>
+    <string name="wiper_set_fast">Дворники после омывателя: быстро</string>
+    <string name="wiper_set_normal">Дворники после омывателя: обычно</string>
+    <string name="wiper_set_slow">Дворники после омывателя: с задержкой</string>
+    <string name="wiper_now">Сейчас в машине: %1$s</string>
+    <string name="wiper_unknown">Машина пока не сообщила значение</string>
+    <string name="car_place">Ряды кнопок встают слева направо в том же порядке, что и разделы «Верхней панели» слева. Порядок меняется перетаскиванием раздела за точки. Примерно с середины панели начинаются значки самой машины: если кнопок много, сдвиньте или уменьшите их ползунками ниже.</string>
     <string name="car_less">%1$s: меньше</string>
     <string name="car_more">%1$s: больше</string>
     <string name="car_absent">«%1$s»: в этой машине такого нет</string>
@@ -166,6 +269,20 @@
     <string name="seat_four_not_parked">Положение 4 сохраняется только в P на стоящей машине</string>
     <string name="seat_four_no_service">Служба кнопок не запущена</string>
 
+    <string name="comfort_switch">Своя комфортная посадка</string>
+    <string name="comfort_text">Через секунду после выключения зажигания кресло уезжает в выбранное положение, после включения возвращается к водителю. Только в P на стоящей машине. Одно из положений 1–3 придётся отдать под выход: сохраните его на экране кресла в машине и проверьте, что сзади есть место. Положение 4 без зажигания не работает. Заводская комфортная посадка на это время выключается, а вместе с этой настройкой включится обратно.</string>
+    <string name="comfort_away">Куда отводить кресло</string>
+    <string name="comfort_choose">Не работает: выберите, куда отводить кресло</string>
+    <string name="comfort_no_back">Кресло уедет, но не вернётся: выберите для возврата другое положение или вызовите своё кнопкой.</string>
+    <string name="comfort_back">Куда возвращать кресло</string>
+    <string name="comfort_back_last">Последнее</string>
+    <string name="comfort_back_none">Не возвращать</string>
+    <string name="comfort_off">Выключена</string>
+    <string name="comfort_on">Включена: кресло уедет при выключении зажигания</string>
+    <string name="comfort_factory_on">Не работает: в машине включена заводская комфортная посадка. Выключите её в настройках машины или выключите и снова включите эту настройку.</string>
+    <string name="comfort_factory_refused_off">Машина не дала выключить заводскую комфортную посадку</string>
+    <string name="comfort_factory_refused_on">Заводская комфортная посадка не включилась. Включите её в настройках машины.</string>
+    <string name="comfort_not_back">Кресло не вернулось: нажмите кнопку своего положения в P</string>
 
     <string name="cruise_switch">Показывать круиз</string>
     <string name="cruise_text">Правее кнопок. Бледный значок – круиз готов, бирюзовый – держит скорость, янтарный – вы прибавили газом. Число – заданная скорость. Машина её не сообщает, поэтому приложение считает её само: сверяйте с приборами.</string>
@@ -199,48 +316,50 @@
     <string name="menu_long_clear">Ничего</string>
 
     <string name="apps_show_everywhere">Вернуть меню везде</string>
-    <string name="apps_uninstall_warning">Перед удалением DrvMode F7 нажмите «Вернуть меню везде»: системная настройка скрытия остаётся после удаления приложения.</string>
+    <string name="apps_uninstall_warning">Перед удалением OneTap нажмите «Вернуть меню везде»: системная настройка скрытия остаётся после удаления приложения.</string>
     <string name="apps_show_everywhere_done">Боковое меню возвращено во всех приложениях</string>
 
-    <string name="update_button_title">Вышла новая версия DrvMode F7</string>
+    <string name="update_button_title">Вышла новая версия OneTap</string>
     <string name="update_title">Обновление</string>
     <string name="update_unknown">Установлена версия %1$s.</string>
     <string name="update_checking">Проверяю…</string>
-    <string name="update_latest">Установлена последняя версия: %1$s.</string>
-    <string name="update_available">Есть версия %1$s, установлена %2$s. Настройки сохранятся. Во время установки кнопки на несколько секунд пропадут.</string>
+    <string name="update_none">Установлена версия %1$s. Новее нет.</string>
+    <string name="update_none_main">Установлена версия %1$s. На основном сервере новее нет.</string>
+    <string name="update_none_reserve">Установлена версия %1$s. На запасном сервере новее нет.</string>
+    <string name="update_available">Есть версия %1$s, установлена %2$s. Нажмите любую из кнопок: новая версия скачается, и откроется установка. Настройки сохранятся, кнопки на несколько секунд пропадут.</string>
     <string name="update_downloading">Скачиваю: %1$d%%</string>
-    <string name="update_ready">Версия %1$s скачана, можно устанавливать.</string>
-    <string name="update_error_link">Нет связи с сайтом обновлений. Проверьте интернет на ГУ.</string>
+    <string name="update_ready">Версия %1$s скачана. Чтобы установить её, нажмите любую из кнопок.</string>
+    <string name="update_error_link">Обновление не скачалось: серверы не отвечают. Проверьте интернет на ГУ.</string>
+    <string name="update_error_main">Основной сервер не отвечает. Проверьте интернет на ГУ или попробуйте запасной.</string>
+    <string name="update_error_reserve">Запасной сервер не отвечает. Проверьте интернет на ГУ или попробуйте основной.</string>
     <string name="update_error_secure">Защищённое соединение не установлено. Проверьте дату и время на ГУ.</string>
     <string name="update_error_file">Файл обновления не прошёл проверку и не будет установлен. Попробуйте позже.</string>
-    <string name="update_check">Проверить обновления</string>
-    <string name="update_get">Скачать и установить</string>
-    <string name="update_install">Установить</string>
-    <string name="update_retry">Попробовать ещё раз</string>
+    <string name="update_check_main">Проверить обновления (основной)</string>
+    <string name="update_check_reserve">Проверить обновления (запасной)</string>
     <string name="switch_update">Проверять каждые 3 часа</string>
     <string name="update_right_title">Нужно разрешение на установку</string>
-    <string name="update_right_text">Разрешите DrvMode F7 устанавливать приложения, вернитесь сюда и нажмите «Установить». Это нужно один раз.</string>
+    <string name="update_right_text">Разрешите OneTap устанавливать приложения, вернитесь сюда и нажмите «Проверить обновления». Это нужно один раз.</string>
     <string name="update_right_open">Открыть настройки</string>
     <string name="update_no_installer">Системный установщик не открылся</string>
 
     <string name="file_title">Файл настроек</string>
-    <string name="file_text">Все настройки сохраняются в файл DrvMode-F7-settings.json в папке «Загрузки» и загружаются из него. Так их можно перенести после переустановки.</string>
+    <string name="file_text">Все настройки сохраняются в файл OneTap-settings.json в папке «Загрузки» и загружаются из него. Так их можно перенести после переустановки.</string>
     <string name="settings_export">Сохранить в файл</string>
     <string name="settings_import">Загрузить из файла</string>
     <string name="settings_saved">Сохранено: %1$s</string>
     <string name="settings_loaded">Настройки загружены: %1$d</string>
     <string name="settings_no_file">Нет файла %1$s</string>
     <string name="settings_bad_file">Файл не прочитан: %1$s</string>
-    <string name="storage_title">DrvMode F7 нужно право на запись</string>
+    <string name="storage_title">OneTap нужно право на запись</string>
     <string name="storage_why">Файл настроек и журнал диагностики лежат в папке «Загрузки». Без права Android не даёт сохранять туда файлы и читать их оттуда.</string>
-    <string name="storage_effect">Право (WRITE_EXTERNAL_STORAGE) открывает приложению общую память ГУ. DrvMode F7 пользуется там только двумя своими файлами: DrvMode-F7-settings.json и DrvMode-F7-log.txt.</string>
+    <string name="storage_effect">Право (WRITE_EXTERNAL_STORAGE) открывает приложению общую память ГУ. OneTap пользуется там только двумя своими файлами: OneTap-settings.json и OneTap-log.txt.</string>
     <string name="storage_steps">1. Нажмите «Дать право» и согласитесь в системном окне. Действие, которое вы начали, продолжится само.\n2. Если ГУ не показало системное окно, появится кнопка «Дать через отладку». Приложение подключится к отладке этого ГУ (adb) и выдаст право только себе.\nДля второго способа отладка по сети (adb) должна быть включена:</string>
     <string name="storage_no_prompt">Права пока нет: ГУ не показало системное окно или запрос отклонён. Право можно выдать через отладку ГУ, кнопка ниже.</string>
     <string name="storage_by_adb">Дать через отладку</string>
     <string name="reset_all_title">Сброс</string>
     <string name="reset_all_text">Возвращает всё как после установки: кнопки режимов, ярлыки и скрытие бокового меню, кнопки и жесты, кнопки кресла и руля.</string>
     <string name="reset_all">Сбросить все настройки</string>
-    <string name="reset_all_ask">Сбросить все настройки DrvMode F7?</string>
+    <string name="reset_all_ask">Сбросить все настройки OneTap?</string>
     <string name="reset_all_yes">Сбросить</string>
     <string name="diag_title">Диагностика</string>
     <string name="android_settings_text">Стандартные настройки системы, которых нет в меню ГУ. Их можно назначить и на кнопку руля, и на ярлык бокового меню.</string>
@@ -254,14 +373,16 @@
     <string name="diag_close">Закрыть</string>
     <string name="diag_empty">Событий пока нет.</string>
     <string name="header_service">Служба кнопок</string>
-    <string name="header_car">Автомобиль</string>
-    <string name="header_car_unknown">Нет данных</string>
+    <string name="thanks">Поблагодарить автора</string>
+    <string name="thanks_open">Открыть</string>
+    <string name="thanks_hint">Наведите камеру телефона на код</string>
+    <string name="thanks_close">Закрыть</string>
 
     <string name="about_title">Скрытие бокового меню</string>
     <string name="about_text">Меню можно скрыть двумя способами: кнопкой слева вверху, рядом с меню, или автоматически – в приложениях, отмеченных ниже. В отмеченном приложении кнопка вернёт меню до выхода из него.\nСкрытое меню ненадолго появляется, если провести пальцем от края экрана.</string>
 
     <string name="buttons_title">Ярлыки бокового меню</string>
-    <string name="buttons_text">Нажмите на ячейку, чтобы изменить её. Область климата не меняется.</string>
+    <string name="buttons_text">Нажмите на ячейку, чтобы изменить её. Область климата не меняется. По умолчанию удержание «Домой» открывает OneTap.</string>
     <string name="table_button">Кнопка</string>
     <string name="table_app">Нажатие</string>
     <string name="table_long">Удержание</string>
@@ -318,7 +439,7 @@
     <string name="pack_seat_solid">Плотное кресло</string>
     <string name="pack_seat_circle">Номер в круге</string>
 
-    <string name="slider_position">Положение</string>
+    <string name="slider_indent">Отступ слева</string>
     <string name="slider_gap">Расстояние между кнопками</string>
     <string name="slider_width">Ширина кнопки</string>
     <string name="slider_icon">Размер значка</string>
@@ -353,4 +474,14 @@
     <string name="slider_gesture_bottom">Отступ от края</string>
     <string name="less">Меньше</string>
     <string name="more">Больше</string>
+    <string name="debug_title">Отладка по сети</string>
+    <string name="debug_text">Кнопка записывает в настройки системы adb_wifi_enabled = 1. Если порт после этого не открылся, эта прошивка настройку не использует. Тогда включите отладку в инженерном меню: HUT related information → Network ADB mode port switch.</string>
+    <string name="debug_enable">Включить отладку</string>
+    <string name="debug_state">adb_wifi_enabled: %1$s\nОтладка (adb): %2$s\nПорт отладки по сети: %3$s</string>
+    <string name="debug_not_set">не задано</string>
+    <string name="debug_on">включена</string>
+    <string name="debug_off">выключена</string>
+    <string name="debug_no_port">закрыт</string>
+    <string name="debug_written">Записано: adb_wifi_enabled = 1</string>
+    <string name="debug_failed">Система не дала записать настройку</string>
 </resources>

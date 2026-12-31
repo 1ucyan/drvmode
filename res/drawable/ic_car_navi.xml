@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In the manner of the set "Haval F7 II": the thing is solid, its sound is a line. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M10.2 2.4L18.2 20.2Q18.7 21.6 17.3 21L10.2 17.4L3.1 21Q1.7 21.6 2.2 20.2Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M17.2 4.4Q19.2 7 18.7 10.2M20.2 2.6Q23 6.6 22 11.6" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

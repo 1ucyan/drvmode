@@ -35,7 +35,7 @@
 
             <LinearLayout
                 style="@style/HeaderCard"
-                android:layout_weight="1.1"
+                android:layout_weight="1"
                 android:orientation="horizontal">
 
                 <ImageView
@@ -96,18 +96,21 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/thanks"
                 style="@style/HeaderCard"
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
+                android:foreground="?android:attr/selectableItemBackground"
                 android:orientation="vertical">
 
                 <TextView
                     style="@style/HeaderLabel"
-                    android:text="@string/header_car" />
+                    android:text="@string/thanks" />
 
                 <TextView
-                    android:id="@+id/status_link"
-                    style="@style/HeaderValue" />
+                    style="@style/HeaderValue"
+                    android:text="@string/thanks_open"
+                    android:textColor="@color/accent" />
             </LinearLayout>
         </LinearLayout>
 
@@ -141,6 +144,11 @@
                 android:visibility="gone" />
 
             <include
+                android:id="@+id/page_sound"
+                layout="@layout/car_tab"
+                android:visibility="gone" />
+
+            <include
                 android:id="@+id/page_shortcuts"
                 layout="@layout/shortcuts_tab"
                 android:visibility="gone" />
@@ -148,6 +156,11 @@
             <include
                 android:id="@+id/page_dock"
                 layout="@layout/menu_tab"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/page_float"
+                layout="@layout/float_tab"
                 android:visibility="gone" />
 
             <include
@@ -163,6 +176,11 @@
             <include
                 android:id="@+id/page_app"
                 layout="@layout/app_tab"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/page_debug"
+                layout="@layout/debug_tab"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>

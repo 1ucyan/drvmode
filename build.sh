@@ -1,15 +1,15 @@
 #!/bin/bash
-# Builds and signs DrvMode-F7-<version>.apk without Gradle; the version is in AndroidManifest.xml.
+# Builds and signs OneTap-v<version>.apk without Gradle; the version is in AndroidManifest.xml.
 # By default without the Android SDK too:
 #   TOOLS: folder with jdk, jadx (its jar carries D8) and the unpacked Ubuntu packages aapt, zipalign, apksigner.
 #   FRAMEWORK: Robolectric's android-all jar for Android 9 (classes and resources of the platform).
 # With the SDK (GitHub Actions): BUILD_TOOLS=<sdk>/build-tools/<version>, FRAMEWORK=<sdk>/platforms/android-28/android.jar,
 #   JAVA=<folder with java, javac, keytool>.
 # The key: modebar.jks next to this script, password KS_PASS (modebar by default). Without one a new key is made,
-#   and a phone or head unit then refuses to update an installed DrvMode F7 signed with the old one.
+#   and a phone or head unit then refuses to update an installed OneTap signed with the old one.
 set -euo pipefail
 cd "$(dirname "$0")"
-APK=DrvMode-F7-$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml).apk
+APK=OneTap-v$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml).apk
 TOOLS=${TOOLS:-$HOME/.cache/haval/tools}
 FRAMEWORK=${FRAMEWORK:-$HOME/.cache/haval/dl/android-all-9.jar}
 OUT=${OUT:-$HOME/.cache/haval/build}

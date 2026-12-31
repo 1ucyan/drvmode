@@ -16,7 +16,7 @@ import java.io.FileNotFoundException;
 /** Lets the system installer read the downloaded update, and nothing else, for as long as it was asked to. */
 public class ApkProvider extends ContentProvider {
     private static final String TYPE = "application/vnd.android.package-archive";
-    private static final Uri APK = Uri.parse("content://com.haval.modebar.update/DrvMode-F7.apk");
+    private static final Uri APK = Uri.parse("content://com.haval.modebar.update/OneTap.apk");
 
     static Intent install(String action) {
         return new Intent(action).setDataAndType(APK, TYPE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

@@ -1,6 +1,7 @@
 package com.haval.modebar;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -12,12 +13,15 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -29,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
+import java.util.stream.Collectors;
 
 /** Status, switches and sizes. Changes show on the panel at once. */
 public class MainActivity extends Activity {
@@ -37,6 +42,7 @@ public class MainActivity extends Activity {
     private static final String OPEN_TAB = "tab";
     /** Extra: show the tab with the update. */
     static final String OPEN_UPDATE = "open_update";
+    private static final String DEBUG = "debug";
     /** Kept apart from the settings, which can be reset or come from a file. */
     private static final String ASKED = "service_asked";
 
@@ -45,25 +51,44 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private static final int[] PAGES =
             {R.id.page_modes, R.id.page_seats, R.id.page_climate, R.id.page_heat, R.id.page_light,
-                    R.id.page_shortcuts, R.id.page_dock, R.id.page_nav, R.id.page_wheel, R.id.page_app};
+                    R.id.page_sound, R.id.page_shortcuts, R.id.page_dock, R.id.page_float, R.id.page_nav, R.id.page_wheel,
+                    R.id.page_app, R.id.page_debug};
     /** "Приложение" in PAGES. */
-    private static final int APP_PAGE = 9;
+    private static final int APP_PAGE = 11;
+    private static final int DEBUG_PAGE = 12;
+    /** The sections of the status bar by their numbers in PAGES. */
+    private static final BarPrefs[] BAR_PAGES =
+            {BarPrefs.MODES, BarPrefs.SEATS, BarPrefs.CLIMATE, BarPrefs.HEAT, BarPrefs.LIGHT, BarPrefs.SOUND};
+    /** Taps on the picture of the app, one soon after another, that bring out a page for tests of the head unit. */
+    private static final int DEBUG_TAPS = 7;
+    private static final long TAP_MS = 600;
 
     private TextView statusService;
-    private TextView statusLink;
     private View enable;
     private MenuTab menuTab;
     private AppTab appTab;
     private WheelTab wheelTab;
+    private DebugTab debugTab;
+    private WiperChoice wiperChoice;
+    private BrakeSwitch brakeSwitch;
     private SideTabs tabs;
+    private FloatEditor floatEditor;
     private TextView memoryState;
+    private int taps;
+    private long lastTap;
+    private boolean debug;
     /** Sliders by their setting, so that one changed elsewhere, as by dragging the buttons, shows here too. */
     private final Map<String, SeekBar> sliders = new HashMap<>();
+    /** A slider is being shown where it is, not moved by the user. */
+    private boolean showing;
     // Kept in a field: the preferences hold their listeners weakly.
     private final SharedPreferences.OnSharedPreferenceChangeListener follow = (changed, key) -> {
         SeekBar bar = sliders.get(key);
         if (bar != null && changed.contains(key) && bar.getProgress() != Prefs.number(changed, key)) {
             bar.setProgress(Prefs.number(changed, key));
+        }
+        if (floatEditor != null) {
+            floatEditor.refresh();
         }
     };
 
@@ -84,10 +109,12 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         DiagLog.init(this);
         prefs = Prefs.of(this);
+        Point screen = new Point();
+        getWindowManager().getDefaultDisplay().getRealSize(screen);
+        BarPrefs.migrate(this, prefs, screen.x);
         prefs.registerOnSharedPreferenceChangeListener(follow);
         setContentView(R.layout.main);
         statusService = findViewById(R.id.status_service);
-        statusLink = findViewById(R.id.status_link);
         enable = findViewById(R.id.enable);
         enable.setOnClickListener(view -> openAccessibilitySettings());
         showVersion(findViewById(R.id.version));
@@ -106,11 +133,17 @@ public class MainActivity extends Activity {
         bindBar(BarPrefs.MODES, R.id.slider_position, R.id.slider_gap, R.id.slider_width, R.id.slider_icon,
                 R.id.slider_height, R.id.reset);
         bindSeatTab();
-        fillCarButtons(findViewById(R.id.steer_buttons), BarPrefs.STEER);
+        addCheckBox(findViewById(R.id.steer_buttons), CarButton.STEER.icon(), CarButton.STEER.title,
+                CarButton.STEER.shownKey());
+        addCheckBox(findViewById(R.id.brake_buttons), CarButton.BRAKE.icon(), R.string.brake_bar,
+                CarButton.BRAKE.shownKey());
+        bindSwitch(R.id.brake_tap, Prefs.BRAKE_TAP);
         bindCarTab(findViewById(R.id.page_climate), BarPrefs.CLIMATE, R.string.climate_visible, R.string.climate_text);
         bindCarTab(findViewById(R.id.page_heat), BarPrefs.HEAT, R.string.heat_visible, R.string.heat_text);
         bindCarTab(findViewById(R.id.page_light), BarPrefs.LIGHT, R.string.light_visible, R.string.light_text);
+        bindCarTab(findViewById(R.id.page_sound), BarPrefs.SOUND, R.string.sound_visible, R.string.sound_text);
         bindNavTab();
+        bindFloatTab();
 
         fillModes();
         fillPacks(BarPrefs.MODES, IconPack.values(), this::fillModes, findViewById(R.id.packs));
@@ -121,6 +154,9 @@ public class MainActivity extends Activity {
         menuTab = new MenuTab(this, prefs);
         appTab = new AppTab(this, prefs);
         wheelTab = new WheelTab(this, prefs);
+        debugTab = new DebugTab(this);
+        wiperChoice = new WiperChoice(this);
+        brakeSwitch = new BrakeSwitch(this);
         tabs = findViewById(R.id.tabs);
         tabs.addGroup(R.string.group_top_bar);
         tabs.add(R.drawable.ic_tab_modes, R.string.tab_modes);
@@ -128,26 +164,74 @@ public class MainActivity extends Activity {
         tabs.add(R.drawable.ic_tab_climate, R.string.tab_climate);
         tabs.add(R.drawable.ic_tab_heat, R.string.tab_heat);
         tabs.add(R.drawable.ic_tab_light, R.string.tab_light);
+        tabs.add(R.drawable.ic_tab_sound, R.string.tab_sound);
         tabs.addGroup(R.string.group_side_menu);
         tabs.add(R.drawable.ic_tab_shortcuts, R.string.tab_shortcuts);
         tabs.add(R.drawable.ic_tab_dock, R.string.tab_dock);
         tabs.addGroup(R.string.group_screen);
+        tabs.add(R.drawable.ic_tab_float, R.string.tab_float);
         tabs.add(R.drawable.ic_tab_nav, R.string.tab_nav);
         tabs.addGroup(R.string.group_wheel);
         tabs.add(R.drawable.ic_tab_wheel, R.string.tab_wheel);
         tabs.addBottomLine();
         tabs.add(R.drawable.ic_tab_app, R.string.tab_app);
+        tabs.add(R.drawable.ic_tab_debug, R.string.tab_debug);
+        List<BarPrefs> pages = Arrays.asList(BAR_PAGES);
+        tabs.setMovable(BarPrefs.order(prefs).stream().map(pages::indexOf).collect(Collectors.toList()),
+                order -> {
+                    BarPrefs.saveOrder(prefs, order.stream().map(pages::get).collect(Collectors.toList()));
+                    showIndents();
+                });
+        debug = state != null && state.getBoolean(DEBUG);
+        tabs.setShown(DEBUG_PAGE, debug);
+        findViewById(R.id.logo).setOnClickListener(view -> onLogo());
+        findViewById(R.id.thanks).setOnClickListener(view -> showThanks());
         tabs.setOnSelect(this::showTab);
-        tabs.select(state != null ? state.getInt(OPEN_TAB)
-                : getIntent().getBooleanExtra(OPEN_UPDATE, false) ? APP_PAGE : 0);
+        tabs.select(state != null ? state.getInt(OPEN_TAB) : Math.max(0, asked(getIntent())));
         askForService();
+    }
+
+    /** The usual space depends on which row is the first. */
+    private void showIndents() {
+        Point screen = new Point();
+        getWindowManager().getDefaultDisplay().getRealSize(screen);
+        showing = true;
+        for (BarPrefs row : BarPrefs.order(prefs)) {
+            sliders.get(row.indent).setProgress(row.measure(this, prefs, screen.x).indent);
+        }
+        showing = false;
+    }
+
+    /** The section an intent asks for, or -1. */
+    private static int asked(Intent intent) {
+        return intent.getBooleanExtra(OPEN_UPDATE, false) ? APP_PAGE : -1;
+    }
+
+    /** The code of the author's page, large enough for a phone at arm's length. */
+    private void showThanks() {
+        View view = getLayoutInflater().inflate(R.layout.thanks_dialog, null);
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(view).create();
+        view.findViewById(R.id.thanks_close).setOnClickListener(button -> dialog.dismiss());
+        Dialogs.show(this, dialog, Dialogs.NARROW);
+    }
+
+    private void onLogo() {
+        long now = SystemClock.uptimeMillis();
+        taps = now - lastTap < TAP_MS ? taps + 1 : 1;
+        lastTap = now;
+        if (taps == DEBUG_TAPS) {
+            taps = 0;
+            debug = true;
+            tabs.setShown(DEBUG_PAGE, true);
+            tabs.select(DEBUG_PAGE);
+        }
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (intent.getBooleanExtra(OPEN_UPDATE, false)) {
-            tabs.select(APP_PAGE);
+        if (asked(intent) >= 0) {
+            tabs.select(asked(intent));
         }
     }
 
@@ -173,6 +257,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putInt(OPEN_TAB, tabs.selected());
+        state.putBoolean(DEBUG, debug);
     }
 
     @Override
@@ -216,15 +301,15 @@ public class MainActivity extends Activity {
     }
 
     private void bindBar(View page, BarPrefs bar, int position, int gap, int width, int icon, int height, int reset) {
-        bindSlider(page.findViewById(position), R.string.slider_position, bar.position, 0, 1000, 5,
-                value -> value / 10 + "%");
+        bindSlider(page.findViewById(position), R.string.slider_indent, bar.indent, 0, BarPrefs.MOST_INDENT, 10,
+                value -> value + " px");
         bindSlider(page.findViewById(gap), R.string.slider_gap, bar.gap, 0, 100, 1, value -> value + " px");
         bindSlider(page.findViewById(width), R.string.slider_width, bar.buttonWidth, 50, 250, 5, value -> value + "%");
         bindSlider(page.findViewById(icon), R.string.slider_icon, bar.iconSize, 30, 80, 2, value -> value + "%");
         bindSlider(page.findViewById(height), R.string.slider_height, bar.height, 24, 160, 1, value -> value + " px");
         page.findViewById(reset).setOnClickListener(view -> {
             prefs.edit()
-                    .remove(bar.position)
+                    .remove(bar.indent)
                     .remove(bar.gap)
                     .remove(bar.buttonWidth)
                     .remove(bar.iconSize)
@@ -264,6 +349,11 @@ public class MainActivity extends Activity {
         BarPrefs bar = BarPrefs.SEATS;
         bindSwitch(R.id.seat_visible, bar.visible);
         bindSwitch(R.id.seat_only_parked, Prefs.SEAT_ONLY_PARKED);
+        bindSwitch(R.id.seat_comfort, Prefs.SEAT_COMFORT);
+        fillPlaces(findViewById(R.id.comfort_away), Prefs.SEAT_AWAY, 1, R.string.seat_one, R.string.seat_two,
+                R.string.seat_three);
+        fillPlaces(findViewById(R.id.comfort_back), Prefs.SEAT_BACK, 0, R.string.comfort_back_last, R.string.seat_one,
+                R.string.seat_two, R.string.seat_three, R.string.comfort_back_none);
         findViewById(R.id.seat_four_save).setOnClickListener(view -> {
             if (ModeBarService.running() == null) {
                 Toast.makeText(this, R.string.seat_four_no_service, Toast.LENGTH_LONG).show();
@@ -277,6 +367,28 @@ public class MainActivity extends Activity {
         bindBar(bar, R.id.seat_slider_position, R.id.seat_slider_gap, R.id.seat_slider_width,
                 R.id.seat_slider_icon, R.id.seat_slider_height, R.id.seat_reset);
         findViewById(R.id.seat_as_modes).setOnClickListener(view -> copyModesLook(bar));
+    }
+
+    /** The places in the order of the numbers in the setting, the first one having the number given. */
+    private void fillPlaces(RadioGroup group, String key, int first, int... titles) {
+        int chosen = Prefs.number(prefs, key);
+        for (int i = 0; i < titles.length; i++) {
+            int place = first + i;
+            RadioButton button = new RadioButton(this);
+            button.setId(View.generateViewId());
+            button.setSaveEnabled(false);
+            button.setText(titles[i]);
+            button.setTextColor(getColor(R.color.text));
+            button.setTextSize(17);
+            // Before the listener: showing the choice is not making it.
+            button.setChecked(place == chosen);
+            button.setOnCheckedChangeListener((view, checked) -> {
+                if (checked) {
+                    prefs.edit().putInt(key, place).apply();
+                }
+            });
+            group.addView(button, new RadioGroup.LayoutParams(0, RadioGroup.LayoutParams.MATCH_PARENT, 1));
+        }
     }
 
     private void bindNavTab() {
@@ -316,6 +428,20 @@ public class MainActivity extends Activity {
                 R.string.gesture_apps_title, R.string.gesture_apps, R.string.gesture_apps_none);
     }
 
+    private void bindFloatTab() {
+        bindSwitch(R.id.float_switch, Prefs.FLOAT_MENU);
+        bindSlider(R.id.slider_float_y, R.string.slider_float_y, Prefs.FLOAT_Y, 0, 1000, 10, value -> value / 10 + "%");
+        bindSlider(R.id.slider_float_size, R.string.slider_nav_size, Prefs.FLOAT_SIZE, 70, 130, 5, value -> value + "%");
+        bindSlider(R.id.slider_float_close, R.string.slider_float_close, Prefs.FLOAT_CLOSE, 5, 60, 5,
+                value -> value + " с");
+        findViewById(R.id.float_reset).setOnClickListener(view -> resetSliders(
+                new int[] {R.id.slider_float_y, R.id.slider_float_size, R.id.slider_float_close},
+                Prefs.FLOAT_Y, Prefs.FLOAT_SIZE, Prefs.FLOAT_CLOSE));
+        MenuTab.bindAppSet(this, prefs, findViewById(R.id.float_hidden), Prefs.FLOAT_HIDDEN_IN,
+                R.string.float_hidden_title, R.string.float_hidden, R.string.float_hidden_none);
+        floatEditor = new FloatEditor(this, prefs);
+    }
+
     private void resetSliders(int[] ids, String... keys) {
         SharedPreferences.Editor editor = prefs.edit();
         for (String key : keys) {
@@ -332,24 +458,25 @@ public class MainActivity extends Activity {
         menuTab.refresh(service);
         wheelTab.refresh(service);
         appTab.refresh();
+        debugTab.refresh();
+        wiperChoice.refresh(service);
+        brakeSwitch.refresh(service);
         tabs.mark(APP_PAGE, Updater.of(this).hasNewer());
         boolean needsUser = service == null && !ServiceSwitch.isAllowed(this);
         enable.setVisibility(needsUser ? View.VISIBLE : View.GONE);
         if (service == null) {
             statusService.setText(needsUser ? R.string.status_service_denied : R.string.status_service_off);
-            statusLink.setText(R.string.header_car_unknown);
         } else {
             statusService.setText(R.string.status_service_on);
-            statusLink.setText(service.isLinked()
-                    ? getString(R.string.status_link_on, modeName(service.currentCode()))
-                    : getString(R.string.status_link_off));
         }
         showMemory(service);
-        String kept = SteerKeeper.kept(prefs);
+        String kept = ChoiceKeeper.What.STEER.kept(prefs);
         int place = Arrays.asList(CarButton.STEER.round).indexOf(kept);
         ((TextView) findViewById(R.id.steer_keep_state)).setText(!Prefs.flag(prefs, Prefs.STEER_KEEP)
                 ? getString(R.string.memory_off) : getString(R.string.steer_kept, getString(
                         place < 0 ? R.string.memory_none : CarButton.STEER.names[place])));
+        ((TextView) findViewById(R.id.comfort_state)).setText(service != null ? service.comfort().stateText()
+                : R.string.seat_four_no_service);
         String gear = service == null ? null : service.gear();
         ((TextView) findViewById(R.id.seat_state)).setText(gear == null ? R.string.seat_state_unknown
                 : !Prefs.flag(prefs, Prefs.SEAT_ONLY_PARKED) ? R.string.seat_state_car_rule
@@ -424,8 +551,10 @@ public class MainActivity extends Activity {
             if (current == 0 && row.height.equals(key)) {
                 current = ModeBarService.autoHeight(this);
             }
-            if (row != BarPrefs.STEER && row.position.equals(key) && !prefs.contains(key)) {
-                current = defaultPosition(row);
+            if (row.isSection() && row.indent.equals(key)) {
+                Point screen = new Point();
+                getWindowManager().getDefaultDisplay().getRealSize(screen);
+                current = row.measure(this, prefs, screen.x).indent;
             }
         }
         sliders.put(key, bar);
@@ -438,7 +567,9 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 value.setText(format.apply(progress));
-                prefs.edit().putInt(key, progress).apply();
+                if (!showing) {
+                    prefs.edit().putInt(key, progress).apply();
+                }
             }
 
             @Override
@@ -451,15 +582,6 @@ public class MainActivity extends Activity {
                 .setOnClickListener(button -> bar.setProgress(bar.getProgress() - step));
         view.findViewById(R.id.slider_more)
                 .setOnClickListener(button -> bar.setProgress(bar.getProgress() + step));
-    }
-
-    /** The default place as the slider counts it, for the full row of buttons. */
-    private int defaultPosition(BarPrefs bar) {
-        Point screen = new Point();
-        getWindowManager().getDefaultDisplay().getRealSize(screen);
-        BarPrefs.Layout layout = bar.measure(this, prefs, screen.x);
-        int row = CarButton.of(bar).isEmpty() ? layout.buttonWidth * bar.shownKeys().size() : layout.width;
-        return layout.left * 1000 / Math.max(1, screen.x - row);
     }
 
     /** The modes on the status bar and those of the steering wheel buttons, with the chosen icons. */

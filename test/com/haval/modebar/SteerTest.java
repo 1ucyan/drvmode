@@ -10,7 +10,7 @@ public class SteerTest {
     @Before public void up() { w.up(); t.car.cache.put(POWER, "2"); }
     @After public void down() { w.down(); }
     static SharedPreferences p() { return V217Test.p(); }
-    String word() { return w.cell(b, 0).word(); }
+    String word() { String l = w.cell(b, 0).letter(); return l == null ? null : l.equals("Л") ? "Лёгкий" : l.equals("К") ? "Комфорт" : l.equals("С") ? "Спорт" : l; }
     void keep(boolean on) { p().edit().putBoolean("steer_keep", on).apply(); w.v.settle(); }
     /** What was written to the steering effort since the last call. */
     List<String> sets() { List<String> r = new ArrayList<>(); for (String s : w.v.sets()) if (s.startsWith(STEER)) r.add(s.substring(STEER.length() + 1)); return r; }
@@ -46,6 +46,6 @@ public class SteerTest {
     }
     @Test public void settings() throws Exception {
         go(); MainActivity a = V210Test.open(); Switch s = a.findViewById(R.id.steer_keep); TextView state = a.findViewById(R.id.steer_keep_state); assertEquals("Сохранять выбранный вручную режим усилия руля", s.getText().toString()); assertFalse(s.isChecked()); s.performClick(); w.v.settle(); w.wait(3000); assertTrue(Prefs.flag(p(), "steer_keep")); assertEquals("Сохраняется: Комфорт", state.getText().toString());
-        w.tap(b); w.push(STEER, "1"); w.wait(5000); assertEquals("Сохраняется: Спорт", state.getText().toString()); assertTrue(AppTab.diagnosticsText(a).contains("Сохранять усилие руля: включено, 1")); String json = SettingsFile.toJson(a, p()); SettingsFile.resetAll(a, p()); assertFalse(Prefs.flag(p(), "steer_keep")); SettingsFile.fromJson(p(), json); assertEquals("1", SteerKeeper.kept(p())); s.performClick(); w.wait(3000);
+        w.tap(b); w.push(STEER, "1"); w.wait(5000); assertEquals("Сохраняется: Спорт", state.getText().toString()); assertTrue(AppTab.diagnosticsText(a).contains("Сохранять усилие руля: включено, 1")); String json = SettingsFile.toJson(a, p()); SettingsFile.resetAll(a, p()); assertFalse(Prefs.flag(p(), "steer_keep")); SettingsFile.fromJson(p(), json); assertEquals("1", ChoiceKeeper.What.STEER.kept(p())); s.performClick(); w.wait(3000);
     }
 }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 296 296">
+<title>OneTap 07</title>
+<defs>
+<linearGradient id="face" x2="0" y2="1">
+<stop stop-color="#293139"/><stop offset=".31" stop-color="#11161a"/><stop offset=".7" stop-color="#080b0e"/><stop offset="1" stop-color="#0d1115"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+<stop stop-color="#96acc1"/><stop offset=".055" stop-color="#303b44"/><stop offset=".5" stop-color="#0a0e12"/><stop offset=".94" stop-color="#11171c"/><stop offset="1" stop-color="#263038"/>
+</linearGradient>
+</defs>
+<rect width="296" height="296" rx="51" fill="#121920"/>
+<rect x="1" y="1" width="294" height="294" rx="50" fill="url(#rim)"/>
+<rect x="4" y="4" width="288" height="288" rx="47" fill="url(#face)"/>
+<g fill="#fff" id="car">
+<path d="M21 144Q35 125 91 116C99 115 126 86 149 83Q169 78 229 82L256 86Q262 87 258 92Q274 109 279 120L273 119C260 108 250 98 241 97Q208 89 161 91C141 91 128 103 110 120L169 123Z"/>
+<path d="M19 157Q19 148 24 147L57 143C52 150 32 154 30 159L27 178Q18 177 19 170Z"/>
+<rect x="52" y="166" width="178" height="10" rx="5"/>
+<circle cx="230" cy="171" r="9"/>
+</g>
+<path id="tap" fill="#00F6FC" d="M185.35 158A46.5 46.5 0 1 1 185.35 184H195.89A36.5 36.5 0 1 0 195.89 158Z M204.08 158A29 29 0 1 1 204.08 184H215.49A19.5 19.5 0 1 0 215.49 158Z"/>
+</svg>

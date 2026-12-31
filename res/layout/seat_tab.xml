@@ -96,6 +96,47 @@
 
             <LinearLayout style="@style/Card">
 
+                <Switch
+                    android:id="@+id/seat_comfort"
+                    style="@style/Row"
+                    android:text="@string/comfort_switch" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/comfort_text" />
+
+                <TextView
+                    android:id="@+id/comfort_state"
+                    style="@style/Hint"
+                    android:layout_marginTop="0dp"
+                    android:textColor="@color/accent" />
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/comfort_away"
+                    android:textSize="17sp" />
+
+                <RadioGroup
+                    android:id="@+id/comfort_away"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/comfort_back"
+                    android:textSize="17sp" />
+
+                <RadioGroup
+                    android:id="@+id/comfort_back"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
                 <include
                     android:id="@+id/seat_slider_position"
                     layout="@layout/slider" />

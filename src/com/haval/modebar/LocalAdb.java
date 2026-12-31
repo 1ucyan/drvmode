@@ -186,7 +186,7 @@ final class LocalAdb implements Closeable {
         putNumber(buffer, modulus);
         putNumber(buffer, BigInteger.ONE.shiftLeft(KEY_BYTES * 16).mod(modulus));
         buffer.putInt(key.getPublicExponent().intValue());
-        return Base64.getEncoder().encodeToString(buffer.array()) + " DrvMode@F7";
+        return Base64.getEncoder().encodeToString(buffer.array()) + " OneTap@F7";
     }
 
     private static void putNumber(ByteBuffer buffer, BigInteger value) {

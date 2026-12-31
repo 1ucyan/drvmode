@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The face of OneTap-07: its gradient on the 72 of 108 that are seen, the end colours outside of them. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0 0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="18" android:endX="0" android:endY="90">
+                <item android:offset="0" android:color="#FF293139"/>
+                <item android:offset="0.31" android:color="#FF11161A"/>
+                <item android:offset="0.7" android:color="#FF080B0E"/>
+                <item android:offset="1" android:color="#FF0D1115"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

@@ -5,31 +5,36 @@ import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.widget.ImageView;
 
 import java.util.Objects;
 
-/** A button of the car functions: an icon, with dots for the steps of a heater or a word under it, or a number with a small mark. */
+/** A car function: an icon, with dots for the steps of a heater or a letter on it, or a number over a mark or a word. */
 final class CarButtonView extends ImageView {
     private static final int DOTS = 3;
     /** Width to height of the word AUTO, in hundredths. */
     private static final int WIDEST = 296;
+    /** Of the word under a number, to the size of an icon. */
+    private static final float MARK = 0.54f;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean hasNumber;
     private String number;
+    /** Under the number instead of the icon. */
+    private String mark;
     /** Lit dots; -1: no dots. */
     private int level = -1;
-    /** All the words that may stand under the icon, for one size of letters; null: this button has none. */
-    private String[] words;
-    private String word;
+    private final LetterIcon letters;
+    private String letter;
 
     CarButtonView(Context context) {
         super(context);
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        letters = new LetterIcon(context.getResources().getFont(R.font.nunito));
     }
 
     void setNumber(String number) {
@@ -40,6 +45,15 @@ final class CarButtonView extends ImageView {
         }
     }
 
+    void setMark(String mark) {
+        this.mark = mark;
+        invalidate();
+    }
+
+    String mark() {
+        return mark;
+    }
+
     void setLevel(int level) {
         if (level != this.level) {
             this.level = level;
@@ -47,17 +61,16 @@ final class CarButtonView extends ImageView {
         }
     }
 
-    /** What the button is at, null when that is not known. */
-    void setWord(String word, String[] words) {
-        if (this.words == null || !Objects.equals(word, this.word)) {
-            this.words = words;
-            this.word = word;
+    /** The first letter of what the button is at, null when that is not known. */
+    void setLetter(String letter) {
+        if (!Objects.equals(letter, this.letter)) {
+            this.letter = letter;
             invalidate();
         }
     }
 
-    String word() {
-        return word;
+    String letter() {
+        return letter;
     }
 
     String number() {
@@ -89,8 +102,15 @@ final class CarButtonView extends ImageView {
             drawNumber(canvas, icon);
             return;
         }
-        if (words != null && word != null) {
-            drawWord(canvas, icon);
+        Drawable wheel = getDrawable();
+        if (letter != null && wheel != null) {
+            // The view has set the tint and the alpha.
+            int left = (getWidth() - icon) / 2;
+            Rect bounds = wheel.copyBounds();
+            wheel.setBounds(left, getPaddingTop(), left + icon, getPaddingTop() + icon);
+            letters.draw(canvas, wheel, letter, left + icon / 2f, getPaddingTop() + icon / 2f, icon, paint.getColor(),
+                    getImageAlpha());
+            wheel.setBounds(bounds);
             return;
         }
         super.onDraw(canvas);
@@ -104,31 +124,6 @@ final class CarButtonView extends ImageView {
         }
     }
 
-    /** The icon a little smaller and higher, the word under it. */
-    private void drawWord(Canvas canvas, int icon) {
-        paint.setTextSize(icon * 0.62f);
-        float wide = 0;
-        for (String any : words) {
-            wide = Math.max(wide, paint.measureText(any));
-        }
-        float room = getWidth() * 0.96f;
-        if (wide > room) {
-            paint.setTextSize(paint.getTextSize() * room / wide);
-        }
-        float letters = -paint.ascent() * 0.78f;
-        float gap = icon * 0.14f;
-        // The tails of the letters need a little room too.
-        float size = Math.min(icon * 0.86f, getHeight() - letters - gap - paint.descent() - 1);
-        float top = (getHeight() - letters - gap - size) / 2f;
-        canvas.save();
-        canvas.translate(getWidth() / 2f, top + size / 2);
-        canvas.scale(size / icon, size / icon);
-        canvas.translate(-getWidth() / 2f, -getHeight() / 2f);
-        super.onDraw(canvas);
-        canvas.restore();
-        canvas.drawText(word, getWidth() / 2f, top + size + gap + letters, paint);
-    }
-
     private void drawNumber(Canvas canvas, int icon) {
         paint.setTextSize(icon * 0.86f);
         float room = getWidth() * 0.94f;
@@ -136,21 +131,25 @@ final class CarButtonView extends ImageView {
         if (wide > room) {
             paint.setTextSize(paint.getTextSize() * room / wide);
         }
-        Drawable mark = getDrawable();
+        Drawable picture = mark == null ? getDrawable() : null;
+        boolean alone = mark == null && picture == null;
         float letters = -paint.ascent() * 0.78f;
-        int size = mark == null ? 0 : Math.round(icon * 0.46f);
-        float gap = mark == null ? 0 : icon * 0.16f;
+        int size = alone ? 0 : Math.round(icon * 0.46f);
+        float gap = alone ? 0 : icon * 0.16f;
         float top = (getHeight() - letters - gap - size) / 2f;
         canvas.drawText(number, getWidth() / 2f, top + letters, paint);
         if (mark != null) {
+            paint.setTextSize(icon * MARK);
+            canvas.drawText(mark, getWidth() / 2f, top + letters + gap + size * 0.78f, paint);
+        } else if (picture != null) {
             int left = (getWidth() - size) / 2;
             int y = Math.round(top + letters + gap);
             canvas.save();
             canvas.translate(left, y);
             // The view has set the bounds and the tint; only the size is another one here.
-            canvas.scale(size / (float) Math.max(1, mark.getBounds().width()),
-                    size / (float) Math.max(1, mark.getBounds().height()));
-            mark.draw(canvas);
+            canvas.scale(size / (float) Math.max(1, picture.getBounds().width()),
+                    size / (float) Math.max(1, picture.getBounds().height()));
+            picture.draw(canvas);
             canvas.restore();
         }
     }

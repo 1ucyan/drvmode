@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the user's set "Haval F7 II": ic_climate_fan. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M10.2 12a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z" android:fillColor="#FFFFFFFF"/>
+    <group android:translateX="12" android:translateY="12" android:scaleX="1" android:scaleY="1">
+    <path android:pathData="M-1 -2C-10 -5 -3 -11 2 -10C7 -9 2 -6 1 -2Z" android:fillColor="#FFFFFFFF"/>
+    </group>
+    <group android:translateX="12" android:translateY="12" android:scaleX="1" android:scaleY="1" android:rotation="90">
+    <path android:pathData="M-1 -2C-10 -5 -3 -11 2 -10C7 -9 2 -6 1 -2Z" android:fillColor="#FFFFFFFF"/>
+    </group>
+    <group android:translateX="12" android:translateY="12" android:scaleX="1" android:scaleY="1" android:rotation="180">
+    <path android:pathData="M-1 -2C-10 -5 -3 -11 2 -10C7 -9 2 -6 1 -2Z" android:fillColor="#FFFFFFFF"/>
+    </group>
+    <group android:translateX="12" android:translateY="12" android:scaleX="1" android:scaleY="1" android:rotation="270">
+    <path android:pathData="M-1 -2C-10 -5 -3 -11 2 -10C7 -9 2 -6 1 -2Z" android:fillColor="#FFFFFFFF"/>
+    </group>
+</vector>

@@ -1,0 +1,16 @@
+package com.haval.modebar;
+import android.content.*; import android.graphics.*; import android.view.*; import android.widget.*; import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.annotation.*; import org.robolectric.shadows.*;
+/** Pictures of what is new in 2.28, in $RT/shots. */
+@RunWith(RobolectricTestRunner.class) @Config(sdk = 34, qualifiers = "ru-w1920dp-h1080dp-land-mdpi", shadows = ModeBarTest.Services.class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class V228ShotTest {
+    @After public void clean() { SystemIcons.source = null; Updater.replace(null); }
+    static void page(MainActivity a, int tab, String name) throws Exception { ModeBarTest.tab(a, tab); ModeBarTest.png(a.findViewById(android.R.id.content), 1792, 1020, 0xFF16202D, name); }
+    @Test public void shots() throws Exception {
+        SystemIcons.source = ShotTest::sysIcon; FloatTest f = new FloatTest(); f.up(); ModeBarTest t = f.t; SharedPreferences p = FloatTest.p(); t.car.cache.put(V227Test.BRAKE, "1"); t.car.cache.put(ModeBarTest.DM, "1"); ModeBarTest.allow(); ModeBarTest.apps(); p.edit().remove(MenuButton.HOME.longAppKey()).putBoolean("seat_visible", true).apply(); t.start(); t.inset(60); f.w.show(CarButton.STEER, CarButton.BRAKE, CarButton.TEMP_DRIVER, CarButton.HEAT_WHEEL, CarButton.LIGHT_LOW); f.w.push(V217Test.H + "driver_temperature", "21.5");
+        Bitmap b = Bitmap.createBitmap(1920, 220, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(b); c.drawColor(0xFF14506B);
+        for (int k = 0; k < 3; k++) { if (k == 1) V29Test.release(); if (k == 2) f.w.push(V227Test.BRAKE, "0"); p.edit().putInt("gap", k).apply(); t.settle(); c.save(); c.translate(0, k * 75); Paint menu = new Paint(); menu.setColor(0xFF1F1B18); c.drawRect(0, 0, 128, 60, menu); UpdateButton u = (UpdateButton) ModeBarTest.get(t.s, "updateButton"); if (((View) ModeBarTest.get(u, "row")).getVisibility() == View.VISIBLE) bar(c, (View) ModeBarTest.get(u, "row"), (WindowManager.LayoutParams) ModeBarTest.get(u, "params")); bar(c, V27Test.seats(t), V27Test.seatParams(t)); bar(c, t.bar(), t.lp()); if (p.getBoolean(Prefs.MENU_BUTTON, false)) bar(c, t.mb(), t.mlp()); for (BarPrefs r : new BarPrefs[] {BarPrefs.STEER, BarPrefs.CLIMATE, BarPrefs.HEAT, BarPrefs.LIGHT}) bar(c, f.w.row(r), f.w.at(r)); c.restore(); }
+        FloatShotTest.save(b, "v228_bar.png"); f.w.wait(1100); MainActivity a = V210Test.open(); f.w.wait(1100); page(a, 0, "v228_main.png"); page(a, 6, "v228_shortcuts.png"); page(a, 11, "v228_app.png"); ModeBarTest.tab(a, 0); a.findViewById(R.id.page_modes).scrollTo(0, 520); ModeBarTest.png(a.findViewById(android.R.id.content), 1792, 1020, 0xFF16202D, "v228_brake.png");
+        a.findViewById(R.id.thanks).performClick(); V227ShotTest.window("v228_thanks.png"); f.on(); b = Bitmap.createBitmap(1760, 780, Bitmap.Config.ARGB_8888); c = new Canvas(b); c.drawColor(0xFF6F8296); int[] n = {4, 11}; for (int i = 0; i < 2; i++) { FloatTest.many(n[i]); t.settle(); FloatTest.open(t); f.go(FloatMenu.Page.APPS); FloatShotTest.draw(c, FloatTest.menu(t), FloatTest.at(t, "menuParams"), i * 880, 0); t.s.floatMenu().close(); } FloatShotTest.save(b, "v228_apps.png"); f.down();
+    }
+    static void bar(Canvas c, View v, WindowManager.LayoutParams p) throws Exception { FloatShotTest.draw(c, v, p, ModeBarTest.x(p), 0); }
+}

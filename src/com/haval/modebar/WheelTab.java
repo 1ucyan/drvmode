@@ -21,6 +21,9 @@ final class WheelTab {
         bind(R.id.wheel_hold, R.string.wheel_hold, Prefs.WHEEL_HOLD, Prefs.WHEEL_HOLD_APP);
         bind(R.id.wheel_double, R.string.wheel_double, Prefs.WHEEL_DOUBLE, Prefs.WHEEL_DOUBLE_APP);
         bind(R.id.wheel_lim, R.drawable.key_lim, WheelButton.LIM);
+        TextView remark = activity.findViewById(R.id.wheel_lim).findViewById(R.id.wheel_row_remark);
+        remark.setText(R.string.wheel_lim_remark);
+        remark.setVisibility(View.VISIBLE);
         bind(R.id.wheel_distance, R.drawable.key_distance, WheelButton.DISTANCE);
         bind(R.id.wheel_star, R.drawable.key_star, WheelButton.STAR);
     }
@@ -72,7 +75,7 @@ final class WheelTab {
                     dialog.dismiss();
                     if (actions[which] == WheelAction.APP) {
                         // Nothing changes until an app is chosen.
-                        MenuTab.pickOne(activity, title, app -> {
+                        AppPicker.open(activity, title, app -> {
                             prefs.edit().putString(appKey, app).putString(key, WheelAction.APP.name()).apply();
                             show(row, key, appKey);
                         });

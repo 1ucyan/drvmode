@@ -72,10 +72,13 @@ final class Vehicle {
     /**
      * How long the rest mode stays on after a save. After a recall it is not closed by time: at "2" the seat goes
      * back to where it was before the recall (seen on the car on 26.12.2026, no other command was on the bus).
-     * It is closed when another place is chosen and, as I Space does it, when the ignition goes off. I Space also
-     * closes it when the car leaves P; here it stays, for the seat would then move under a driver setting off.
+     * It is closed when another place is chosen. I Space also closes it when the ignition goes off and when the car
+     * leaves P; here it stays: the seat would move under the driver, who may long have put it elsewhere with its own
+     * buttons, and the car tells nothing of those (seen on 30.12.2026: at ignition off it went to place 4).
      */
     static final long REST_AFTER_SAVE_MS = 3000;
+    /** The car's own comfort entry: "1" on, "0" off. */
+    static final String KEY_COMFORT = "car.comfort_setting.seat_welcome_config";
     /** The adaptive cruise control, see Cruise. */
     static final String KEY_CRUISE = "car.intelligent_driving_info.acc_state";
     /** "1" while the media sound is muted; writing it mutes or unmutes. */
@@ -140,9 +143,9 @@ final class Vehicle {
      * drive mode, the camera or the others.
      */
     private static final String[] EXTRA_KEYS = {KEY_POWER, KEY_MODE_MEMORY, KEY_MODE_MEMORY_OTHER, KEY_WHEEL,
-            KEY_GEAR, KEY_MUTE, KEY_REST_ANSWER, KEY_CRUISE};
-    private static final String[] SINGLE_KEYS = Stream.concat(Arrays.stream(EXTRA_KEYS), CarButton.keys().stream())
-            .toArray(String[]::new);
+            KEY_GEAR, KEY_MUTE, KEY_REST_ANSWER, KEY_COMFORT, KEY_CRUISE};
+    private static final String[] SINGLE_KEYS = Stream.of(Arrays.stream(EXTRA_KEYS), CarButton.keys().stream(),
+            Arrays.stream(Radio.KEYS)).flatMap(keys -> keys).toArray(String[]::new);
     private static final long RETRY_MS = 3000;
 
     private final String packageName;
@@ -152,6 +155,7 @@ final class Vehicle {
     private final HandlerThread thread = new HandlerThread("vehicle");
     private final Runnable connect = this::connect;
     private final Runnable endRest = this::endRest;
+    private final Runnable openRest = () -> sayRestMode(REST_MODE_ON);
     private final IBinder.DeathRecipient death = this::onAdapterDied;
     private Handler worker;
     private IBinder adapter;
@@ -159,6 +163,8 @@ final class Vehicle {
     private boolean resting;
     /** The seat was sent to place 4 and stays there for as long as the mode is open. Worker thread only. */
     private boolean held;
+    /** The ignition has been off since, or the app was not running: the next recall opens the mode anew. Worker only. */
+    private boolean stale;
     /** From when on the seat takes a recall of place 4, uptime. Worker thread only. */
     private long restReady;
     /** A recall that is waiting for that; the next request takes its place. Worker thread only. */
@@ -189,6 +195,7 @@ final class Vehicle {
         this.memory = memory;
         held = memory.isHeld();
         resting = held;
+        stale = held;
     }
 
     void start() {
@@ -298,7 +305,14 @@ final class Vehicle {
             }
             long now = SystemClock.uptimeMillis();
             worker.removeCallbacks(endRest);
-            if (!resting) {
+            if (resting && stale && !REST_SAVE.equals(code)) {
+                // The seat starts on its way back for this half a second, but it is sent to place 4 next. Before a
+                // save it must not move at all.
+                sayRestMode(REST_MODE_OFF);
+                worker.postAtTime(openRest, now + REST_MODE_MS);
+                restReady = now + REST_MODE_MS + REST_RECALL_MS;
+                stale = false;
+            } else if (!resting || stale) {
                 resting = true;
                 restReady = now + REST_RECALL_MS;
                 sayRestMode(REST_MODE_ON);
@@ -381,7 +395,9 @@ final class Vehicle {
             worker.postDelayed(endRest, RETRY_MS);
             return;
         }
+        worker.removeCallbacks(openRest);
         resting = false;
+        stale = false;
         setHeld(false);
         sayRestMode(REST_MODE_OFF);
     }
@@ -491,8 +507,9 @@ final class Vehicle {
 
     private void publish(String key, String value) {
         Log.i(TAG, key + "=" + value);
-        if (KEY_POWER.equals(key) && "0".equals(value) && held) {
-            endRest();
+        if (KEY_POWER.equals(key) && "0".equals(value) && held && !stale) {
+            stale = true;
+            DiagLog.add("Зажигание выключено: положение 4 было вызвано, креслу ничего не посылаю");
         }
         main.post(() -> listener.onValue(key, value));
     }

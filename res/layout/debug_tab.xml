@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Отладка": the button that turns debugging over the network on, and what came of it. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout style="@style/Column">
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/debug_title" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="@string/debug_text" />
+
+            <Button
+                android:id="@+id/debug_enable"
+                style="@style/SmallButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/debug_enable"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/debug_state"
+                style="@style/Hint"
+                android:lineSpacingMultiplier="1.3"
+                android:textColor="@color/text" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
