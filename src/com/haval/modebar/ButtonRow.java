@@ -43,6 +43,15 @@ class ButtonRow extends LinearLayout {
         button(index).setImageAlpha(bright ? ALPHA_BRIGHT : ALPHA_DIM);
     }
 
+    /** Moves a button over its neighbours by this much, until the next configure(). */
+    void pull(int index, int left, int right) {
+        LayoutParams place = (LayoutParams) button(index).getLayoutParams();
+        if (place.leftMargin != -left || place.rightMargin != -right) {
+            place.setMargins(-left, 0, -right, 0);
+            button(index).setLayoutParams(place);
+        }
+    }
+
     /** Until the next configure(). */
     void setColour(int index, int colour) {
         ColorStateList now = button(index).getImageTintList();

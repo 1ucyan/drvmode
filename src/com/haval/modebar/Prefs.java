@@ -71,6 +71,8 @@ final class Prefs {
     static final String FLOAT_CLOSE = "float_close";
     /** What its stones do, see Stone.chosen. */
     static final String FLOAT_STONES = "float_stones";
+    /** The names of the sections on their stones and of the climate on AUTO; on by default. */
+    static final String FLOAT_NAMES = "float_names";
     /** Packages by the places of its page of apps, comma separated, see Stone.apps. */
     static final String FLOAT_APP_PLACES = "float_app_places";
     /** Up to 2.20: the packages on that page, sorted by name. */
@@ -110,8 +112,11 @@ final class Prefs {
     static final String LAST_MODE = "last_mode";
     /** "Сохранять выбранный вручную режим усилия руля"; off by default. */
     static final String STEER_KEEP = "steer_keep";
-    /** A tap switches the emergency braking on; off is always a hold. */
-    static final String BRAKE_TAP = "brake_tap";
+    /**
+     * A tap switches the emergency braking off; without it that takes a hold. Not the "brake_tap" of 2.27 to 3.0: that
+     * one allowed a tap to switch it on and says nothing about off.
+     */
+    static final String BRAKE_TAP = "brake_tap_off";
     /** The value of CarButton.STEER that is kept. */
     static final String STEER_KEPT = "steer_kept";
     /** The last choice of the pause between the washer and the wipers. */

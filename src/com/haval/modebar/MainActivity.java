@@ -430,6 +430,7 @@ public class MainActivity extends Activity {
 
     private void bindFloatTab() {
         bindSwitch(R.id.float_switch, Prefs.FLOAT_MENU);
+        bindSwitch(R.id.float_names, Prefs.FLOAT_NAMES);
         bindSlider(R.id.slider_float_y, R.string.slider_float_y, Prefs.FLOAT_Y, 0, 1000, 10, value -> value / 10 + "%");
         bindSlider(R.id.slider_float_size, R.string.slider_nav_size, Prefs.FLOAT_SIZE, 70, 130, 5, value -> value + "%");
         bindSlider(R.id.slider_float_close, R.string.slider_float_close, Prefs.FLOAT_CLOSE, 5, 60, 5,

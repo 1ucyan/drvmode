@@ -189,15 +189,12 @@ final class CarControls {
     }
 
     /**
-     * A tap on a button or a stone. The emergency braking takes a finger held on it: always to switch it off, and to
-     * switch it on unless the user wants a tap for that.
+     * A tap on a button or a stone. Switching the emergency braking off takes a finger held on it, unless the user
+     * wants a tap for that; a tap always switches it on.
      */
     void touch(CarButton button, int direction) {
-        boolean brake = button == CarButton.BRAKE && !isAbsent(button);
-        if (brake && isBright(button)) {
+        if (button == CarButton.BRAKE && isBright(button) && !Prefs.flag(Prefs.of(context), Prefs.BRAKE_TAP)) {
             toast(context.getString(R.string.brake_hold));
-        } else if (brake && !Prefs.flag(Prefs.of(context), Prefs.BRAKE_TAP)) {
-            toast(context.getString(R.string.brake_hold_on));
         } else {
             tap(button, direction);
         }

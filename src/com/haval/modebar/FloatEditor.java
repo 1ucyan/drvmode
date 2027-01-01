@@ -112,7 +112,7 @@ final class FloatEditor {
             if (button != null) {
                 item.name = FloatMenu.whose(activity, button);
                 item.on = button.kind == CarButton.Kind.LEVEL || button == CarButton.AUTO;
-                item.value = item.name != null ? button == CarButton.TEMP_DRIVER ? "21.5°" : "22°"
+                item.value = button == CarButton.TEMP_DRIVER ? "21.5°" : button == CarButton.TEMP_PASSENGER ? "22°"
                         : button.kind == CarButton.Kind.STEP ? button == CarButton.FAN ? "3" : "12"
                         : button.kind == CarButton.Kind.LEVEL ? "2" : null;
                 item.letter = button.kind == CarButton.Kind.ROUND
@@ -125,6 +125,9 @@ final class FloatEditor {
                 item.value = "3";
             } else if (stone != null && stone.page == FloatMenu.Page.RADIO) {
                 item.value = "105,4";
+            }
+            if (stone != null) {
+                FloatMenu.addName(activity, prefs, item, stone);
             }
             items.add(item);
         }

@@ -291,6 +291,11 @@ enum BarPrefs {
         int buttonWidth;
         int iconSize;
         int gap;
+        /**
+         * How much nearer to its number a minus or a plus stands than two buttons to each other: a third of the space
+         * that is seen between them. More, and the minus reads as a part of the number.
+         */
+        int nearer;
         int shown;
         int left;
         int width;
@@ -427,10 +432,16 @@ enum BarPrefs {
         layout.buttonWidth = layout.height * Prefs.number(prefs, buttonWidth) / 100;
         layout.iconSize = layout.height * Prefs.number(prefs, iconSize) / 100;
         layout.gap = Prefs.number(prefs, gap);
+        layout.nearer = Math.round((layout.buttonWidth + layout.gap) / 6f);
         for (String key : shownKeys()) {
             layout.shown += Prefs.flag(prefs, key) ? 1 : 0;
         }
         layout.width = layout.buttonWidth * layout.shown + layout.gap * Math.max(0, layout.shown - 1);
+        for (CarButton button : CarButton.of(this)) {
+            if (button.kind == CarButton.Kind.STEP && Prefs.flag(prefs, button.shownKey())) {
+                layout.width -= 2 * layout.nearer;
+            }
+        }
         return layout;
     }
 }

@@ -57,6 +57,15 @@ final class CarBar {
         for (int i = 0; i < row.getChildCount(); i++) {
             ((CarButtonView) row.button(i)).fitWord(layout.buttonWidth);
         }
+        int cell = 0;
+        for (CarButton button : buttons) {
+            if (button.kind == CarButton.Kind.STEP) {
+                // Their touch areas stay as wide as they were and reach over the number, which takes no touches.
+                row.pull(cell, 0, layout.nearer);
+                row.pull(cell + 2, layout.nearer, 0);
+            }
+            cell += button.icons.length;
+        }
         paint();
     }
 

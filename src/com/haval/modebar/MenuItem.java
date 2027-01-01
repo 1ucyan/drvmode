@@ -27,7 +27,7 @@ final class MenuItem {
         PLAIN,
         /** On or off. */
         SWITCH,
-        /** Off, 1, 2, 3; the step is in the value. */
+        /** Off, 1, 2, 3; the step is in the value, "0" for off. */
         LEVEL,
         /** Has a less and a more. */
         STEP,

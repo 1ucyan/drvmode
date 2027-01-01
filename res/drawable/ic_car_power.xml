@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- From the user's set "Haval F7 II": ic_climate_power. -->
+<!-- From the pictures of the set "Haval F7 II": the fan of the climate in the sign of power. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M12 2V11M6.5 5A9 9 0 1 0 17.5 5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M12 1.5V5.4M6.5 5A9 9 0 1 0 17.5 5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <group android:translateX="6.36" android:translateY="7.46" android:scaleX="0.47" android:scaleY="0.47">
+        <path android:pathData="M10.2 12a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z" android:fillColor="#FFFFFFFF"/>
+        <group android:translateX="12" android:translateY="12" android:scaleX="1" android:scaleY="1">
+        <path android:pathData="M-1 -2C-10 -5 -3 -11 2 -10C7 -9 2 -6 1 -2Z" android:fillColor="#FFFFFFFF"/>
+        </group>
+        <group android:translateX="12" android:translateY="12" android:scaleX="1" android:scaleY="1" android:rotation="90">
+        <path android:pathData="M-1 -2C-10 -5 -3 -11 2 -10C7 -9 2 -6 1 -2Z" android:fillColor="#FFFFFFFF"/>
+        </group>
+        <group android:translateX="12" android:translateY="12" android:scaleX="1" android:scaleY="1" android:rotation="180">
+        <path android:pathData="M-1 -2C-10 -5 -3 -11 2 -10C7 -9 2 -6 1 -2Z" android:fillColor="#FFFFFFFF"/>
+        </group>
+        <group android:translateX="12" android:translateY="12" android:scaleX="1" android:scaleY="1" android:rotation="270">
+        <path android:pathData="M-1 -2C-10 -5 -3 -11 2 -10C7 -9 2 -6 1 -2Z" android:fillColor="#FFFFFFFF"/>
+        </group>
+    </group>
 </vector>

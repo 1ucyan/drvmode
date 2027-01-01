@@ -76,7 +76,7 @@ enum CarButton {
 
     /**
      * Braking before a car or an obstacle ahead, not the one while parking. Off only on purpose: with a finger held on
-     * the button or a question in the settings, and what it is at is the car's word alone.
+     * the button, a tap the user has allowed or a question in the settings, and what it is at is the car's word alone.
      */
     BRAKE(BarPrefs.BRAKE, Kind.SWITCH, R.string.brake_title, "car.intelligent_driving_setting.fas.pcs_state", "1",
             R.drawable.ic_car_brake),

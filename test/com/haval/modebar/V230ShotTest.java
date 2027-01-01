@@ -1,0 +1,16 @@
+package com.haval.modebar;
+import android.content.*; import android.graphics.*; import android.view.*; import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.annotation.*;
+/** Pictures of what is new in 2.30, in $RT/shots. */
+@RunWith(RobolectricTestRunner.class) @Config(sdk = 34, qualifiers = "ru-w1920dp-h1080dp-land-mdpi", shadows = ModeBarTest.Services.class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class V230ShotTest {
+    @After public void clean() { SystemIcons.source = null; }
+    @Test public void shots() throws Exception {
+        SystemIcons.source = ShotTest::sysIcon; FloatTest f = new FloatTest(); f.up(); ModeBarTest t = f.t; SharedPreferences p = FloatTest.p(); t.car.cache.put(V227Test.BRAKE, "1"); t.car.cache.put(ModeBarTest.DM, "1"); t.car.cache.put("sys.settings.audio.media_volume", "18"); ModeBarTest.allow(); ModeBarTest.apps(); t.start(); t.inset(60);
+        f.w.push(V217Test.H + "driver_temperature", "28.5"); f.w.push(V217Test.H + "auto_enable", "1"); f.w.push(V217Test.SEAT_HEAT, "2"); BarPrefs[] rows = {BarPrefs.BRAKE, BarPrefs.STEER, BarPrefs.CLIMATE, BarPrefs.HEAT, BarPrefs.LIGHT, BarPrefs.SOUND};
+        Bitmap b = Bitmap.createBitmap(1920, 480, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(b); c.drawColor(0xFF14506B); f.w.show(CarButton.AUTO, CarButton.TEMP_DRIVER, CarButton.TEMP_PASSENGER, CarButton.FAN, CarButton.CLIMATE_POWER, CarButton.LIGHT_OFF, CarButton.LIGHT_LOW, CarButton.LIGHT_AUTO, CarButton.VOLUME_MEDIA); p.edit().putBoolean("visible", false).apply(); t.settle();
+        for (BarPrefs r : rows) V229ShotTest.bar(c, f.w.row(r), f.w.at(r)); int y = 90; for (BarPrefs r : new BarPrefs[] {BarPrefs.CLIMATE, BarPrefs.LIGHT, BarPrefs.SOUND}) { c.save(); c.translate(20, y); c.scale(2, 2); FloatShotTest.draw(c, f.w.row(r), f.w.at(r), 0, 0); c.restore(); y += 130; } FloatShotTest.save(b, "v230_bar.png");
+        p.edit().putBoolean(Prefs.FLOAT_MENU, true).apply(); String[] sets = {"", "page_climate,page_seats,page_modes,page_apps,page_radio,page_volume,STEER,HEAT_DRIVER,VENT_PASSENGER", "TEMP_DRIVER,AUTO,LIGHT_AUTO,LIGHT_OFF,CLIMATE_POWER,HEAT_PASSENGER,VENT_DRIVER,page_modes,page_climate"}; b = Bitmap.createBitmap(1760, 1560, Bitmap.Config.ARGB_8888); c = new Canvas(b); c.drawColor(0xFF6F8296);
+        for (int i = 0; i < 4; i++) { if (i == 0 || i == 3) p.edit().remove(Prefs.FLOAT_STONES).apply(); else p.edit().putString(Prefs.FLOAT_STONES, sets[i]).apply(); t.settle(); FloatTest.open(t); if (i == 3) { p.edit().putString(Prefs.FLOAT_STONES, FloatTest.BEFORE).apply(); t.settle(); f.go(FloatMenu.Page.SEATS); } FloatShotTest.draw(c, FloatTest.menu(t), FloatTest.at(t, "menuParams"), i % 2 * 880, i / 2 * 780); t.s.floatMenu().close(); } FloatShotTest.save(b, "v230_menu.png"); p.edit().remove(Prefs.FLOAT_STONES).apply(); t.settle();
+        MainActivity a = V210Test.open(); ModeBarTest.tab(a, 8); ModeBarTest.png(a.findViewById(android.R.id.content), 1792, 1500, 0xFF16202D, "v230_float.png"); ModeBarTest.tab(a, 0); a.findViewById(R.id.page_modes).scrollTo(0, 520); ModeBarTest.png(a.findViewById(android.R.id.content), 1792, 1020, 0xFF16202D, "v230_brake.png"); f.down();
+    }
+}

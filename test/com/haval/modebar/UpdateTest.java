@@ -40,7 +40,7 @@ public class UpdateTest {
     }
     @Test public void ownVersionOrOlderIsNoUpdate() throws Exception {
         long own = app.getPackageManager().getPackageInfo(app.getPackageName(), 0).getLongVersionCode(); Updater.apk(app).getParentFile().mkdirs(); assertTrue(Updater.apk(app).createNewFile());
-        site((int) own, "3.0", APK); assertEquals(Updater.State.LATEST, check()); assertFalse(u.hasNewer()); assertFalse("the installed file is removed", Updater.apk(app).exists());
+        site((int) own, "3.1", APK); assertEquals(Updater.State.LATEST, check()); assertFalse(u.hasNewer()); assertFalse("the installed file is removed", Updater.apk(app).exists());
         site((int) own - 1, "2.5", APK); assertEquals(Updater.State.LATEST, check()); u.download(); assertEquals(Updater.State.LATEST, u.state());
     }
     @Test public void refusesWrongFiles() throws Exception {
@@ -60,9 +60,9 @@ public class UpdateTest {
     }
     @Test public void screenGoesFromCheckToTheInstaller() throws Exception {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get(); Button m = a.findViewById(R.id.update_check_main), r = a.findViewById(R.id.update_check_reserve); TextView s = a.findViewById(R.id.update_state), n = a.findViewById(R.id.update_notes); ShadowLooper main = ModeBarTest.shadowOf(android.os.Looper.getMainLooper()); java.time.Duration second = java.time.Duration.ofMillis(1100);
-        assertEquals("Установлена версия 3.0.", s.getText().toString()); assertEquals(View.GONE, n.getVisibility()); assertTrue(((Switch) a.findViewById(R.id.switch_update)).isChecked());
+        assertEquals("Установлена версия 3.1.", s.getText().toString()); assertEquals(View.GONE, n.getVisibility()); assertTrue(((Switch) a.findViewById(R.id.switch_update)).isChecked());
         assertEquals("Проверить обновления (основной)", m.getText().toString()); assertEquals("Проверить обновления (запасной)", r.getText().toString());
-        u.look(); ModeBarTest.waitFor(() -> u.state() == Updater.State.AVAILABLE); main.idleFor(second); assertTrue(m.isEnabled()); assertTrue(s.getText().toString(), s.getText().toString().startsWith("Есть версия 9.9, установлена 3.0.")); main.idleFor(second); assertEquals("nothing is downloaded unasked", Updater.State.AVAILABLE, u.state()); assertEquals("• Первое\n• Второе", n.getText().toString());
+        u.look(); ModeBarTest.waitFor(() -> u.state() == Updater.State.AVAILABLE); main.idleFor(second); assertTrue(m.isEnabled()); assertTrue(s.getText().toString(), s.getText().toString().startsWith("Есть версия 9.9, установлена 3.1.")); main.idleFor(second); assertEquals("nothing is downloaded unasked", Updater.State.AVAILABLE, u.state()); assertEquals("• Первое\n• Второе", n.getText().toString());
         ShadowPackageManager pm = (ShadowPackageManager) ModeBarTest.Shadow(app.getPackageManager()); pm.setCanRequestPackageInstalls(false);
         m.performClick(); assertFalse(m.isEnabled()); assertFalse(r.isEnabled()); ModeBarTest.waitFor(() -> { main.idleFor(second); return u.state() == Updater.State.READY; }); main.idleFor(second); AlertDialog d = (AlertDialog) ShadowDialog.getLatestDialog(); assertTrue(d.isShowing()); ShadowActivity sa = Shadows.shadowOf(a); assertNull(sa.getNextStartedActivity());
         d.getButton(AlertDialog.BUTTON_POSITIVE).performClick(); main.idle(); Intent right = sa.getNextStartedActivity(); assertEquals(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, right.getAction()); assertEquals("package:com.haval.modebar", right.getDataString());
@@ -95,7 +95,7 @@ public class UpdateTest {
     long own() throws Exception { return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).getLongVersionCode(); }
     @Test public void eachButtonAsksItsOwnPlace() throws Exception {
         try (Disk d = new Disk()) {
-            d.put(99); d.has.put("latest-9.json", "{}".getBytes()); d.has.put("test-98.json", "{}".getBytes()); d.has.put("latest-100.json.bak", "{}".getBytes()); site((int) own(), "3.0", APK); u = d.app();
+            d.put(99); d.has.put("latest-9.json", "{}".getBytes()); d.has.put("test-98.json", "{}".getBytes()); d.has.put("latest-100.json.bak", "{}".getBytes()); site((int) own(), "3.1", APK); u = d.app();
             assertEquals(Updater.State.LATEST, check(MAIN)); assertEquals(MAIN, u.heard()); assertTrue("the disk is not touched", d.log.isEmpty()); assertEquals(1, asked.size());
             assertEquals(Updater.State.AVAILABLE, check(RESERVE)); assertEquals("9.9", u.release().name); assertEquals(Arrays.asList("list", "latest-99.json"), d.log); assertEquals(1, asked.size());
             assertEquals("known from the other place", Updater.State.AVAILABLE, check(MAIN)); assertEquals("9.9", u.release().name); assertEquals(2, asked.size());
@@ -109,7 +109,7 @@ public class UpdateTest {
         try (Disk d = new Disk()) {
             d.put(99); d.has.put("test-99.json", d.has.remove("latest-99.json")); site((int) own() - 1, "2.18", APK); u = d.app(); assertEquals("a test version is not for this one", Updater.State.LATEST, look()); assertEquals(Arrays.asList("list"), d.log); d.log.clear(); version("3.0-test"); assertEquals("a test version is only on the disk", Updater.State.AVAILABLE, look()); assertEquals("test-99.json", d.log.get(1)); assertEquals("the site both times", 2, asked.size()); assertNull(u.heard());
             site(100, "9.9", APK); assertEquals(Updater.State.AVAILABLE, look()); assertEquals("the newest of both", 100, u.release().code); d.down = true; assertEquals(Updater.State.AVAILABLE, look()); assertEquals(MAIN, u.heard());
-            site((int) own(), "3.0", APK); assertEquals("withdrawn", Updater.State.LATEST, look()); d.down = false; assertEquals(Updater.State.AVAILABLE, look()); assertEquals(99, u.release().code);
+            site((int) own(), "3.1", APK); assertEquals("withdrawn", Updater.State.LATEST, look()); d.down = false; assertEquals(Updater.State.AVAILABLE, look()); assertEquals(99, u.release().code);
             d.down = true; assertEquals("not forgotten while the disk is silent", Updater.State.AVAILABLE, look()); long before = System.currentTimeMillis(); web.stop(0); app.getSharedPreferences("update", 0).edit().putLong("checked", 0).commit(); assertEquals(Updater.State.AVAILABLE, look()); assertTrue("asked again soon", u.isDue(before));
             d.down = false; assertEquals("the site is blocked", Updater.State.AVAILABLE, look()); assertEquals(RESERVE, u.heard()); assertFalse(u.isDue(System.currentTimeMillis()));
         }

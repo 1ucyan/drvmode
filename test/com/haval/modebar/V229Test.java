@@ -2,7 +2,7 @@ package com.haval.modebar;
 import static org.junit.Assert.*;
 import android.graphics.*; import android.view.*; import android.widget.*; import java.util.*; import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.annotation.*;
 
-/** 2.29: the braking before the modes and its tap, minus and plus everywhere, words under the temperatures, the first stones. */
+/** 2.29: the braking before the modes, minus and plus everywhere, words under the temperatures, the first stones. */
 @RunWith(RobolectricTestRunner.class) @Config(sdk = 28, qualifiers = "ru-w1920dp-h1080dp-land-mdpi", shadows = ModeBarTest.Services.class) @GraphicsMode(GraphicsMode.Mode.LEGACY)
 public class V229Test {
     FloatTest f = new FloatTest(); V217Test w = f.w; ModeBarTest t = w.t;
@@ -17,10 +17,6 @@ public class V229Test {
         MainActivity a = V210Test.open(); SeekBar space = a.findViewById(R.id.slider_position).findViewById(R.id.slider_bar); assertEquals("the slider tells the space before the braking", one, space.getProgress()); p().edit().putInt("indent", 90).putInt("gap", 6).apply(); t.settle(); assertEquals(alone - one + 90, left(BarPrefs.BRAKE)); assertEquals(right(BarPrefs.BRAKE) + 6, left(BarPrefs.MODES)); assertEquals(right(BarPrefs.MODES) + 6, left(BarPrefs.STEER));
         android.content.SharedPreferences.Editor none = p().edit(); for (String k : BarPrefs.MODES.shownKeys()) none.putBoolean(k, false); none.apply(); t.settle(); assertEquals("without any mode", right(BarPrefs.BRAKE) + 6, left(BarPrefs.STEER)); assertEquals(alone - one + 90, left(BarPrefs.BRAKE));
         none = p().edit(); for (String k : BarPrefs.MODES.shownKeys()) none.putBoolean(k, true); none.putBoolean("seat_visible", true).apply(); t.settle(); assertEquals("behind another row the same", ModeBarTest.x(V27Test.seatParams(t)) + V27Test.seatParams(t).width + 90, left(BarPrefs.BRAKE)); p().edit().putBoolean("visible", false).apply(); t.settle(); assertEquals("the modes' switch is its own too", View.GONE, w.row(BarPrefs.BRAKE).getVisibility());
-    }
-    @Test public void theTapIsASetting() throws Exception {
-        t.start(); MainActivity a = V210Test.open(); Switch s = a.findViewById(R.id.brake_tap); assertEquals("Включать одиночным нажатием", s.getText().toString()); assertFalse("off at first", s.isChecked()); w.show(CarButton.BRAKE); View b = w.cell(CarButton.BRAKE, 0); w.push(V227Test.BRAKE, "0"); w.v.sets(); b.performClick(); w.v.settle(); assertTrue(w.v.sets().isEmpty()); assertEquals("Чтобы включить экстренное торможение, коснитесь и подержите", V27Test.toast());
-        s.performClick(); b.performClick(); w.v.settle(); assertEquals(V227Test.one(V227Test.BRAKE + "=1"), w.v.sets()); w.push(V227Test.BRAKE, "1"); b.performClick(); w.v.settle(); assertTrue("never off by a tap", w.v.sets().isEmpty()); w.push(V227Test.BRAKE, "-1"); b.performClick(); w.v.settle(); assertTrue(w.v.sets().isEmpty()); assertTrue(V27Test.toast(), V27Test.toast().contains("Экстренное торможение"));
     }
     @Test public void allStepsLookLikeTheSound() throws Exception {
         t.start(); w.show(CarButton.TEMP_DRIVER, CarButton.TEMP_PASSENGER, CarButton.FAN, CarButton.VOLUME_MEDIA); for (CarButton b : new CarButton[] {CarButton.TEMP_DRIVER, CarButton.TEMP_PASSENGER, CarButton.FAN, CarButton.VOLUME_MEDIA}) { assertEquals(3, b.icons.length); assertEquals(R.drawable.ic_car_minus, ModeBarTest.shown((ImageView) w.cell(b, 0))); assertEquals(R.drawable.ic_car_plus, ModeBarTest.shown((ImageView) w.cell(b, 2))); assertEquals(w.cell(CarButton.VOLUME_MEDIA, 1).getLayoutParams().width, w.cell(b, 1).getLayoutParams().width); }

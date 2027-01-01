@@ -29,8 +29,8 @@ public class V227Test {
         t.car.cache.put(BRAKE, "1"); t.start(); f.on(); p().edit().putString(Prefs.FLOAT_STONES, "BRAKE").apply(); t.settle(); FloatTest.open(t); w.v.sets(); MenuItem i = f.stone(0); assertTrue(i.on); assertNull(i.about); assertEquals("Торможение", i.name); assertNotNull(i.hold);
         f.tap(i, 0); assertTrue("a touch does not switch it off", w.v.sets().isEmpty()); assertEquals("Чтобы отключить экстренное торможение, коснитесь и подержите", V27Test.toast());
         f.stone(0).hold.run(); w.v.settle(); assertEquals(one(BRAKE + "=0"), w.v.sets()); w.push(BRAKE, "0"); i = f.stone(0); assertFalse(i.on); assertEquals("red", MenuItem.About.DANGER, i.about);
-        f.tap(i, 0); assertTrue("nor on, until the user wants it", w.v.sets().isEmpty()); assertEquals("Чтобы включить экстренное торможение, коснитесь и подержите", V27Test.toast()); f.stone(0).hold.run(); w.v.settle(); assertEquals(one(BRAKE + "=1"), w.v.sets()); w.push(BRAKE, "1"); w.push(BRAKE, "0");
-        p().edit().putBoolean("brake_tap", true).apply(); t.settle(); f.tap(f.stone(0), 0); assertEquals(one(BRAKE + "=1"), w.v.sets()); w.push(BRAKE, "1"); assertTrue(f.stone(0).on); assertNull(f.stone(0).about);
+        f.tap(i, 0); assertEquals("on by a touch", one(BRAKE + "=1"), w.v.sets()); w.push(BRAKE, "1"); assertTrue(f.stone(0).on); assertNull(f.stone(0).about);
+        p().edit().putBoolean("brake_tap_off", true).apply(); t.settle(); f.tap(f.stone(0), 0); assertEquals("off by a touch where the user wants it", one(BRAKE + "=0"), w.v.sets());
     }
     @Test public void soundOnTheBar() throws Exception {
         t.car.cache.put(A + "media_volume", "18"); t.car.cache.put(DTS, "0"); t.start(); w.show(CarButton.VOLUME_MEDIA, CarButton.DTS); assertEquals(View.VISIBLE, w.row(BarPrefs.SOUND).getVisibility()); assertEquals("18", w.cell(CarButton.VOLUME_MEDIA, 1).number()); w.v.sets();

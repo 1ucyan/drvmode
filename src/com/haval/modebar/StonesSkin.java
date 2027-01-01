@@ -74,6 +74,8 @@ final class StonesSkin implements MenuSkin {
     private static final float FREE = 2 / 3f;
     /** Still large enough for a finger, however many apps there are. */
     private static final float FREE_LEAST = 48;
+    /** The steps of a heater. */
+    private static final int DOTS = 3;
     /** Half the width of the crack. */
     private static final float CRACK = 4.5f;
 
@@ -337,6 +339,17 @@ final class StonesSkin implements MenuSkin {
                 icon(canvas, item, stone.x - r * 0.34f, stone.y, r * 0.5f, ink, alpha);
                 words(canvas, item.value, stone.x + r * 0.34f, stone.y, r * 0.52f, 400, r * 0.62f, ink, alpha);
             }
+        } else if (item.kind == MenuItem.Kind.LEVEL && item.name != null) {
+            // Whose seat it is, and the step in dots, as on the status bar.
+            icon(canvas, item, stone.x, stone.y - r * 0.28f, r * 0.72f, ink, alpha);
+            words(canvas, item.name, stone.x, stone.y + r * 0.32f, Math.min(28, r * 0.26f), 600, r * 1.5f, ink, alpha);
+            dots(canvas, stone.x, stone.y + r * 0.64f, r * 0.055f, Integer.parseInt(item.value), ink, alpha);
+        } else if (item.name != null && item.value != null) {
+            // A section: its picture, what it is at and its name.
+            icon(canvas, item, stone.x, stone.y - r * 0.4f, r * 0.58f, ink, alpha);
+            words(canvas, item.value, stone.x, stone.y + r * 0.14f, r * 0.32f, 500, r * 1.5f, ink, alpha);
+            words(canvas, item.name, stone.x, stone.y + r * 0.5f, Math.min(28, r * 0.25f), 600, r * 1.44f, ink,
+                    alpha * 85 / 100);
         } else {
             String under = item.name != null ? item.name : item.value;
             boolean number = item.name == null;
@@ -349,6 +362,15 @@ final class StonesSkin implements MenuSkin {
             }
         }
         canvas.restore();
+    }
+
+    private void dots(Canvas canvas, float x, float y, float radius, int lit, int ink, int alpha) {
+        fill.setColor(ink);
+        for (int i = 0; i < DOTS; i++) {
+            fill.setAlpha(i < lit ? alpha : alpha * 3 / 10);
+            canvas.drawCircle(x + (i - (DOTS - 1) / 2f) * radius * 4, y, radius, fill);
+        }
+        fill.setAlpha(255);
     }
 
     /** One half of a split stone; the light falls on both as on one. */
@@ -594,7 +616,7 @@ final class StonesSkin implements MenuSkin {
             return;
         }
         float wide = icon.getIntrinsicWidth() <= 0 ? 1 : icon.getIntrinsicWidth() / (float) icon.getIntrinsicHeight();
-        // AUTO, A/C and SYNC: letters of one height.
+        // A/C and SYNC: letters of one height.
         float height = wide > 1 ? size * 0.4f : size;
         float width = height * wide;
         icon.setBounds(Math.round(x - width / 2), Math.round(y - height / 2), Math.round(x + width / 2),
@@ -676,7 +698,7 @@ final class StonesSkin implements MenuSkin {
             words(canvas, widget.name, middle, y + (free ? 27 : 22), free ? 21 : 19, 600, free ? room : 72, ink, alpha * 85 / 100);
         } else if (widget.icon == null || widget.kind == MenuItem.Kind.STEP && widget.name != null) {
             number(canvas, widget.value, WIDEST, middle, y, free ? 50 : 40, 450, room, ink, alpha);
-        } else if (widget.value == null) {
+        } else if (widget.value == null || widget.kind == MenuItem.Kind.LEVEL && !widget.on) {
             icon(canvas, widget, middle, y, free ? 68 : 56, ink, alpha);
         } else {
             icon(canvas, widget, middle, y - (free ? 20 : 18), free ? 50 : 44, ink, alpha);

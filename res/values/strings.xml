@@ -95,6 +95,8 @@
     <string name="app_add">Добавить</string>
     <string name="app_add_title">Какое приложение добавить</string>
     <string name="app_remove">Убрать</string>
+    <string name="float_names">Отображать названия функций на камнях</string>
+    <string name="float_names_text">Под значками разделов: Климат, Кресла, Режимы, Приложения, Звук, Радио. Под AUTO климата – Климат. Подписи «водитель» и «пассажир» видны всегда.</string>
     <string name="stone_title">Что на этом камне</string>
     <string name="stone_app_title">Приложение на этом камне</string>
     <string name="stone_pages">Разделы</string>
@@ -103,6 +105,7 @@
     <string name="stone_none">Оставить пустым</string>
     <string name="stone_fixed">«Назад» и «Домой» не меняются</string>
     <string name="stone_seats">Кресла</string>
+    <string name="stone_modes">Режимы</string>
     <string name="stone_apps">Приложения</string>
     <string name="stone_volume">Звук</string>
     <string name="stone_radio">Радио</string>
@@ -231,11 +234,10 @@
     <string name="brake_ask_text">Машина не будет предупреждать об опасности столкновения и тормозить сама. Включить его снова можно здесь, кнопкой на верхней панели или камнем «Экстренное торможение».</string>
     <string name="brake_ask_yes">Отключить</string>
     <string name="brake_hold">Чтобы отключить экстренное торможение, коснитесь и подержите</string>
-    <string name="brake_hold_on">Чтобы включить экстренное торможение, коснитесь и подержите</string>
     <string name="brake_bar">Кнопка на верхней панели</string>
-    <string name="brake_bar_text">Стоит перед режимами вождения. Удержание отключает торможение и включает его. Пока оно отключено, кнопка красная.</string>
-    <string name="brake_tap">Включать одиночным нажатием</string>
-    <string name="brake_tap_text">Отключённое торможение включится и от простого касания кнопки или камня. Отключается оно всегда только удержанием.</string>
+    <string name="brake_bar_text">Стоит перед режимами вождения. Касание включает торможение, удержание отключает. Пока оно отключено, кнопка красная.</string>
+    <string name="brake_tap">Отключать одиночным нажатием</string>
+    <string name="brake_tap_text">Одно касание кнопки или камня отключит торможение без вопроса, в том числе на ходу. Если выключить, отключает только удержание. Включается торможение всегда простым касанием.</string>
 
     <string name="wiper_title">Дворники после омывателя</string>
     <string name="wiper_text">Пауза между омывателем и дворниками. Это настройка самой машины, приложение передаёт ей выбор и повторяет его после каждого запуска.</string>

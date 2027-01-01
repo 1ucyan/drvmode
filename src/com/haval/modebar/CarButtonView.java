@@ -15,7 +15,7 @@ import java.util.Objects;
 /** A car function: an icon, with dots for the steps of a heater or a letter on it, or a number over a mark or a word. */
 final class CarButtonView extends ImageView {
     private static final int DOTS = 3;
-    /** Width to height of the word AUTO, in hundredths. */
+    /** Width to height of the longest word there has been, in hundredths. */
     private static final int WIDEST = 296;
     /** Of the word under a number, to the size of an icon. */
     private static final float MARK = 0.54f;
@@ -81,7 +81,7 @@ final class CarButtonView extends ImageView {
         return level;
     }
 
-    /** The words AUTO, A/C and SYNC take the whole width of the button instead of the square of an icon. */
+    /** The words A/C and SYNC take the whole width of the button instead of the square of an icon. */
     void fitWord(int buttonWidth) {
         Drawable icon = getDrawable();
         if (icon != null && icon.getIntrinsicWidth() > icon.getIntrinsicHeight()) {

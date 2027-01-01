@@ -71,6 +71,16 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal" />
             </FrameLayout>
+
+            <Switch
+                android:id="@+id/float_names"
+                style="@style/Row"
+                android:text="@string/float_names" />
+
+            <TextView
+                style="@style/Hint"
+                android:layout_marginTop="0dp"
+                android:text="@string/float_names_text" />
         </LinearLayout>
 
         <LinearLayout style="@style/Card">

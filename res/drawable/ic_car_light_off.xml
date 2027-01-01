@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- From the user's set "Haval F7 II": ic_light_off. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="21.63dp" android:height="9.73dp" android:viewportWidth="21.63" android:viewportHeight="9.73">
-    <group android:translateX="-1.19" android:translateY="-7.14">
-    <group android:translateX="2.1449999999999996" android:translateY="8.35" android:scaleX="0.73" android:scaleY="0.73">
-    <path android:pathData="M0 4Q0 0 3.5 0Q7 0 7 4V6Q7 10 3.5 10Q0 10 0 6Z" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<!-- From the pictures of the set "Haval F7 II": the headlight over its word OFF. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:translateX="3.4" android:translateY="-1.4" android:scaleX="0.75" android:scaleY="0.75">
+        <path android:pathData="M12 4Q22 5 22 12Q22 19 12 20Q9 12 12 4ZM8 5L2 8M7 9L1 12M7 13L1 16M8 17L2 20" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     </group>
-    <group android:translateX="9.445" android:translateY="8.35" android:scaleX="0.73" android:scaleY="0.73">
-    <path android:pathData="M0 10V0H7M0 5H5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <group android:translateX="4.04" android:translateY="16.6" android:scaleX="0.59" android:scaleY="0.59">
+        <path android:pathData="M0 4Q0 0 3.5 0Q7 0 7 4V6Q7 10 3.5 10Q0 10 0 6Z" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     </group>
-    <group android:translateX="16.745" android:translateY="8.35" android:scaleX="0.73" android:scaleY="0.73">
-    <path android:pathData="M0 10V0H7M0 5H5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <group android:translateX="9.93" android:translateY="16.6" android:scaleX="0.59" android:scaleY="0.59">
+        <path android:pathData="M0 10V0H7M0 5H5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     </group>
+    <group android:translateX="15.83" android:translateY="16.6" android:scaleX="0.59" android:scaleY="0.59">
+        <path android:pathData="M0 10V0H7M0 5H5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.35" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     </group>
 </vector>

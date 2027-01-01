@@ -405,7 +405,23 @@ final class FloatMenu {
                     item.value = Radio.text(radio.freq());
                 }
             }
+            addName(context, prefs, item, stones[i]);
             item.slot = i;
+        }
+    }
+
+    /**
+     * The name of a section on its stone; what stood there by name, a drive mode, becomes the value over it. AUTO says
+     * that it is the climate's, the other functions have no such name.
+     */
+    static void addName(Context context, SharedPreferences prefs, MenuItem item, Stone stone) {
+        if (stone.button == CarButton.AUTO) {
+            item.name = Prefs.flag(prefs, Prefs.FLOAT_NAMES) ? context.getString(R.string.tab_climate) : null;
+        } else if (stone.page != null && Prefs.flag(prefs, Prefs.FLOAT_NAMES)) {
+            if (item.name != null) {
+                item.value = item.name;
+            }
+            item.name = context.getString(stone.page == Page.MODES ? R.string.stone_modes : stone.title);
         }
     }
 
@@ -566,7 +582,8 @@ final class FloatMenu {
                 item.value = item.name == null ? controls.text(button) : temperature(button);
                 break;
             case LEVEL:
-                item.value = item.on ? String.valueOf(controls.level(button)) : null;
+                item.value = String.valueOf(controls.level(button));
+                item.name = whose(context, button);
                 break;
             case ROUND:
                 item.letter = LetterIcon.first(controls.word(button));
@@ -602,10 +619,20 @@ final class FloatMenu {
                 : button.kind == CarButton.Kind.ROUND ? MenuItem.About.PAGE : null;
     }
 
-    /** The word under a temperature, null for anything else. */
+    /** The word under a temperature or the picture of a seat, null for anything else. */
     static String whose(Context context, CarButton button) {
-        return button == CarButton.TEMP_DRIVER ? context.getString(R.string.stone_driver)
-                : button == CarButton.TEMP_PASSENGER ? context.getString(R.string.stone_passenger) : null;
+        switch (button) {
+            case TEMP_DRIVER:
+            case HEAT_DRIVER:
+            case VENT_DRIVER:
+                return context.getString(R.string.stone_driver);
+            case TEMP_PASSENGER:
+            case HEAT_PASSENGER:
+            case VENT_PASSENGER:
+                return context.getString(R.string.stone_passenger);
+            default:
+                return null;
+        }
     }
 
     private String temperature(CarButton button) {
