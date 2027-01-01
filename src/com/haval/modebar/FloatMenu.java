@@ -586,7 +586,7 @@ final class FloatMenu {
                 item.name = whose(context, button);
                 break;
             case ROUND:
-                item.letter = LetterIcon.first(controls.word(button));
+                showRound(prefs, item, controls.level(button), controls.word(button));
                 item.ready = item.on;
                 break;
             default:
@@ -598,6 +598,15 @@ final class FloatMenu {
             item.hold = controls::holdBrake;
         }
         return item;
+    }
+
+    /** Which of its values a ROUND is at: the letter on the icon or the dots under it, as the user wants. */
+    static void showRound(SharedPreferences prefs, MenuItem item, int level, String word) {
+        if (Prefs.flag(prefs, Prefs.STEER_DOTS)) {
+            item.dots = level;
+        } else {
+            item.letter = LetterIcon.first(word);
+        }
     }
 
     static MenuItem.Kind kind(CarButton button) {

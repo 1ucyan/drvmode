@@ -344,6 +344,9 @@ final class StonesSkin implements MenuSkin {
             icon(canvas, item, stone.x, stone.y - r * 0.28f, r * 0.72f, ink, alpha);
             words(canvas, item.name, stone.x, stone.y + r * 0.32f, Math.min(28, r * 0.26f), 600, r * 1.5f, ink, alpha);
             dots(canvas, stone.x, stone.y + r * 0.64f, r * 0.055f, Integer.parseInt(item.value), ink, alpha);
+        } else if (item.dots >= 0) {
+            icon(canvas, item, stone.x, stone.y - r * 0.14f, r * 0.84f, ink, alpha);
+            dots(canvas, stone.x, stone.y + r * 0.56f, r * 0.06f, item.dots, ink, alpha);
         } else if (item.name != null && item.value != null) {
             // A section: its picture, what it is at and its name.
             icon(canvas, item, stone.x, stone.y - r * 0.4f, r * 0.58f, ink, alpha);
@@ -698,6 +701,9 @@ final class StonesSkin implements MenuSkin {
             words(canvas, widget.name, middle, y + (free ? 27 : 22), free ? 21 : 19, 600, free ? room : 72, ink, alpha * 85 / 100);
         } else if (widget.icon == null || widget.kind == MenuItem.Kind.STEP && widget.name != null) {
             number(canvas, widget.value, WIDEST, middle, y, free ? 50 : 40, 450, room, ink, alpha);
+        } else if (widget.dots >= 0) {
+            icon(canvas, widget, middle, y - (free ? 10 : 8), free ? 60 : 50, ink, alpha);
+            dots(canvas, middle, y + (free ? 35 : 30), free ? 4.5f : 4, widget.dots, ink, alpha);
         } else if (widget.value == null || widget.kind == MenuItem.Kind.LEVEL && !widget.on) {
             icon(canvas, widget, middle, y, free ? 68 : 56, ink, alpha);
         } else {

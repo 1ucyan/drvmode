@@ -63,6 +63,8 @@ final class MenuItem {
     boolean ownColours;
     /** Stands on the icon in front of it, or null. */
     String letter;
+    /** Lit dots under the icon in the place of a letter, -1 for none at all. */
+    int dots = -1;
     /** A name under the icon or the number, or null. */
     String name;
     /** "21°", "3" or null. */

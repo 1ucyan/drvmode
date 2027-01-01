@@ -60,6 +60,18 @@
                     android:layout_height="wrap_content"
                     android:columnCount="3" />
 
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/steer_look" />
+
+                <LinearLayout
+                    android:id="@+id/steer_looks"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal" />
+
                 <Switch
                     android:id="@+id/steer_keep"
                     style="@style/Row"

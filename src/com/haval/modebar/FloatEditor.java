@@ -115,8 +115,9 @@ final class FloatEditor {
                 item.value = button == CarButton.TEMP_DRIVER ? "21.5°" : button == CarButton.TEMP_PASSENGER ? "22°"
                         : button.kind == CarButton.Kind.STEP ? button == CarButton.FAN ? "3" : "12"
                         : button.kind == CarButton.Kind.LEVEL ? "2" : null;
-                item.letter = button.kind == CarButton.Kind.ROUND
-                        ? LetterIcon.first(activity.getString(button.names[1])) : null;
+                if (button.kind == CarButton.Kind.ROUND) {
+                    FloatMenu.showRound(prefs, item, 2, activity.getString(button.names[1]));
+                }
             } else if (stone != null && stone.page == FloatMenu.Page.MODES) {
                 item.name = activity.getString(DriveMode.SPORT.title);
                 item.icon = icon(IconPack.byNumber(prefs.getString(BarPrefs.MODES.iconPack, null))

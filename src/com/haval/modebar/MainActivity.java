@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.content.res.ColorStateList;
 import android.graphics.Point;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -135,6 +136,7 @@ public class MainActivity extends Activity {
         bindSeatTab();
         addCheckBox(findViewById(R.id.steer_buttons), CarButton.STEER.icon(), CarButton.STEER.title,
                 CarButton.STEER.shownKey());
+        fillSteerLooks(findViewById(R.id.steer_looks));
         addCheckBox(findViewById(R.id.brake_buttons), CarButton.BRAKE.icon(), R.string.brake_bar,
                 CarButton.BRAKE.shownKey());
         bindSwitch(R.id.brake_tap, Prefs.BRAKE_TAP);
@@ -658,6 +660,41 @@ public class MainActivity extends Activity {
                 onChange.run();
             });
             tiles.add(tile);
+            row.addView(tile);
+        }
+    }
+
+    /** The two ways to show the steering effort, each with all three of its steps. */
+    private void fillSteerLooks(LinearLayout row) {
+        float density = getResources().getDisplayMetrics().density;
+        int side = Math.round(8 * density);
+        int above = Math.round(4 * density);
+        int below = Math.round(12 * density);
+        for (boolean dots : new boolean[] {false, true}) {
+            View tile = getLayoutInflater().inflate(R.layout.pack_tile, row, false);
+            ((TextView) tile.findViewById(R.id.pack_name)).setText(dots ? R.string.steer_dots : R.string.steer_letters);
+            GridLayout icons = tile.findViewById(R.id.pack_icons);
+            icons.removeAllViews();
+            for (int i = 0; i < CarButton.STEER.names.length; i++) {
+                CarButtonView icon = new CarButtonView(this);
+                icon.setImageResource(CarButton.STEER.icon());
+                icon.setImageTintList(ColorStateList.valueOf(getColor(R.color.text)));
+                icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                icon.setPadding(side, above, side, below);
+                if (dots) {
+                    icon.setLevel(i + 1);
+                } else {
+                    icon.setLetter(LetterIcon.first(getString(CarButton.STEER.names[i])));
+                }
+                icons.addView(icon, Math.round(50 * density), Math.round(50 * density));
+            }
+            tile.setSelected(dots == Prefs.flag(prefs, Prefs.STEER_DOTS));
+            tile.setOnClickListener(view -> {
+                prefs.edit().putBoolean(Prefs.STEER_DOTS, dots).apply();
+                for (int i = 0; i < row.getChildCount(); i++) {
+                    row.getChildAt(i).setSelected(row.getChildAt(i) == view);
+                }
+            });
             row.addView(tile);
         }
     }

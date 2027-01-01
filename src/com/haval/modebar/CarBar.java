@@ -83,7 +83,9 @@ final class CarBar {
                 last.setLevel(controls.level(button));
             } else if (button.kind == CarButton.Kind.ROUND) {
                 String word = controls.word(button);
-                last.setLetter(LetterIcon.first(word));
+                boolean dots = Prefs.flag(prefs, Prefs.STEER_DOTS);
+                last.setLetter(dots ? null : LetterIcon.first(word));
+                last.setLevel(dots ? controls.level(button) : -1);
                 String title = row.getContext().getString(button.title);
                 last.setContentDescription(word == null ? title : title + ": " + word);
             }

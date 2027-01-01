@@ -110,6 +110,8 @@ final class Prefs {
     static final String MODE_MEMORY = "mode_memory";
     /** Code of the mode the car last reported while driving, for the mode memory. */
     static final String LAST_MODE = "last_mode";
+    /** The steering effort in dots under the icon, as the step of a seat heater, and not as a letter on it. */
+    static final String STEER_DOTS = "steer_dots";
     /** "Сохранять выбранный вручную режим усилия руля"; off by default. */
     static final String STEER_KEEP = "steer_keep";
     /**
@@ -153,7 +155,7 @@ final class Prefs {
         boolean off = key.endsWith(DARK_ICONS) || MENU_BUTTON.equals(key)
                 || (SEAT_PREFIX + VISIBLE).equals(key) || key.startsWith(CarButton.SHOWN)
                 || SEAT_COMFORT.equals(key) || CRUISE_SHOW.equals(key) || FLOAT_MENU.equals(key) || FLOAT_RIGHT.equals(key) || FLOAT_FREE.equals(key) || NAV_BUTTONS.equals(key) || GESTURES.equals(key)
-                || MODE_MEMORY.equals(key) || STEER_KEEP.equals(key) || BRAKE_TAP.equals(key) || NAV_HIDE_FULLSCREEN.equals(key)
+                || MODE_MEMORY.equals(key) || STEER_KEEP.equals(key) || STEER_DOTS.equals(key) || BRAKE_TAP.equals(key) || NAV_HIDE_FULLSCREEN.equals(key)
                 // The slippery road modes come into the wheel button's round only when asked for.
                 || DriveMode.SNOW.wheelKey().equals(key) || DriveMode.SAND.wheelKey().equals(key)
                 || DriveMode.OFF_ROAD.wheelKey().equals(key) || DriveMode.MUD.wheelKey().equals(key);
